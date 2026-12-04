@@ -111,7 +111,10 @@
                 <Transition mode="out-in"
                     :name="`viewer-change-img-${changeViewerCssName}`">
                     <div :key="currentImg?.src">
-                        <div v-if="loading" class="viewer loading cursor-exit">
+                        <div v-if="imageError" class="viewer-error">
+                            <MaterialError :message="imageError" retry @retry="init" />
+                        </div>
+                        <div v-else-if="loading" class="viewer loading cursor-exit">
                             <MaterialLoader label="正在加载图片" :size="40" />
                         </div>
                         <div v-else
@@ -177,6 +180,7 @@
 
 <script setup lang="ts">
 import MaterialLoader from '@renderer/components/MaterialLoader.vue'
+import MaterialError from './MaterialError.vue'
 import { Logger, PopInfo, PopType } from '@renderer/function/base'
 import { mousemoveMask } from '@renderer/function/input'
 import { Img } from '@renderer/function/model/img'
@@ -241,6 +245,7 @@ const viewerTransformStyle = computed(() => ({
     '--height': currentImgInfo.value?.height + 'px',
 }))
 const loading = shallowRef(true)
+const imageError = shallowRef('')
 const edit = shallowRef(false)
 const dragging = shallowRef(false)
 const currentImgInfo = shallowRef<{
@@ -401,9 +406,18 @@ function stdFit() {
  */
 function init() {
     if (!currentImg.value) return
+    const source = currentImg.value.src;
+    imageError.value = '';
+    loading.value = true;
     const img = new Image()
+    img.onerror = () => {
+        if (currentImg.value?.src !== source) return;
+        currentImgInfo.value = undefined;
+        loading.value = false;
+        imageError.value = '图片加载失败，请重试';
+    };
     const loadFinish = () => {
-        if (!currentImg.value) return
+        if (currentImg.value?.src !== source) return
         loading.value = false
         currentImgInfo.value = {
             width: img.width,
@@ -414,6 +428,7 @@ function init() {
 
         resetModify()
     }
+    img.onload = loadFinish
     if (canCors)
         img.crossOrigin = 'anonymous'
 
@@ -431,8 +446,6 @@ function init() {
         img.src = currentImg.value.src
     }
 
-    img.onload = loadFinish
-    loading.value = true
     mouseMoveInfo.value = undefined
 }
 function closeClick() {
@@ -1351,3 +1364,8 @@ defineExpose({
     edit: editMode,
 })
 </script>
+
+<style>
+.viewer-error {position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;padding:24px;}
+.viewer-error>.md-error-state {max-width:460px;}
+</style>

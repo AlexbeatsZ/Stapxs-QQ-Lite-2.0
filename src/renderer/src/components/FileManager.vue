@@ -15,7 +15,9 @@
                             <span>{{ getStatusText(task.status) }}</span>
                             {{ task.fileName }}
                         </div>
-                        <div class="task-progress">
+                        <MaterialError v-if="task.status === 'failed'" :message="task.error || '文件下载失败'" retry
+                            @retry="addDownloadTask(task)" />
+                        <div v-else class="task-progress">
                             <div class="progress-bar">
                                 <div :style="{ width: task.progress + '%' }" />
                             </div>
@@ -42,7 +44,8 @@
                             <span>{{ getStatusText(task.status) }}</span>
                             {{ task.fileName }}
                         </div>
-                        <div class="task-progress">
+                        <MaterialError v-if="task.status === 'failed'" :message="task.error || '文件上传失败，请恢复后重新提交'" />
+                        <div v-else class="task-progress">
                             <div class="progress-bar">
                                 <div :style="{ width: task.progress + '%' }" />
                             </div>
@@ -397,6 +400,7 @@
 
 <script setup lang="ts">
 import MaterialLoader from './MaterialLoader.vue'
+import MaterialError from './MaterialError.vue'
     import { computed } from 'vue'
     import BcTab from 'vue3-bcui/packages/bc-tab'
 

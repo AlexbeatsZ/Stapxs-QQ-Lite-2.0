@@ -96,7 +96,7 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Yarn 4.12.0 is bundled. Use `node .yarn/releases/yarn-4.12.0.cjs` for commands.
 - Install dependencies with `install --immutable`; initialize pinned assets
   with `git submodule update --init` when missing.
-- `check` includes the 16 personal-workspace/composer/native-state regressions,
+- `check` includes the 17 personal-workspace/composer/native-state regressions,
   plus lint/typecheck, session/quote/empty-history/forwarding, file
   transfer/drop and image clipboard regressions. `test:relay` covers the
   optional relay.

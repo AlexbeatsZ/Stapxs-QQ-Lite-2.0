@@ -37,11 +37,8 @@
                 <button v-else-if="ui.canLoadHistory && chat.messageList.length" class="md-history-button" @click="older">
                     加载更早的消息
                 </button>
-                <p v-if="ui.loadHistoryFail" class="md-history-error">
-                    记录加载失败 <button @click="older">
-                        重试
-                    </button>
-                </p>
+                <MaterialError v-if="ui.loadHistoryFail" class="md-history-error" message="记录加载失败"
+                    retry @retry="older" />
                 <p v-if="!rows.length && !ui.nowGetHistory" class="md-empty-chat">
                     {{ search ? '没有匹配的已加载消息' : '还没有消息，打个招呼吧' }}
                 </p>
@@ -124,6 +121,7 @@ import { useSimpleStore } from './state';
 import { pinnedSession, toggleSessionPin } from './pinning';
 import Composer from './Composer.vue';
 import MaterialLoader from '@renderer/components/MaterialLoader.vue';
+import MaterialError from '@renderer/components/MaterialError.vue';
 defineEmits<{
     back: [
     ];

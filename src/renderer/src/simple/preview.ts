@@ -27,6 +27,13 @@ export function seedPreview() {
     document.getElementById('load-view')?.remove();
     setTimeout(() => { simple.nativeSessions = { 'group:20001': { boxed: false }, 'group:20002': { boxed: false }, 'group:20003': { boxed: true }, 'group:20004': { boxed: true } }; simple.nativeStatus = 'ready'; }, 0);
     simple.mobileChat = false;
+    if (new URLSearchParams(location.search).has('qq-error')) {
+        useUIStore().loadHistoryFail = true;
+        contacts.listError = '联系人读取失败，请刷新重试';
+        const image = row(33,10001,'',now+3);
+        image.message = [{type:'image',url:location.origin+'/missing-qq-image.png'}] as any;
+        chat.messageList.push(image);
+    }
     if (new URLSearchParams(location.search).has('qq-loading')) {
         useUIStore().nowGetHistory = true;
         contacts.beginList('friend');

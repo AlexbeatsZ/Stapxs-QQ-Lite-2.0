@@ -90,5 +90,47 @@ function icon(name) {
   return svg;
 }
 
+// Shared across the WeChat and QQ adapters. Labels stay text, never HTML.
+function setLoadingState(target, label) {
+  target.replaceChildren(icon("loading"), Object.assign(document.createElement("span"), {textContent: label}));
+  target.classList.remove("md-error-state"); target.classList.add("md-loading-state");
+  target.setAttribute("role", "status");
+}
+function loadingState(label, {inline = false} = {}) {
+  const target = document.createElement(inline ? "span" : "div");
+  target.className = inline ? "md-loading-inline" : "list-empty md-loading-block";
+  target.setAttribute("role", "status"); target.setAttribute("aria-live", "polite");
+  setLoadingState(target, label); return target;
+}
+function setErrorState(target, message, {retry = null, retryLabel = "重试"} = {}) {
+  const text = Object.assign(document.createElement("span"), {textContent: message});
+  text.className = "md-error-copy";
+  target.replaceChildren(icon("warning"), text);
+  target.classList.remove("md-loading-state"); target.classList.add("md-error-state");
+  target.setAttribute("role", "alert");
+  if (retry) {
+    const button = document.createElement("button"); button.type = "button";
+    button.className = "md-error-retry"; button.textContent = retryLabel; button.onclick = retry;
+    target.append(button);
+  }
+}
+function errorState(message, options = {}) {
+  const target = document.createElement("div");
+  setErrorState(target, message, options); return target;
+}
 
-export {materialIconPaths, icon};
+const loadingControls = new WeakMap();
+function setControlLoading(control, busy) {
+  if (busy) {
+    if (loadingControls.has(control)) return;
+    loadingControls.set(control, [...control.childNodes]);
+    control.replaceChildren(icon("loading"));
+    control.setAttribute("aria-busy", "true"); control.classList.add("is-loading");
+  } else if (loadingControls.has(control)) {
+    control.replaceChildren(...loadingControls.get(control)); loadingControls.delete(control);
+    control.removeAttribute("aria-busy"); control.classList.remove("is-loading");
+  }
+}
+
+
+export {materialIconPaths, icon, loadingState, setLoadingState, setControlLoading, errorState, setErrorState};

@@ -136,3 +136,16 @@ no success toast for sends, no close icon under successful messages; successful
 rows keep time/check only. Failed/uncertain sends keep restore and dismiss icons.
 The current QQ composer already follows these rules. Future common UI/settings/
 motion requirements apply to both unless the user scopes them to one client.
+
+## Shared Material error feedback
+
+`components/MaterialError.vue` wraps the actual WeChat `setErrorState` helper.
+The sync script imports error/loading helpers and extracts global feedback CSS
+from the same reviewed material.css; Light/Dark error-container and its on-color
+therefore stay shared. Errors include an icon and readable text. Retry is attached
+only when the actual read/download operation can run again. Contact/history,
+message-image/fullscreen-image and file-task errors use this container. A failed
+message image gets adjacent feedback; never erase the parent message DOM, which
+can contain other text/images. Image-viewer failure settles loading and exposes
+retry; stale image callbacks cannot alter another selected image. Upload retries
+remain an explicit draft restore/send, avoiding accidental duplicate messages.

@@ -163,8 +163,8 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .material-loader { display:inline-grid; flex:none; place-items:center; width:20px; height:20px; color:var(--color-main); }
 .qq-workspace .material-loader-shape { width:100%; height:100%; background:currentColor; animation:md-morph 4.55s var(--md-spring) infinite,md-rotate 4.55s linear infinite; }
 .qq-workspace .outgoing-status .material-loader { width:16px; height:16px; color:inherit; }
-.qq-workspace .icon-button.is-loading>.ui-icon { display:none; }
-.qq-workspace .icon-button.is-loading::after { content:""; width:24px; height:24px; background:var(--color-main); animation:md-morph 4.55s var(--md-spring) infinite,md-rotate 4.55s linear infinite; }
+
+
 @keyframes md-rotate { to { transform:rotate(1080deg); } }
 @keyframes md-ripple { 15% { opacity:.14; } to { opacity:0; transform:scale(1); } }
 @keyframes menu-in { from { opacity:0; translate:0 10px; scale:.97; } to { opacity:1; translate:0 0; scale:1; } }
@@ -234,7 +234,6 @@ Only selectors are scoped; component values and loader geometry are reused. */
   100.0000% { clip-path:polygon(50.00% 6.76%,52.19% 8.14%,54.02% 11.74%,55.35% 16.21%,56.39% 19.91%,57.62% 21.56%,59.50% 20.75%,62.26% 18.06%,65.65% 14.85%,69.03% 12.65%,71.62% 12.55%,72.83% 14.84%,72.61% 18.88%,71.53% 23.42%,70.58% 27.14%,70.82% 29.18%,72.86% 29.42%,76.58% 28.47%,81.12% 27.39%,85.16% 27.17%,87.45% 28.38%,87.35% 30.97%,85.15% 34.35%,81.94% 37.74%,79.25% 40.50%,78.44% 42.38%,80.09% 43.61%,83.79% 44.65%,88.26% 45.98%,91.86% 47.81%,93.24% 50.00%,91.86% 52.19%,88.26% 54.02%,83.79% 55.35%,80.09% 56.39%,78.44% 57.62%,79.25% 59.50%,81.94% 62.26%,85.15% 65.65%,87.35% 69.03%,87.45% 71.62%,85.16% 72.83%,81.12% 72.61%,76.58% 71.53%,72.86% 70.58%,70.82% 70.82%,70.58% 72.86%,71.53% 76.58%,72.61% 81.12%,72.83% 85.16%,71.62% 87.45%,69.03% 87.35%,65.65% 85.15%,62.26% 81.94%,59.50% 79.25%,57.62% 78.44%,56.39% 80.09%,55.35% 83.79%,54.02% 88.26%,52.19% 91.86%,50.00% 93.24%,47.81% 91.86%,45.98% 88.26%,44.65% 83.79%,43.61% 80.09%,42.38% 78.44%,40.50% 79.25%,37.74% 81.94%,34.35% 85.15%,30.97% 87.35%,28.38% 87.45%,27.17% 85.16%,27.39% 81.12%,28.47% 76.58%,29.42% 72.86%,29.18% 70.82%,27.14% 70.58%,23.42% 71.53%,18.88% 72.61%,14.84% 72.83%,12.55% 71.62%,12.65% 69.03%,14.85% 65.65%,18.06% 62.26%,20.75% 59.50%,21.56% 57.62%,19.91% 56.39%,16.21% 55.35%,11.74% 54.02%,8.14% 52.19%,6.76% 50.00%,8.14% 47.81%,11.74% 45.98%,16.21% 44.65%,19.91% 43.61%,21.56% 42.38%,20.75% 40.50%,18.06% 37.74%,14.85% 34.35%,12.65% 30.97%,12.55% 28.38%,14.84% 27.17%,18.88% 27.39%,23.42% 28.47%,27.14% 29.42%,29.18% 29.18%,29.42% 27.14%,28.47% 23.42%,27.39% 18.88%,27.17% 14.84%,28.38% 12.55%,30.97% 12.65%,34.35% 14.85%,37.74% 18.06%,40.50% 20.75%,42.38% 21.56%,43.61% 19.91%,44.65% 16.21%,45.98% 11.74%,47.81% 8.14%); }
 }
 .qq-workspace .material-loader-shape { clip-path:polygon(50.00% 6.76%,52.19% 8.14%,54.02% 11.74%,55.35% 16.21%,56.39% 19.91%,57.62% 21.56%,59.50% 20.75%,62.26% 18.06%,65.65% 14.85%,69.03% 12.65%,71.62% 12.55%,72.83% 14.84%,72.61% 18.88%,71.53% 23.42%,70.58% 27.14%,70.82% 29.18%,72.86% 29.42%,76.58% 28.47%,81.12% 27.39%,85.16% 27.17%,87.45% 28.38%,87.35% 30.97%,85.15% 34.35%,81.94% 37.74%,79.25% 40.50%,78.44% 42.38%,80.09% 43.61%,83.79% 44.65%,88.26% 45.98%,91.86% 47.81%,93.24% 50.00%,91.86% 52.19%,88.26% 54.02%,83.79% 55.35%,80.09% 56.39%,78.44% 57.62%,79.25% 59.50%,81.94% 62.26%,85.15% 65.65%,87.35% 69.03%,87.45% 71.62%,85.16% 72.83%,81.12% 72.61%,76.58% 71.53%,72.86% 70.58%,70.82% 70.82%,70.58% 72.86%,71.53% 76.58%,72.61% 81.12%,72.83% 85.16%,71.62% 87.45%,69.03% 87.35%,65.65% 85.15%,62.26% 81.94%,59.50% 79.25%,57.62% 78.44%,56.39% 80.09%,55.35% 83.79%,54.02% 88.26%,52.19% 91.86%,50.00% 93.24%,47.81% 91.86%,45.98% 88.26%,44.65% 83.79%,43.61% 80.09%,42.38% 78.44%,40.50% 79.25%,37.74% 81.94%,34.35% 85.15%,30.97% 87.35%,28.38% 87.45%,27.17% 85.16%,27.39% 81.12%,28.47% 76.58%,29.42% 72.86%,29.18% 70.82%,27.14% 70.58%,23.42% 71.53%,18.88% 72.61%,14.84% 72.83%,12.55% 71.62%,12.65% 69.03%,14.85% 65.65%,18.06% 62.26%,20.75% 59.50%,21.56% 57.62%,19.91% 56.39%,16.21% 55.35%,11.74% 54.02%,8.14% 52.19%,6.76% 50.00%,8.14% 47.81%,11.74% 45.98%,16.21% 44.65%,19.91% 43.61%,21.56% 42.38%,20.75% 40.50%,18.06% 37.74%,14.85% 34.35%,12.65% 30.97%,12.55% 28.38%,14.84% 27.17%,18.88% 27.39%,23.42% 28.47%,27.14% 29.42%,29.18% 29.18%,29.42% 27.14%,28.47% 23.42%,27.39% 18.88%,27.17% 14.84%,28.38% 12.55%,30.97% 12.65%,34.35% 14.85%,37.74% 18.06%,40.50% 20.75%,42.38% 21.56%,43.61% 19.91%,44.65% 16.21%,45.98% 11.74%,47.81% 8.14%); }
-.qq-workspace .icon-button.is-loading::after { clip-path:polygon(50.00% 6.76%,52.19% 8.14%,54.02% 11.74%,55.35% 16.21%,56.39% 19.91%,57.62% 21.56%,59.50% 20.75%,62.26% 18.06%,65.65% 14.85%,69.03% 12.65%,71.62% 12.55%,72.83% 14.84%,72.61% 18.88%,71.53% 23.42%,70.58% 27.14%,70.82% 29.18%,72.86% 29.42%,76.58% 28.47%,81.12% 27.39%,85.16% 27.17%,87.45% 28.38%,87.35% 30.97%,85.15% 34.35%,81.94% 37.74%,79.25% 40.50%,78.44% 42.38%,80.09% 43.61%,83.79% 44.65%,88.26% 45.98%,91.86% 47.81%,93.24% 50.00%,91.86% 52.19%,88.26% 54.02%,83.79% 55.35%,80.09% 56.39%,78.44% 57.62%,79.25% 59.50%,81.94% 62.26%,85.15% 65.65%,87.35% 69.03%,87.45% 71.62%,85.16% 72.83%,81.12% 72.61%,76.58% 71.53%,72.86% 70.58%,70.82% 70.82%,70.58% 72.86%,71.53% 76.58%,72.61% 81.12%,72.83% 85.16%,71.62% 87.45%,69.03% 87.35%,65.65% 85.15%,62.26% 81.94%,59.50% 79.25%,57.62% 78.44%,56.39% 80.09%,55.35% 83.79%,54.02% 88.26%,52.19% 91.86%,50.00% 93.24%,47.81% 91.86%,45.98% 88.26%,44.65% 83.79%,43.61% 80.09%,42.38% 78.44%,40.50% 79.25%,37.74% 81.94%,34.35% 85.15%,30.97% 87.35%,28.38% 87.45%,27.17% 85.16%,27.39% 81.12%,28.47% 76.58%,29.42% 72.86%,29.18% 70.82%,27.14% 70.58%,23.42% 71.53%,18.88% 72.61%,14.84% 72.83%,12.55% 71.62%,12.65% 69.03%,14.85% 65.65%,18.06% 62.26%,20.75% 59.50%,21.56% 57.62%,19.91% 56.39%,16.21% 55.35%,11.74% 54.02%,8.14% 52.19%,6.76% 50.00%,8.14% 47.81%,11.74% 45.98%,16.21% 44.65%,19.91% 43.61%,21.56% 42.38%,20.75% 40.50%,18.06% 37.74%,14.85% 34.35%,12.65% 30.97%,12.55% 28.38%,14.84% 27.17%,18.88% 27.39%,23.42% 28.47%,27.14% 29.42%,29.18% 29.18%,29.42% 27.14%,28.47% 23.42%,27.39% 18.88%,27.17% 14.84%,28.38% 12.55%,30.97% 12.65%,34.35% 14.85%,37.74% 18.06%,40.50% 20.75%,42.38% 21.56%,43.61% 19.91%,44.65% 16.21%,45.98% 11.74%,47.81% 8.14%); }
 
 .qq-workspace .composer textarea:focus-visible { outline:none; }
 .qq-workspace .composer-row:focus-within { box-shadow:0 0 0 2px color-mix(in srgb,var(--color-main) 45%,transparent),0 2px 12px var(--color-shader); }
@@ -314,3 +313,55 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .conversation-pin { width:14px; height:14px; flex:none; margin-left:auto; color:var(--color-main); }
 .qq-workspace #pinChat[aria-pressed="true"] { color:var(--color-main); background:var(--md-primary-container); }
 @media (max-width:700px) { .qq-workspace #pinChat { width:32px; } }
+
+/* Every waiting surface uses the same Expressive shape; progress values stay visible. */
+.qq-workspace .md-loading-state { display:flex; align-items:center; justify-content:center; gap:10px; }
+.qq-workspace .md-loading-block { min-height:180px; flex-direction:column; gap:18px; }
+.qq-workspace .md-loading-block .material-loader { width:40px; height:40px; }
+.qq-workspace .md-loading-inline .material-loader,.qq-workspace #historyCount .material-loader { width:18px; height:18px; }
+.qq-workspace .md-loading-state[hidden] { display:none; }
+.qq-workspace .icon-button.is-loading .material-loader { width:24px; height:24px; }
+.qq-workspace #imageStatus .material-loader { width:40px; height:40px; }
+.qq-workspace .rail-icon,.qq-workspace .conversation-item,.qq-workspace .conversation-item::before,.qq-workspace .voice-msg,.qq-workspace .viewer-bar button,.qq-workspace .toast { transition-timing-function:var(--md-easing); }
+.qq-workspace .reference-suggestions,.qq-workspace .about-dialog[open],.qq-workspace .login-dialog[open],.qq-workspace .image-dialog[open] { animation:menu-in .2s var(--md-spring); }
+@media (prefers-reduced-motion:reduce) {
+  .qq-workspace *,.qq-workspace *::before,.qq-workspace *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+}
+
+.qq-workspace .account-dialog { width:min(380px,calc(100vw - 32px)); max-height:calc(100dvh - 40px); padding:24px; border:0; border-radius:28px; background:var(--color-card); color:var(--color-font); box-shadow:0 8px 32px var(--color-shader); }
+.qq-workspace .account-dialog::backdrop { background:#0006; }
+.qq-workspace .account-dialog[open] { animation:menu-in .2s var(--md-spring); }
+.qq-workspace .account-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.qq-workspace .account-heading h2 { font-size:20px; font-weight:500; margin:0; }
+.qq-workspace .md-appearance-label { padding:12px 8px 8px; margin:4px 0 0; font-size:12px; color:var(--color-font-2); }
+.qq-workspace .md-appearance-options { display:flex; border:1px solid var(--md-outline); border-radius:24px; overflow:hidden; margin:0 0 16px; }
+.qq-workspace .md-appearance-options>button { flex:1; padding:10px 8px; border-radius:0; font-size:12px; white-space:nowrap; background:transparent; color:inherit; }
+.qq-workspace .md-appearance-options>button+button { border-left:1px solid var(--md-outline); }
+.qq-workspace .md-appearance-options>button[aria-checked=true] { color:var(--md-on-container); background:var(--md-primary-container); font-weight:600; }
+.qq-workspace .md-appearance-options>button:focus-visible { outline-offset:-4px; }
+.qq-workspace .account-connection { font-size:13px; padding:0 8px; line-height:1.6; }
+.qq-workspace .account-action { display:flex; align-items:center; gap:12px; width:100%; padding:14px 12px; background:transparent; color:inherit; border-radius:18px; font-size:14px; text-align:left; }
+.qq-workspace .account-action .ui-icon { width:22px; height:22px; }
+.qq-workspace .account-action [id=loginLabel] { margin-left:auto; font-size:12px; color:var(--color-font-2); }
+
+@media (prefers-reduced-motion:reduce) { .qq-workspace .account-dialog[open] { animation:none; } }
+
+/* Material error-container/on-error-container roles, with a non-color error cue. */
+.qq-workspace,.qq-workspace[data-theme=light] { --md-error-container:#f9dedc; --md-on-error-container:#410e0b; --md-error:#b3261e; }
+@media (prefers-color-scheme:dark) { .qq-workspace:not([data-theme=light]) { --md-error-container:#8c1d18; --md-on-error-container:#ffdad6; --md-error:#f2b8b5; } }
+.qq-workspace[data-theme=dark] { --md-error-container:#8c1d18; --md-on-error-container:#ffdad6; --md-error:#f2b8b5; }
+.qq-workspace .md-error-state { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:16px; color:var(--md-on-error-container); background:var(--md-error-container); font-size:12px; line-height:1.5; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.qq-workspace .md-error-state>.ui-icon { flex:none; width:22px; height:22px; color:var(--md-error); }
+.qq-workspace .md-error-copy { flex:1; min-width:0; }
+.qq-workspace .md-error-retry { flex:none; align-self:center; padding:8px 10px; min-height:36px; border-radius:18px; color:inherit; background:transparent; font-size:12px; font-weight:600; }
+.qq-workspace .md-error-retry:hover { background:color-mix(in srgb,currentColor 8%,transparent); }
+.qq-workspace .toast.md-error-state { color:var(--md-on-error-container); background:var(--md-error-container); }
+.qq-workspace .bubble>.md-error-state { margin:8px 0; }
+.qq-workspace .message-stack>.md-error-state { margin-top:6px; max-width:100%; }
+.qq-workspace #imageStatus.md-error-state { max-width:min(460px,90vw); }
+.qq-workspace .file-status.md-error-state { grid-column:1/-1; }
+
+.qq-workspace .media-bubble,.qq-workspace .history-image-button { position:relative; }
+.qq-workspace .media-bubble:has(.md-image-loading) .message-media { min-height:120px; }
+.qq-workspace .md-image-loading { position:absolute; inset:0; pointer-events:none; align-items:center; justify-content:center; padding:12px; font-size:12px; color:var(--color-font-1); background:var(--color-card-2); border-radius:inherit; }
+.qq-workspace .md-image-loading .material-loader { width:28px; height:28px; }

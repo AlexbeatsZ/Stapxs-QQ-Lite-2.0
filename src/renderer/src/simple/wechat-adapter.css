@@ -79,4 +79,8 @@
 .qq-workspace .md-appearance-options>button:focus-visible { outline-offset:-4px; }
 
 .qq-workspace .md-list-loading {display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 12px;color:var(--md-muted);font-size:12px;}
-.qq-workspace .md-list-error {padding:12px 20px;color:var(--md-error);font-size:12px;}
+.qq-workspace .md-list-error {padding:12px 20px;font-size:12px;}
+
+.qq-workspace .md-chat .message-body .md-error-state {background:var(--md-error-container)!important;color:var(--md-on-error-container)!important;}
+.qq-workspace .md-chat .md-error-state .ui-icon {color:var(--md-error)!important;}
+.qq-workspace .md-history-error.md-error-state {margin:12px auto;max-width:460px;text-align:left;}

@@ -73,9 +73,8 @@
             <div v-if="contacts.pendingLists.size" class="md-list-loading" role="status">
                 <MaterialLoader label="正在读取联系人" :size="24" /><span>正在读取联系人…</span>
             </div>
-            <p v-if="contacts.listError" class="md-list-error" role="alert">
-                {{ contacts.listError }}
-            </p>
+            <MaterialError v-if="contacts.listError" class="md-list-error" :message="contacts.listError"
+                retry @retry="refreshContacts" />
             <div class="md-list-scroll conversation-list">
                 <button v-if="view === 'recent' && !collectionOpen && !search && boxContacts.length" class="md-box-entry" @click="collectionOpen = true">
                     <span class="md-box-icon"><MdIcon :name="'box-archive'" /></span><span><strong>群收纳盒</strong><small>{{ boxContacts.length }} 个群 · {{ boxUnread ? `${boxUnread} 个群有新消息` : '集中收纳，不打扰聊天' }}</small></span><MdIcon :name="'chevron-right'" />
@@ -140,6 +139,7 @@ import { pinnedSession, toggleSessionPin } from './pinning';
 import { useSimpleStore } from './state';
 import Chat from './Chat.vue';
 import MaterialLoader from '@renderer/components/MaterialLoader.vue';
+import MaterialError from '@renderer/components/MaterialError.vue';
 import './workspace.css';
 import './shared/base.css';
 import './shared/material.css';

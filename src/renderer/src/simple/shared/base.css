@@ -20,7 +20,7 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace [hidden] { display: none !important; }
 .qq-workspace .ui-icon { display: block; width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .qq-workspace span[data-icon] { display: inline-grid; place-items: center; flex: none; }
-.qq-workspace .is-loading > .ui-icon { animation: rotate 1s linear infinite; }
+.qq-workspace .is-loading > .ui-icon { animation: none; }
 .qq-workspace ::-webkit-scrollbar { width: 7px; height: 7px; }
 .qq-workspace ::-webkit-scrollbar-thumb { border-radius: 5px; background: rgba(96,110,122,.28); }
 .qq-workspace ::-webkit-scrollbar-track { background: transparent; }
@@ -78,7 +78,7 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .unread { display: grid; min-width: 18px; height: 18px; padding: 0 5px; place-items: center; border-radius: 9px; color: white; font-size: .61rem; background: var(--color-danger); }
 .qq-workspace .list-empty { padding: 40px 20px; color: var(--color-font-2); font-size: .76rem; text-align: center; }
 .qq-workspace .list-empty strong { display: block; margin-bottom: 7px; color: var(--color-font); }
-.qq-workspace .skeleton { min-height: 70px; opacity: .55; background: var(--color-card-2); animation: breathe 1.4s ease-in-out infinite; }
+.qq-workspace .skeleton { min-height: 70px; opacity: .55; background: var(--color-card-2); }
 
 .qq-workspace .chat-pane { position: relative; min-width: 0; height: 100%; overflow: hidden; background-color: var(--color-card); background-image: linear-gradient(rgba(var(--color-card-rgb),.93),rgba(var(--color-card-rgb),.93)),url("/assets/stars.svg"); background-position: center; background-size: cover; }
 .qq-workspace .empty-state { display: grid; height: 100%; place-items: center; }
@@ -135,8 +135,8 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .toast { position: fixed; z-index: 20; right: 20px; bottom: 20px; max-width: min(380px,calc(100vw - 40px)); padding: 11px 14px; border-radius: 7px; color: var(--color-font-r); font-size: .76rem; background: var(--color-main); box-shadow: 0 10px 30px var(--color-shader); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s, transform .2s; }
 .qq-workspace .toast.is-visible { opacity: 1; transform: translateY(0); }
 .qq-workspace .toast.is-error { background: var(--color-danger); }
-@keyframes rotate { to { transform: rotate(360deg); } }
-@keyframes breathe { 50% { opacity: .28; } }
+
+
 
 @media (prefers-color-scheme: dark) {
   .qq-workspace { color-scheme: dark; --color-bg:#2d2d2d; --color-card:#3a3a3a; --color-card-1:#494949; --color-card-2:#5f5f5f; --color-bg-rgb:45,45,45; --color-card-rgb:58,58,58; --color-card-1-rgb:73,73,73; --color-card-2-rgb:95,95,95; --color-font:#fff; --color-font-1:#cfcfcf; --color-font-2:#b0b0b0; --color-font-r:var(--color-bg); --color-font-1-r:var(--color-card); --color-shader:#1010109c; --color-main:#c8e5ff; --color-danger:#ffafaa; }
