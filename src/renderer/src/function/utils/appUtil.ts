@@ -243,6 +243,8 @@ export function reloadUsers() {
             friendName = authStore.jsonMap.friend_list.name
             groupName = authStore.jsonMap.group_list.name
         }
+        contactStore.beginList('friend')
+        contactStore.beginList('group')
         Connector.send(friendName, {}, 'getFriendList')
         Connector.send(groupName, {}, 'getGroupList')
     }

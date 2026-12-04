@@ -32,7 +32,7 @@
     <div v-if="backend.platform == 'darwin'" class="controller mac-controller"
         data-tauri-drag-region="true" />
     <div id="load-view" class="load-view">
-        <font-awesome-icon :icon="['fas', 'circle-notch']" />
+        <MaterialLoader label="正在连接 QQ" :size="40" />
     </div>
     <div id="base-app">
         <div v-show="!loginInfo.status || !simpleMode" class="main-body onloading">
@@ -187,7 +187,7 @@
                                         {{ $t('连接') }}
                                     </template>
                                     <template v-else>
-                                        <font-awesome-icon :icon="['fas', 'spinner']" spin />
+                                        <MaterialLoader label="正在连接" :size="20" />
                                     </template>
                                 </button>
                             </form>
@@ -311,6 +311,7 @@
 </template>
 
 <script setup lang="ts">
+import MaterialLoader from '@renderer/components/MaterialLoader.vue'
 import Spacing from 'spacingjs/src/spacing'
 import Option from '@renderer/function/option'
 import Umami from '@stapxs/umami-logger-typescript'

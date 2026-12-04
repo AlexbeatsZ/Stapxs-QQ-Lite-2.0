@@ -34,7 +34,7 @@
                 @dblclick="sendPoke">
             <div v-if="data.fake_msg == true"
                 :class="'sending left' + (isMe ? ' me' : '')">
-                <font-awesome-icon :icon="['fas', 'spinner']" />
+                <MaterialLoader label="正在发送" :size="13" />
             </div>
         </template>
         <div :class="msgBodyClass">
@@ -111,9 +111,8 @@
                                 :title="$t('点击加载图片')"
                                 :class="imgStyle(data.message.length, Number(index), isFace(item)) + ' msg-img-placeholder'"
                                 @click="loadImage(item, Number(index))">
-                                <font-awesome-icon
-                                    :icon="['fas', imageLoading(getImageKey(Number(index), item.url)) ? 'spinner' : 'image']"
-                                    :spin="imageLoading(getImageKey(Number(index), item.url))" />
+                                <MaterialLoader v-if="imageLoading(getImageKey(Number(index), item.url))" label="正在加载图片" :size="24" />
+                                <font-awesome-icon v-else :icon="['fas', 'image']" />
                                 <span>
                                     {{ imageLoading(getImageKey(Number(index), item.url)) ? $t('加载中') : $t('点击加载图片') }}
                                 </span>
@@ -350,7 +349,7 @@
         </div>
         <div v-if="data.fake_msg == true"
             :class="'sending right' + (isMe ? ' me' : '')">
-            <font-awesome-icon :icon="['fas', 'spinner']" />
+            <MaterialLoader label="正在发送" :size="13" />
         </div>
         <div v-if="data.emoji_like"
             :class="'emoji-like' + (isMe ? ' me' : '')">
@@ -372,6 +371,7 @@
 </template>
 
 <script setup lang="ts">
+import MaterialLoader from '@renderer/components/MaterialLoader.vue'
 import { getUserAvatar } from '@renderer/function/utils/userAvatar'
 import Option from '@renderer/function/option'
 import markdownit from 'markdown-it'

@@ -123,7 +123,7 @@ import { messageRuns, visibleOutbox, sessionKey, isBoxed } from './model';
 import { useSimpleStore } from './state';
 import { pinnedSession, toggleSessionPin } from './pinning';
 import Composer from './Composer.vue';
-import MaterialLoader from './MaterialLoader.vue';
+import MaterialLoader from '@renderer/components/MaterialLoader.vue';
 defineEmits<{
     back: [
     ];

@@ -23,9 +23,15 @@
             <div class="md-dialog" role="dialog" aria-modal="true"
                 aria-label="账号与设置">
                 <h3>{{ auth.loginInfo.nickname }}</h3>
-                <button class="md-action" @click="cycleTheme">
-                    <MdIcon name="theme" />外观：{{ themeLabel }}
-                </button>
+                <div class="md-appearance-label">
+                    外观
+                </div>
+                <div class="md-appearance-options" role="radiogroup" aria-label="外观">
+                    <button v-for="option in themeOptions" :key="option.id" role="radio"
+                        :aria-checked="simple.theme === option.id" @click="setTheme(option.id)">
+                        {{ option.label }}
+                    </button>
+                </div>
                 <button class="md-action" @click="accountMenu = false; $emit('advanced')">
                     <MdIcon name="settings" />连接与设置
                 </button>
@@ -45,7 +51,7 @@
                     </h1><span>{{ subtitle }}</span>
                 </div><button class="md-icon" aria-label="刷新会话与联系人" title="刷新"
                     @click="refreshContacts">
-                    <MdIcon :name="'rotate-right'" />
+                    <MaterialLoader v-if="contacts.pendingLists.size" label="正在读取联系人" :size="22" /><MdIcon v-else name="refresh" />
                 </button>
             </header>
             <label class="md-search search-box"><MdIcon :name="'magnifying-glass'" /><input v-model="search" aria-label="搜索聊天、好友或群" placeholder="搜索聊天、好友或群"><button v-if="search" class="md-icon" aria-label="清空搜索"
@@ -64,6 +70,12 @@
                     群聊
                 </button>
             </div>
+            <div v-if="contacts.pendingLists.size" class="md-list-loading" role="status">
+                <MaterialLoader label="正在读取联系人" :size="24" /><span>正在读取联系人…</span>
+            </div>
+            <p v-if="contacts.listError" class="md-list-error" role="alert">
+                {{ contacts.listError }}
+            </p>
             <div class="md-list-scroll conversation-list">
                 <button v-if="view === 'recent' && !collectionOpen && !search && boxContacts.length" class="md-box-entry" @click="collectionOpen = true">
                     <span class="md-box-icon"><MdIcon :name="'box-archive'" /></span><span><strong>群收纳盒</strong><small>{{ boxContacts.length }} 个群 · {{ boxUnread ? `${boxUnread} 个群有新消息` : '集中收纳，不打扰聊天' }}</small></span><MdIcon :name="'chevron-right'" />
@@ -81,7 +93,7 @@
                         </button>
                     </div>
                 </template>
-                <div v-if="!sections.some(s => s.items.length)" class="md-list-empty">
+                <div v-if="!contacts.pendingLists.size && !sections.some(s => s.items.length)" class="md-list-empty">
                     <MdIcon :name="search ? 'magnifying-glass' : 'comments'" /><p>{{ search ? '没有找到匹配的会话' : collectionOpen ? '收纳盒还是空的' : '这里还没有会话' }}</p><small>{{ search ? '试试名字、备注或 QQ 号' : '从好友或群聊中选择一个，开始聊天' }}</small>
                 </div>
             </div>
@@ -127,6 +139,7 @@ import { readNativeSessions } from './native-sessions';
 import { pinnedSession, toggleSessionPin } from './pinning';
 import { useSimpleStore } from './state';
 import Chat from './Chat.vue';
+import MaterialLoader from '@renderer/components/MaterialLoader.vue';
 import './workspace.css';
 import './shared/base.css';
 import './shared/material.css';
@@ -149,7 +162,7 @@ const osDark = ref(matchMedia('(prefers-color-scheme: dark)').matches);
 const media = matchMedia('(prefers-color-scheme: dark)');
 const mediaChange = () => { osDark.value = media.matches; };
 const appearance = computed(() => simple.theme === 'system' ? osDark.value ? 'dark' : 'light' : simple.theme);
-const themeLabel = computed(() => ({ system: '跟随系统', light: '浅色', dark: '深色' }[simple.theme]));
+const themeOptions = [{id:'light',label:'浅色'}, {id:'dark',label:'深色'}, {id:'system',label:'跟随系统'}];
 const title = computed(() => collectionOpen.value ? '群收纳盒' : view.value === 'contacts' ? '联系人' : '聊天');
 const subtitle = computed(() => collectionOpen.value ? '收纳盒内的群，单独放在这里' : view.value === 'contacts' ? '好友和群聊' : '最近的消息，都在这里');
 const all = computed<any[]>(() => contacts.userList);
@@ -221,10 +234,11 @@ function open(item: any) { const id = item.user_id || item.group_id; simple.mobi
     item.new_msg = false;
     contacts.newMsgCount = Math.max(0, contacts.newMsgCount - 1);
 } emit('open', { id, type: item.user_id ? 'user' : 'group', name: nameOf(item), avatar: item.user_id ? avatar(id) : groupAvatar(id) }); }
-function cycleTheme() { simple.theme = ['system', 'light', 'dark'][(['system', 'light', 'dark'].indexOf(simple.theme) + 1) % 3]; try {
-    localStorage.setItem('qq-appearance', simple.theme);
+function setTheme(value: string) {
+    simple.theme = value;
+    try { localStorage.setItem('qq-appearance', value); }
+    catch { /* preference unavailable */ }
 }
-catch { /* preference unavailable */ } }
 function escape(event: KeyboardEvent) { if (event.key === 'Escape') { context.value = null; accountMenu.value = false; } }
 watch(() => auth.loginInfo.uin, id => { simple.loadAccount(String(id)); void syncNative(); }, { immediate: true });
 let removeRipple = () => {};

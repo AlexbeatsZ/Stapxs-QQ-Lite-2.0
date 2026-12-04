@@ -25,7 +25,7 @@
                             marginLeft: sizeReal > 0 ? ('calc(' + ((sizeReal / sizeMax * 100) + '% + 9px)')) : '0%',
                         }" />
                     </div>
-                    <font-awesome-icon v-if="!isLoaded" :icon="['fas', 'spinner']" spin />
+                    <MaterialLoader v-if="!isLoaded" label="正在加载媒体" :size="20" />
                     <template v-else>
                         <font-awesome-icon v-if="audio?.paused" :icon="['fas', 'play']" @click="audioControll()" />
                         <font-awesome-icon v-else :icon="['fas', 'pause']" @click="audioControll()" />
@@ -185,6 +185,7 @@
 </script>
 
 <script setup lang="ts">
+import MaterialLoader from '@renderer/components/MaterialLoader.vue'
     import { computed, onMounted, ref } from 'vue'
     import { i18n } from '@renderer/main'
     import { backend } from '@renderer/runtime/backend'

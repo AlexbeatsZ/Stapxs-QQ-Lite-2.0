@@ -803,9 +803,11 @@ const msgFunctions = {
      * 保存好友列表
      */
     getGroupList: (_: string, msg: { [key: string]: any }) => {
+        useContactStore().finishList('group')
         saveUser(msg, 'group')
     },
     getFriendList: (_: string, msg: { [key: string]: any }) => {
+        useContactStore().finishList('friend')
         saveUser(msg, 'friend')
     },
 
@@ -814,6 +816,7 @@ const msgFunctions = {
      */
     getFriendCategory: (_: string, msg: { [key: string]: any }) => {
         const contactStore = useContactStore()
+        contactStore.finishList('category')
         const list = getMsgData(
             'friend_category',
             msg,
@@ -1720,6 +1723,7 @@ function saveUser(msg: { [key: string]: any }, type: string) {
     }
     // 如果是分离式的好友列表，继续获取分类信息
     if (type == 'friend' && authStore.jsonMap.friend_category) {
+        contactStore.beginList('category')
         Connector.send(
             authStore.jsonMap.friend_category.name,
             {},

@@ -64,7 +64,7 @@
         </div>
         <!-- 加载中指示器 -->
         <div :class=" 'loading' + ((uiStore.nowGetHistory || replyLoading) && uiStore.canLoadHistory ? ' show' : '')">
-            <font-awesome-icon :icon="['fas', 'spinner']" />
+            <MaterialLoader label="正在加载" :size="20" />
             <span>{{ $t('加载中') }}</span>
         </div>
         <!-- 消息显示区 -->
@@ -220,7 +220,7 @@
                                     </div>
                                 </div>
                                 <div v-show="tags.isJinLoading" class="jin-pan-load">
-                                    <font-awesome-icon :icon="['fas', 'spinner']" />
+                                    <MaterialLoader label="正在加载" :size="20" />
                                 </div>
                             </div>
                         </div>
@@ -573,6 +573,7 @@
 </template>
 
 <script setup lang="ts">
+import MaterialLoader from '@renderer/components/MaterialLoader.vue'
 import { getUserAvatar } from '@renderer/function/utils/userAvatar'
 import app from '@renderer/main'
 import { i18n } from '@renderer/main'

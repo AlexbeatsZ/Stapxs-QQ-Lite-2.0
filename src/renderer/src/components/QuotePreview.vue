@@ -13,6 +13,7 @@
             :id-prefix="`quote-preview-${sourceId}-`" />
         <span v-else-if="original" class="quote-summary">{{ getMsgRawTxt(original) || $t('空消息') }}</span>
         <span v-else class="msg-unknown" aria-live="polite">
+            <MaterialLoader v-if="state?.status === 'loading'" label="正在加载引用消息" :size="14" />
             {{ state?.status === 'loading' ? $t('正在加载引用消息……') :
                 state?.status === 'error' ? $t('原消息暂不可用，点击重试') : $t('（查看回复消息）') }}
         </span>
@@ -22,6 +23,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import MsgBody from './MsgBody.vue'
+import MaterialLoader from './MaterialLoader.vue'
 import { i18n } from '@renderer/main'
 import { useQuotedMessagesStore } from '@renderer/state/quotedMessages'
 import { useChatStore } from '@renderer/state/chat'

@@ -7,7 +7,8 @@
                 </div>
                 <div v-for="task in downloadTasks" :key="'dl-' + task.id" class="task-item">
                     <div class="task-icon">
-                        <font-awesome-icon :icon="['fas', getFileIcon(task.fileName)]" />
+                        <MaterialLoader v-if="['pending','downloading','uploading','finalizing'].includes(task.status)" :label="getStatusText(task.status)" :size="24" />
+                        <font-awesome-icon v-else :icon="['fas', getFileIcon(task.fileName)]" />
                     </div>
                     <div class="task-info">
                         <div class="task-name">
@@ -33,7 +34,8 @@
                 </div>
                 <div v-for="task in uploadTasks" :key="'ul-' + task.id" class="task-item">
                     <div class="task-icon">
-                        <font-awesome-icon :icon="['fas', getFileIcon(task.fileName)]" />
+                        <MaterialLoader v-if="['pending','downloading','uploading','finalizing'].includes(task.status)" :label="getStatusText(task.status)" :size="24" />
+                        <font-awesome-icon v-else :icon="['fas', getFileIcon(task.fileName)]" />
                     </div>
                     <div class="task-info">
                         <div class="task-name">
@@ -394,6 +396,7 @@
 </script>
 
 <script setup lang="ts">
+import MaterialLoader from './MaterialLoader.vue'
     import { computed } from 'vue'
     import BcTab from 'vue3-bcui/packages/bc-tab'
 

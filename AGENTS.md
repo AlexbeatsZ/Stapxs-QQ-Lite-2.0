@@ -57,6 +57,11 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Active Work
 
+- Common UI/settings/motion/interaction requirements from either QQ or WeChat
+  chat apply to both unless the user explicitly limits scope. Coordinate and reuse
+  code. All indeterminate waits use `components/MaterialLoader.vue`; its geometry
+  is extracted from the common WeChat frontend. No send-success toast or success-row
+  close button. Failure restore/dismiss icons remain.
 - Follow-up: add authoritative QQ native pin/collection read and write support.
   Keep explicit frontend collection membership independent of unread/mention/mute
   state; never reintroduce the old `bubble_sort_user` heuristic.

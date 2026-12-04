@@ -34,6 +34,22 @@ async function main() {
         .replace('return {refresh, close};', `return {refresh, close, destroy() {controller.abort(); close();},
       insert(text) {const from=input.selectionStart, to=input.selectionEnd; apply({from,to,insert:text,anchor:from+text.length,head:from+text.length});}};`);
     await writeFile(path.join(target, 'editor.js'), `/* eslint-disable */\n/* ${banner}\nVue adapter adds AbortController teardown and exposes the native insertion transaction. */\nimport {attachmentOccurrences, attachmentCompletion, bracketEdit} from './composer.js';\nimport {icon} from './icons.js';\n` + editor + '\nexport {createComposerEditor};\n');
+    // The same loader must work in startup, media overlays and settings outside
+    // the workspace. Extract its authored geometry once rather than recoloring a
+    // generic FontAwesome spinner.
+    const motion = postcss.parse(await readFile(path.join(source, 'material.css'), 'utf8'));
+    const loader = postcss.root();
+    motion.walkRules(rule => {
+        if (rule.selector === '.material-loader-shape') loader.append(rule.clone());
+    });
+    motion.walkAtRules('keyframes', rule => {
+        if (['md-morph', 'md-rotate'].includes(rule.params)) loader.append(rule.clone());
+    });
+    loader.walkDecls('animation', decl => { decl.value = decl.value.replace('var(--md-spring)', 'var(--md-spring,cubic-bezier(.2,.8,.2,1.18))'); });
+    loader.walkRules(rule => { rule.selector = rule.selector.replaceAll('material-loader-shape', 'md3-loader-shape'); });
+    loader.walkAtRules('keyframes', rule => {rule.params = rule.params.replace('md-', 'md3-');});
+    loader.walkDecls('animation', decl => {decl.value = decl.value.replaceAll('md-morph', 'md3-morph').replaceAll('md-rotate', 'md3-rotate');});
+    await writeFile(path.join(target, 'loader.css'), `/* ${banner}\nSame geometry exported for all application surfaces. */\n` + loader.toString() + '\n@media(prefers-reduced-motion:reduce){.md3-loader-shape{animation:none}}\n');
     for (const [input, output] of [['app.css', 'base.css'], ['material.css', 'material.css']]) {
         const css = postcss.parse((await readFile(path.join(source, input), 'utf8')).replaceAll('\r\n', '\n'));
         css.walkAtRules('font-face', rule => rule.walkDecls('src', decl => { decl.value = decl.value.replace('/assets/roboto-variable.ttf', './roboto-variable.ttf'); }));

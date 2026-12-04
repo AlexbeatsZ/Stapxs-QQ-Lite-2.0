@@ -62,7 +62,7 @@ import { updateBaseOnMsgList, getMsgRawTxt } from '@renderer/function/utils/msgU
 import { useSimpleStore } from './state';
 import { buildPlan, sessionKey, attachmentReference, type Attachment } from './model';
 import { executions, prepare, execute } from './transport';
-import MaterialLoader from './MaterialLoader.vue';
+import MaterialLoader from '@renderer/components/MaterialLoader.vue';
 import {createComposerEditor, type ComposerEditor} from './shared/editor.js';
 const chats = useChatStore(), auth = useAuthStore(), simple = useSimpleStore(), contacts = useContactStore();
 const key = computed(() => `${auth.loginInfo.uin}:${sessionKey(chats.chatInfo.show)}`);

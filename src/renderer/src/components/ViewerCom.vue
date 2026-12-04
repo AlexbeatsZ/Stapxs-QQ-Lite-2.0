@@ -112,7 +112,7 @@
                     :name="`viewer-change-img-${changeViewerCssName}`">
                     <div :key="currentImg?.src">
                         <div v-if="loading" class="viewer loading cursor-exit">
-                            <font-awesome-icon :icon="['fas', 'spinner']" />
+                            <MaterialLoader label="正在加载图片" :size="40" />
                         </div>
                         <div v-else
                             :class="{
@@ -176,6 +176,7 @@
 </template>
 
 <script setup lang="ts">
+import MaterialLoader from '@renderer/components/MaterialLoader.vue'
 import { Logger, PopInfo, PopType } from '@renderer/function/base'
 import { mousemoveMask } from '@renderer/function/input'
 import { Img } from '@renderer/function/model/img'

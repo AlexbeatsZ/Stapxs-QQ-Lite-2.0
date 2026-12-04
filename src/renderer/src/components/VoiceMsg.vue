@@ -11,7 +11,7 @@
         @click.stop="togglePlay">
         <!-- 播放/加载图标 -->
         <div class="voice-icon">
-            <font-awesome-icon v-if="isLoading" :icon="['fas', 'spinner']" spin />
+            <MaterialLoader v-if="isLoading" label="正在加载媒体" :size="20" />
             <font-awesome-icon v-else-if="isError" :icon="['fas', 'exclamation-circle']" />
             <font-awesome-icon v-else-if="isPlaying" :icon="['fas', 'pause']" />
             <font-awesome-icon v-else :icon="['fas', 'play']" />
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import MaterialLoader from '@renderer/components/MaterialLoader.vue'
 import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { loadRecord, revokeRecord, type RecordMsgData } from '@renderer/function/utils/recordUtil'
 import { Logger } from '@renderer/function/base'

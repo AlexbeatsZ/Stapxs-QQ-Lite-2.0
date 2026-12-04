@@ -4,14 +4,14 @@
             <template #main-input-button>
                 <div style="cursor: pointer" @click="onRobotClick">
                     <font-awesome-icon v-if="!onChating" :icon="['fas', 'robot']" />
-                    <font-awesome-icon v-else :icon="['fas', 'spinner']" spin />
+                    <MaterialLoader v-else label="正在生成回复" :size="20" />
                 </div>
             </template>
             <template #chat-extra>
                 <div v-if="onLoading || dataList.length > 0" id="chat-extra" class="chat-extra">
                     <template v-if="dataList.length == 0">
                         <div class="ss-card load">
-                            <font-awesome-icon :icon="['fas', 'spinner']" spin />
+                            <MaterialLoader label="正在连接" :size="20" />
                         </div>
                         <div v-if="debug" id="chatHistory" class="ss-card chat-history">
                             <span>{{ chatHistory }}</span>
@@ -41,6 +41,7 @@
 </template>
 
 <script lang="ts" setup>
+import MaterialLoader from '@renderer/components/MaterialLoader.vue'
 import z from 'zod'
 
 import { v4 as uuid } from 'uuid'

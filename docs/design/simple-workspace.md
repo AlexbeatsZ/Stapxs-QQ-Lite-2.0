@@ -108,3 +108,31 @@ HTTP endpoints or outgoing-record heuristics. Before any refresh, reread and
 reassess **both projects' docs/design/**; the sync script is a copying mechanism,
 not approval to import changed assumptions. Verify composition and mobile layout
 after refreshing. License files must remain in the built public assets.
+
+## Theme and message-link compatibility
+
+Account settings expose explicit Light/Dark/System choices and persist the choice.
+System follows prefers-color-scheme changes. Akasha tokens provide both palettes;
+message links use the accessible on-container semantic on white and tonal bubbles.
+The legacy QQ `.message-mine a` rule declares inverse white with `!important`;
+normal generic anchor overrides cannot win. Keep the workspace-scoped explicit
+`a[href]`/`a[data-link]` override, link icon and mentions in `wechat-adapter.css`.
+Check actual computed incoming/outgoing link colors in both themes after refreshing
+legacy renderer or common CSS. Native media-viewer dark backdrops are intentional.
+
+## Loading and shared feedback
+
+All runtime indeterminate waits use `components/MaterialLoader.vue`. Its CSS is
+extracted by the same WeChat sync script from the actual Expressive seven-shape
+geometry into `simple/shared/loader.css`, with reduced-motion handling. The global
+component also works outside the workspace in startup, the connector, media viewer,
+voice/music, quotes, file-task dialogs and legacy settings paths. Known upload/
+download progress retains its determinate progress bar alongside the shared loader.
+Contact-list wait state follows actual friend/group/category requests and settles
+on response or an explicit timeout error, rather than a decorative delay.
+
+Common rules received from the user via the WeChat chat apply to both frontends:
+no success toast for sends, no close icon under successful messages; successful
+rows keep time/check only. Failed/uncertain sends keep restore and dismiss icons.
+The current QQ composer already follows these rules. Future common UI/settings/
+motion requirements apply to both unless the user scopes them to one client.
