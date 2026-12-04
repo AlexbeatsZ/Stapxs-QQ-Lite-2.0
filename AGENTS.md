@@ -27,15 +27,19 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Canonical repository is `AlexbeatsZ/Stapxs-QQ-Lite-2.0`. `main` integrates
   the image clipboard repair from `500d121`/`65bec78` (upstream PR #420),
   on top of download repair `25bacc8` and production integration `67a0a86`.
-- On 2026-11-16 the ROG service runs source `e4c75b9` in
-  `stapxs-qq-lite:image-clipboard-20261116-e4c75b9`, container `stapxs-qq`,
-  port `8081 -> 8080`, `unless-stopped`, healthy with zero restarts and relay
-  enabled. Its bundle is `main-Cil-_tTM.js`. Server-local and Mac-to-Tailscale
-  page, exact bundle, PWA resources and relay checks pass. Existing modules
-  and all runtime environment values were preserved.
-- Latest published Web prerelease remains
-  `selfuse-2026.11.15-download-filename`. For the image clipboard follow-up,
-  the user requested deployment and service checks only.
+- 2026-12-04 ROG production runs source `1142a92` in
+  `stapxs-qq-lite:material-20261204-1142a92`, container `stapxs-qq`,
+  loopback binding `127.0.0.1:8081 -> 8080`, `unless-stopped`, healthy,
+  zero restarts and relay enabled. Active bundle is `main-BbImmPE3.js`.
+  Mac-to-Tailscale and server-local page/bundle/PWA/license checks pass;
+  authenticated primary-account read-only relay verification passes. SnowLuma
+  container identity and start time `2026-11-28T06:05:40.049159291Z` unchanged.
+  The user explicitly declined further secondary-account timeout work.
+- Published Web prerelease: `selfuse-2026.12.04-material-qq`, source `1142a92`,
+  asset `qq-web-material-2026-12-04.zip` (8,441,079 bytes). Previous verified
+  version is stopped as `stapxs-qq-rollback-20261204-1142a92`; the pre-redesign
+  fallback remains `stapxs-qq-rollback-20261204-material`. Candidate containers,
+  temporary runtime env/archive and superseded intermediate images are removed.
 - Current source includes server-perspective WebSocket relay, session/history
   and quoted-original fixes, ordered forwarding, file transfer/drop, login
   icon cleanup, SnowLuma device avatars, QZone background and cached-image
@@ -45,8 +49,8 @@ that integration. This requirement was confirmed on 2026-11-16.
   QQ `fname` using the original message filename, collapses duplicate/encoded
   keys and preserves unrelated raw query parameters. `yarn check` now includes
   file-transfer regressions.
-- 2026-11-16 validation passed lint/types, 157 core/file-transfer/clipboard tests,
-  5 relay tests and the modern-target Web build. A real QQ Range response
+- 2026-12-04 validation passed lint/types, 174 core/file-transfer/clipboard/
+  workspace/error regressions, 5 relay tests and the modern-target Web build. A real QQ Range response
   changed from UUID/no extension to the original Chinese `.pptx` name and MIME.
 - Historical logs from Mac, ROG, OMEN and five OMEN worktrees are merged into
   `docs/log/2026-09.md`, `2026-10.md`, `2026-11.md` and tracked in this fork.
@@ -79,8 +83,8 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 - Mac canonical repair checkout is
   `/Users/meta/Developer/Stapxs-QQ-Lite-2.0`.
-- ROG production host is `meta@100.106.169.46`. Its original project checkout
-  `C:\Users\Meta\Project\Workspaces\Stapxs-QQ-Lite-2.0` remains on old
+- ROG production host is `meta@100.106.169.46`. Its project checkout is now
+  `C:\Users\Meta\source\repos\Stapxs-QQ-Lite-2.0`; it remains on old
   `pre-release@6fc8d250`, with unrelated pinyin/Dockerfile/modules changes.
   Build production from verified integration source and the actual live image.
 - OMEN project checkout remains `codex/quoted-message-viewer@a696edc`; the root
