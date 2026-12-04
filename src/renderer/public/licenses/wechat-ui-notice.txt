@@ -1,0 +1,4 @@
+Frontend components reused from AlexbeatsZ/Akasha-WeChat (AGPL-3.0).
+Google Material Icons Round: Copyright Google LLC, Apache License 2.0.
+Roboto: Copyright 2025 The Roboto Project Authors, SIL Open Font License 1.1.
+Material Expressive loader: Akasha authored web polygon geometry and animation.

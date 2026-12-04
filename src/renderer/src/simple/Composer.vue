@@ -34,30 +34,17 @@
                 <MdIcon name="smile" />
             </button>
             <div class="md-editor-shell">
-                <pre ref="highlight" class="md-input-highlight" aria-hidden="true"><template v-for="(part,index) in parts" :key="index"><mark v-if="part.token">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template>{{ '\n' }}</pre><textarea id="main-input-ex" ref="input" v-model="draft.text"
-                    aria-label="消息内容" role="combobox" aria-autocomplete="list"
-                    aria-haspopup="listbox" :aria-expanded="!!suggestions" aria-controls="qq-attachment-options"
-                    :aria-activedescendant="suggestions?.options.length ? `qq-option-${active}` : undefined" rows="1" placeholder="发消息…"
-                    :disabled="muted" @input="changed" @scroll="syncScroll"
-                    @click="refresh" @keyup="refresh" @keydown="keyDown"
-                    @beforeinput="beforeInput" @paste="paste" @compositionstart="composing = true"
-                    @compositionend="composing = false; changed()" />
+                <pre ref="highlight" class="md-input-highlight" aria-hidden="true" /><textarea id="main-input-ex" ref="input" v-model="draft.text"
+                    aria-label="消息内容" rows="1" placeholder="输入消息"
+                    :disabled="muted" @paste="paste" />
             </div>
             <button class="md-send" aria-label="发送消息" title="发送 · Enter，换行 · Shift+Enter"
                 :disabled="muted || busy || !hasContent" @click="submit">
                 <MaterialLoader v-if="busy" label="正在发送" /><MdIcon v-else :name="'arrow-up'" />
             </button>
         </div>
-        <div v-if="suggestions" id="qq-attachment-options" class="md-completions"
-            role="listbox" aria-label="附件引用">
-            <button v-for="(a,index) in suggestions.options" :id="`qq-option-${index}`" :key="a.id"
-                role="option" :aria-selected="active === index" @pointerdown.prevent
-                @click="choose(index)">
-                <MdIcon :name="a.url?'image':'file-lines'" /><span><strong>{{ a.token }}</strong><small>{{ a.file.name }}</small></span>
-            </button><p v-if="!suggestions.options.length">
-                {{ draft.files.length ? '没有匹配的附件' : '先添加图片或文件，即可插入引用' }}
-            </p><small>↑↓ 选择 · Enter / Tab 插入 · Esc 关闭</small>
-        </div>
+        <div id="qq-attachment-options" ref="popup" class="md-completions reference-suggestions"
+            role="listbox" aria-label="附件引用补全" hidden />
         <p class="md-composer-hint">
             {{ muted ? '当前会话已被禁言' : error || (busy ? '正在发送，你可以继续编辑下一条消息' : 'Enter 发送 · Shift+Enter 换行') }}
         </p>
@@ -67,104 +54,53 @@
 </template>
 <script setup lang="ts">
 import MdIcon from './Icon.vue';
-import { computed, nextTick, ref, watch, onUnmounted } from 'vue';
+import { computed, nextTick, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useChatStore } from '@renderer/state/chat';
 import { useAuthStore } from '@renderer/state/auth';
 import { useContactStore } from '@renderer/state/contact';
 import { updateBaseOnMsgList, getMsgRawTxt } from '@renderer/function/utils/msgUtil';
 import { useSimpleStore } from './state';
-import { buildPlan, completion, bracketEdit, occurrences, sessionKey, type Attachment } from './model';
+import { buildPlan, sessionKey, attachmentReference, type Attachment } from './model';
 import { executions, prepare, execute } from './transport';
 import MaterialLoader from './MaterialLoader.vue';
+import {createComposerEditor, type ComposerEditor} from './shared/editor.js';
 const chats = useChatStore(), auth = useAuthStore(), simple = useSimpleStore(), contacts = useContactStore();
 const key = computed(() => `${auth.loginInfo.uin}:${sessionKey(chats.chatInfo.show)}`);
 const draft = computed(() => simple.draft(key.value));
-const input = ref<HTMLTextAreaElement>(), highlight = ref<HTMLElement>(), picker = ref<HTMLInputElement>();
+const input = ref<HTMLTextAreaElement>(), highlight = ref<HTMLElement>(), picker = ref<HTMLInputElement>(), popup = ref<HTMLElement>();
 const emojis = ['😀', '😂', '🥹', '😊', '😍', '😎', '🤔', '😭', '👍', '👏', '🙏', '🤝', '❤️', '🎉', '✅', '🌹'];
 const emojiOpen = ref(false);
-const dragging = ref(false), composing = ref(false), active = ref(0), error = ref(''), dismissed = ref('');
+const dragging = ref(false), error = ref('');
 const busyKeys = ref(new Set<string>());
 const busy = computed(() => busyKeys.value.has(key.value)), muted = computed(() => Number(chats.chatInfo.info.me_info.shut_up_timestamp) > Date.now() / 1000);
 const hasContent = computed(() => !!draft.value.text.trim() || draft.value.files.length > 0);
-const caret = ref(0);
-const suggestions = computed(() => dismissed.value === `${key.value}:${draft.value.text}:${caret.value}` || composing.value ? null : completion(draft.value.text, caret.value, draft.value.files));
-const parts = computed(() => { const result: {
-    text: string;
-    token: boolean;
-}[] = []; let pos = 0; for (const hit of occurrences(draft.value.text, draft.value.files)) {
-    result.push({ text: draft.value.text.slice(pos, hit.start), token: false }, { text: draft.value.text.slice(hit.start, hit.end), token: true });
-    pos = hit.end;
-} result.push({ text: draft.value.text.slice(pos), token: false }); return result; });
-let sequence = 0, applying = false;
-function syncScroll() { if (input.value && highlight.value) {
-    highlight.value.scrollTop = input.value.scrollTop;
-    highlight.value.scrollLeft = input.value.scrollLeft;
-} }
-function refresh() { caret.value = input.value?.selectionStart || 0; if (active.value >= (suggestions.value?.options.length || 0))
-    active.value = 0; syncScroll(); }
-function changed() { if (input.value) {
-    draft.value.text = input.value.value;
-    input.value.style.height = 'auto';
-    input.value.style.height = `${Math.min(input.value.scrollHeight, 160)}px`;
-} dismissed.value = ''; refresh(); }
-function apply(edit: {
-    from: number;
-    to: number;
-    insert: string;
-    anchor: number;
-    head: number;
-}) { const el = input.value; if (!el)
-    return; applying = true; try {
-    el.focus();
-    el.setSelectionRange(edit.from, edit.to);
-    if (edit.insert || edit.from !== edit.to) {
-        if (!document.execCommand('insertText', false, edit.insert))
-            el.setRangeText(edit.insert, edit.from, edit.to, 'end');
+let editor: ComposerEditor | undefined;
+function changed() {
+    if (input.value) {
+        draft.value.text = input.value.value;
+        input.value.style.height = 'auto';
+        input.value.style.height = `${Math.min(input.value.scrollHeight, 160)}px`;
     }
-    el.setSelectionRange(edit.anchor, edit.head);
-    changed();
+    editor?.refresh();
 }
-finally {
-    applying = false;
-} }
-function insert(text: string) { const from = input.value?.selectionStart ?? draft.value.text.length, to = input.value?.selectionEnd ?? from; apply({ from, to, insert: text, anchor: from + text.length, head: from + text.length }); }
-function choose(index: number) { const options = suggestions.value, a = options?.options[index]; if (!options || !a)
-    return; apply({ from: options.from, to: options.to, insert: a.token, anchor: options.from + a.token.length, head: options.from + a.token.length }); dismissed.value = `${key.value}:${draft.value.text}:${caret.value}`; }
-function beforeInput(event: InputEvent) { if (applying || composing.value || event.isComposing || !event.cancelable)
-    return; const pressed = event.inputType === 'insertText' ? event.data : event.inputType === 'deleteContentBackward' ? 'Backspace' : null; const el = input.value; if (!pressed || !el)
-    return; const edit = bracketEdit(el.value, el.selectionStart, el.selectionEnd, pressed); if (edit) {
-    event.preventDefault();
-    apply(edit);
-} }
-function keyDown(event: KeyboardEvent) { if (event.isComposing || composing.value || event.keyCode === 229)
-    return; if (suggestions.value) {
-    if (['ArrowUp', 'ArrowDown'].includes(event.key)) {
-        event.preventDefault();
-        const length = suggestions.value.options.length;
-        active.value = length ? (active.value + (event.key === 'ArrowDown' ? 1 : -1) + length) % length : 0;
-        return;
-    }
-    if (event.key === 'Enter' || event.key === 'Tab') {
-        event.preventDefault();
-        choose(active.value);
-        return;
-    }
-    if (event.key === 'Escape') {
-        event.preventDefault();
-        dismissed.value = `${key.value}:${draft.value.text}:${caret.value}`;
-        return;
-    }
-} if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
-    event.preventDefault();
-    void submit();
-} }
+function insert(text: string) {
+    if (editor) editor.insert(text);
+    else draft.value.text += text;
+}
+onMounted(() => {
+    editor = createComposerEditor({input:input.value!, highlight:highlight.value!, popup:popup.value!,
+        files:() => draft.value.files.map(attachment => ({...attachment, name:attachment.file.name})),
+        reference:attachment => attachment.token, onChange:changed,
+        onSubmit:() => {void submit();}, onError:message => {error.value = message;}});
+    editor.refresh();
+});
 function add(files: File[]) { for (const file of files) {
     if (!file.size) {
         error.value = '空文件不能发送';
         continue;
     }
     const image = file.type.startsWith('image/');
-    const a: Attachment = { id: crypto.randomUUID(), file, token: `[[${image ? 'picture' : 'file'} ${String(++sequence).padStart(2, '0')}]]`, url: image ? URL.createObjectURL(file) : undefined };
+    const a: Attachment = { id: crypto.randomUUID(), file, token: attachmentReference(file), url: image ? URL.createObjectURL(file) : undefined };
     draft.value.files.push(a);
     insert(a.token);
 } nextTick(() => input.value?.focus()); }
@@ -245,7 +181,7 @@ async function submit() {
         busyKeys.value.delete(targetKey);
     }
 }
-watch(key, () => { emojiOpen.value = false; error.value = ''; dismissed.value = ''; nextTick(() => { if (input.value) {
+watch(key, () => { emojiOpen.value = false; error.value = ''; editor?.close(); nextTick(() => { if (input.value) {
     input.value.value = draft.value.text;
     changed();
 } }); });
@@ -253,5 +189,5 @@ watch(() => draft.value, () => nextTick(() => { if (input.value) {
     input.value.style.height = 'auto';
     input.value.style.height = `${Math.min(input.value.scrollHeight, 160)}px`;
 } }));
-onUnmounted(() => { });
+onUnmounted(() => { editor?.destroy(); });
 </script>

@@ -1,6 +1,6 @@
 <template>
-    <section class="md-chat" aria-label="聊天">
-        <header class="md-chat-header">
+    <section class="md-chat chat-view" aria-label="聊天">
+        <header class="md-chat-header chat-heading">
             <button class="md-icon md-back" aria-label="返回会话列表" @click="$emit('back')">
                 <MdIcon :name="'arrow-left'" />
             </button><img :src="chat.chatInfo.show.avatar" alt=""><button class="md-chat-title" @click="info = !info">
@@ -28,7 +28,7 @@
                 关闭
             </button>
         </div>
-        <div id="msgPan" ref="transcript" class="md-transcript"
+        <div id="msgPan" ref="transcript" class="md-transcript message-region"
             role="log" aria-label="聊天记录" @scroll="scroll">
             <div class="md-transcript-inner">
                 <div v-if="ui.nowGetHistory" class="md-history-state">

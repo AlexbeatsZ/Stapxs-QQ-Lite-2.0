@@ -11,12 +11,16 @@ interaction requirements on 2026-12-04.
 
 ## Navigation and QQ collection box
 
-Recent chats, friends, groups and the collection box are distinct views. A group's
-box membership is independent of unread state, mentions, pinning and notification
-settings. Do not infer it from silence or mute. Explicit backend box metadata wins;
-if unavailable, show unknown groups in the main list and explain that QQ membership
-could not be synchronized. Account-scoped local overrides are explicit user choices
-and are labeled as local. Moving a local entry never silently changes native QQ.
+The primary navigation contains exactly Chat and Contacts. Contacts has internal
+Friends/Groups tabs: friends retain QQ categories, while groups have collapsible
+outside-box and inside-box sections. The collection box is a nested Chat list
+with a back button; it is not a third primary navigation destination. Appearance
+and connection settings live in the account menu.
+
+A group's box membership is independent of unread state, mentions, pinning and
+notification settings. Never infer it from silence or mute. An authoritative
+provider supplies explicit metadata; account-scoped local overrides are explicit
+user choices. The accepted interim rollout below governs the current UI.
 
 ## Transcript and composition
 
@@ -43,7 +47,7 @@ key against history/self-events. An API success is “已发送”, never a read
 Telegram's rail/list/transcript layout with MD3 blue tonal surfaces, round controls,
 state layers, accessible focus, reduced-motion support and a morphing loading shape.
 Navigation SVG paths use Google Material Icons Round (Apache-2.0); its license
-is bundled at `src/renderer/src/simple/material-icons-license.txt`.
+is shipped at `public/licenses/material-icons-license.txt`, together with Roboto OFL and the reuse notice.
 Mobile has full-screen list/chat navigation. Retain image viewing, replies, history,
 copy, file downloads and essential contact/group info. Space feeds, alternate chat
 modes and cosmetic extras do not belong in the daily surface.
@@ -80,3 +84,27 @@ than the personal UI. Pin/unpin therefore falls back to the existing account's
 local override. The optional authoritative provider wins once implemented. These
 fallbacks are not evidence of native QQ synchronization. Keep researching native
 read/write as follow-up, without blocking this accepted frontend release.
+
+## Reusing the WeChat frontend
+
+The user explicitly asked both chats to coordinate and reuse the frontend.
+AlexbeatsZ/Akasha-WeChat `69a1f1b` is the stable Material baseline, confirmed by
+its owning chat. Reviewed 2026-12-04 files also include subsequent additive native
+pin/transcript selectors. `scripts/sync-wechat-ui.mjs <frontend/static directory>`
+maintains repository-owned runtime copies in `simple/shared/`; temporary source
+locations are never imports or production dependencies.
+
+Reused actual code includes app/material CSS (selectors mechanically scoped),
+Material icon renderer/registry, the seven-shape Expressive loading animation,
+licensed Roboto, attachment occurrence/completion/send-plan functions and
+`createComposerEditor`. The editor owns the textarea, inert backdrop, completion,
+IME-safe brackets and native undo. Vue adapts only lifecycle cleanup with an
+AbortController and the native insertion transaction. QQ keeps its draft/outbox,
+protocol mapping, upload handling and exact-message-ID reconciliation.
+
+`wechat-adapter.css` bridges QQ's media-renderer markup and layout while retaining
+the common visual components. Never copy WeChat native locks, database identities,
+HTTP endpoints or outgoing-record heuristics. Before any refresh, reread and
+reassess **both projects' docs/design/**; the sync script is a copying mechanism,
+not approval to import changed assumptions. Verify composition and mobile layout
+after refreshing. License files must remain in the built public assets.

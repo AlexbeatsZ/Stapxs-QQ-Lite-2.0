@@ -1,40 +1,71 @@
 <template>
     <div class="qq-workspace" :data-theme="appearance" :class="{'has-chat': simple.mobileChat}">
-        <nav class="md-rail" aria-label="主导航">
-            <div class="md-brand" title="QQ">
-                <MdIcon :name="'comment-dots'" />
+        <nav class="md-rail rail" aria-label="主导航">
+            <div class="md-brand brand-mark" title="QQ">
+                <MdIcon name="chat" />
             </div>
-            <button v-for="tab in tabs" :key="tab.id" :class="{active: view === tab.id}"
-                :aria-label="tab.label" :aria-current="view === tab.id ? 'page' : undefined" @click="view = tab.id">
-                <span><MdIcon :name="tab.icon" /><i v-if="tab.id === 'recent' && contacts.newMsgCount" /></span>{{ tab.label }}
+            <div class="rail-nav">
+                <button v-for="tab in tabs" :key="tab.id" class="rail-button"
+                    :class="{'is-active': view === tab.id}" :aria-label="tab.label"
+                    :aria-current="view === tab.id ? 'page' : undefined" @click="changeView(tab.id)">
+                    <span class="rail-icon"><MdIcon :name="tab.icon" /><i v-if="tab.id === 'recent' && contacts.newMsgCount" /></span>
+                    <span class="rail-label">{{ tab.label }}</span>
+                </button>
+            </div>
+            <div class="md-rail-space rail-spacer" />
+            <button class="md-account-button" aria-label="账号与设置" title="账号与设置"
+                :aria-expanded="accountMenu"
+                @click="accountMenu = !accountMenu">
+                <img class="md-account" :src="avatar(auth.loginInfo.uin)" :alt="auth.loginInfo.nickname || '我的账号'">
             </button>
-            <div class="md-rail-space" />
-            <button :aria-label="`外观：${themeLabel}`" :title="`外观：${themeLabel}`" @click="cycleTheme">
-                <span><MdIcon :name="appearance === 'dark' ? 'moon' : 'sun'" /></span>外观
-            </button>
-            <button aria-label="连接与高级设置" title="连接与高级设置" @click="$emit('advanced')">
-                <span><MdIcon :name="'gear'" /></span>设置
-            </button>
-            <img class="md-account" :src="avatar(auth.loginInfo.uin)" :alt="auth.loginInfo.nickname || '我的账号'"
-                :title="auth.loginInfo.nickname">
         </nav>
-        <aside class="md-sidebar" aria-label="会话与联系人">
-            <header class="md-list-title">
-                <div><h1>{{ title }}</h1><span>{{ subtitle }}</span></div><button class="md-icon" aria-label="刷新会话与联系人" title="刷新"
+        <div v-if="accountMenu" class="md-context-mask" @click.self="accountMenu = false">
+            <div class="md-dialog" role="dialog" aria-modal="true"
+                aria-label="账号与设置">
+                <h3>{{ auth.loginInfo.nickname }}</h3>
+                <button class="md-action" @click="cycleTheme">
+                    <MdIcon name="theme" />外观：{{ themeLabel }}
+                </button>
+                <button class="md-action" @click="accountMenu = false; $emit('advanced')">
+                    <MdIcon name="settings" />连接与设置
+                </button>
+                <button class="md-action" @click="accountMenu = false">
+                    关闭
+                </button>
+            </div>
+        </div>
+        <aside class="md-sidebar conversation-pane" aria-label="会话与联系人">
+            <header class="md-list-title pane-heading">
+                <div>
+                    <h1>
+                        <button v-if="collectionOpen" class="md-icon" aria-label="返回聊天"
+                            @click="collectionOpen = false">
+                            <MdIcon name="back" />
+                        </button>{{ title }}
+                    </h1><span>{{ subtitle }}</span>
+                </div><button class="md-icon" aria-label="刷新会话与联系人" title="刷新"
                     @click="refreshContacts">
                     <MdIcon :name="'rotate-right'" />
                 </button>
             </header>
-            <label class="md-search"><MdIcon :name="'magnifying-glass'" /><input v-model="search" aria-label="搜索聊天、好友或群" placeholder="搜索聊天、好友或群"><button v-if="search" class="md-icon" aria-label="清空搜索"
+            <label class="md-search search-box"><MdIcon :name="'magnifying-glass'" /><input v-model="search" aria-label="搜索聊天、好友或群" placeholder="搜索聊天、好友或群"><button v-if="search" class="md-icon" aria-label="清空搜索"
                 @click="search = ''"><MdIcon :name="'xmark'" /></button></label>
-            <div v-if="view === 'recent'" class="md-filters" aria-label="聊天筛选">
+            <div v-if="view === 'recent' && !collectionOpen" class="md-filters" aria-label="聊天筛选">
                 <button v-for="filter in filters" :key="filter.id" :class="{active: recentFilter === filter.id}"
                     @click="recentFilter = filter.id">
                     {{ filter.label }}
                 </button>
             </div>
-            <div class="md-list-scroll">
-                <button v-if="view === 'recent' && !search && boxContacts.length" class="md-box-entry" @click="view = 'box'">
+            <div v-if="view === 'contacts'" class="md-filters" aria-label="联系人分类">
+                <button :class="{active: contactKind === 'friends'}" @click="contactKind = 'friends'">
+                    好友
+                </button>
+                <button :class="{active: contactKind === 'groups'}" @click="contactKind = 'groups'">
+                    群聊
+                </button>
+            </div>
+            <div class="md-list-scroll conversation-list">
+                <button v-if="view === 'recent' && !collectionOpen && !search && boxContacts.length" class="md-box-entry" @click="collectionOpen = true">
                     <span class="md-box-icon"><MdIcon :name="'box-archive'" /></span><span><strong>群收纳盒</strong><small>{{ boxContacts.length }} 个群 · {{ boxUnread ? `${boxUnread} 个群有新消息` : '集中收纳，不打扰聊天' }}</small></span><MdIcon :name="'chevron-right'" />
                 </button>
                 <template v-for="section in sections" :key="section.id">
@@ -44,21 +75,21 @@
                     </button>
                     <div v-if="!collapsed[section.id] || search">
                         <button v-for="item in section.items" :id="`user-${item.user_id || item.group_id}`" :key="keyOf(item)"
-                            class="md-contact" :class="{selected: selected(item)}" :aria-label="`${nameOf(item)}，${item.user_id ? '好友' : '群聊'}，打开会话`"
+                            class="md-contact conversation-item" :class="{selected: selected(item), 'is-active': selected(item)}" :aria-label="`${nameOf(item)}，${item.user_id ? '好友' : '群聊'}，打开会话`"
                             @click="open(item)" @contextmenu.prevent="context = item">
                             <img :src="item.user_id ? avatar(item.user_id) : groupAvatar(item.group_id)" alt="" loading="lazy"><span class="md-contact-copy"><span><strong>{{ nameOf(item) }}</strong><time>{{ formatTime(item.time) }}</time></span><span><small>{{ preview(item) }}</small><i v-if="item.new_msg" class="md-unread" /><MdIcon v-else-if="pinned(item)" :name="'thumbtack'" /></span></span>
                         </button>
                     </div>
                 </template>
                 <div v-if="!sections.some(s => s.items.length)" class="md-list-empty">
-                    <MdIcon :name="search ? 'magnifying-glass' : 'comments'" /><p>{{ search ? '没有找到匹配的会话' : view === 'box' ? '收纳盒还是空的' : '这里还没有会话' }}</p><small>{{ search ? '试试名字、备注或 QQ 号' : '从好友或群聊中选择一个，开始聊天' }}</small>
+                    <MdIcon :name="search ? 'magnifying-glass' : 'comments'" /><p>{{ search ? '没有找到匹配的会话' : collectionOpen ? '收纳盒还是空的' : '这里还没有会话' }}</p><small>{{ search ? '试试名字、备注或 QQ 号' : '从好友或群聊中选择一个，开始聊天' }}</small>
                 </div>
             </div>
             <footer class="md-list-footer">
                 <i :class="{online: login.status}" />{{ login.status ? '已连接' : '连接已断开' }}<span>{{ auth.loginInfo.nickname }}</span>
             </footer>
         </aside>
-        <main class="md-main">
+        <main class="md-main chat-pane">
             <Chat v-if="chat.chatInfo.show.id" @back="simple.mobileChat = false" /><div v-else class="md-welcome">
                 <div><MdIcon :name="'comments'" /></div><h2>让对话简单一点</h2><p>选一个聊天，接着说。</p><span>好友、群聊和收纳盒，各在其位。</span>
             </div>
@@ -97,6 +128,10 @@ import { pinnedSession, toggleSessionPin } from './pinning';
 import { useSimpleStore } from './state';
 import Chat from './Chat.vue';
 import './workspace.css';
+import './shared/base.css';
+import './shared/material.css';
+import './wechat-adapter.css';
+import {mountMaterialRipple} from './material';
 const emit = defineEmits<{
     open: [
         value: any
@@ -105,16 +140,18 @@ const emit = defineEmits<{
     ];
 }>();
 const contacts = useContactStore(), auth = useAuthStore(), chat = useChatStore(), settings = useSettingsStore(), simple = useSimpleStore();
-const tabs = [{ id: 'recent', label: '聊天', icon: 'comment' }, { id: 'friends', label: '好友', icon: 'user-group' }, { id: 'groups', label: '群聊', icon: 'users' }, { id: 'box', label: '收纳盒', icon: 'box-archive' }];
+const tabs = [{ id: 'recent', label: '聊天', icon: 'chat' }, { id: 'contacts', label: '联系人', icon: 'users' }];
 const filters = [{ id: 'all', label: '全部' }, { id: 'unread', label: '未读' }, { id: 'user', label: '私聊' }, { id: 'group', label: '群聊' }];
 const view = ref('recent'), recentFilter = ref('all'), search = ref(''), collapsed = ref<Record<string, boolean>>({}), context = ref<any>(null);
+const collectionOpen = ref(false), contactKind = ref('friends'), accountMenu = ref(false);
+function changeView(next: string) { view.value = next; collectionOpen.value = false; }
 const osDark = ref(matchMedia('(prefers-color-scheme: dark)').matches);
 const media = matchMedia('(prefers-color-scheme: dark)');
 const mediaChange = () => { osDark.value = media.matches; };
 const appearance = computed(() => simple.theme === 'system' ? osDark.value ? 'dark' : 'light' : simple.theme);
 const themeLabel = computed(() => ({ system: '跟随系统', light: '浅色', dark: '深色' }[simple.theme]));
-const title = computed(() => ({ recent: '聊天', friends: '好友', groups: '群聊', box: '群收纳盒' }[view.value]));
-const subtitle = computed(() => view.value === 'box' ? '收纳盒内的群，单独放在这里' : view.value === 'groups' ? '常用群和收纳群，分开显示' : view.value === 'friends' ? '熟悉的人，熟悉的分组' : '最近的消息，都在这里');
+const title = computed(() => collectionOpen.value ? '群收纳盒' : view.value === 'contacts' ? '联系人' : '聊天');
+const subtitle = computed(() => collectionOpen.value ? '收纳盒内的群，单独放在这里' : view.value === 'contacts' ? '好友和群聊' : '最近的消息，都在这里');
 const all = computed<any[]>(() => contacts.userList);
 const sessions = computed(() => {
     const map = new Map<string, any>();
@@ -127,13 +164,13 @@ const boxContacts = computed(() => groups.value.filter(boxed));
 const boxUnread = computed(() => sessions.value.filter(x => boxed(x) && x.new_msg).length);
 function match(item: any) { const q = search.value.trim().toLowerCase(); return !q || `${item.nickname || ''} ${item.remark || ''} ${item.group_name || ''} ${item.user_id || item.group_id}`.toLowerCase().includes(q); }
 const sections = computed(() => {
+    if (view.value === 'recent' && collectionOpen.value)
+        return [{ id: 'box', title: '', items: boxContacts.value.filter(match) }];
     if (view.value === 'recent') {
         const visible = sessions.value.filter(x => !boxed(x) && match(x) && (recentFilter.value === 'all' || recentFilter.value === 'unread' && x.new_msg || recentFilter.value === 'user' && x.user_id || recentFilter.value === 'group' && !x.user_id));
         return [{ id: 'pinned', title: visible.some(pinned) ? '置顶' : '', items: visible.filter(pinned) }, { id: 'recent', title: visible.some(pinned) ? '最近聊天' : '', items: visible.filter(x => !pinned(x)) }];
     }
-    if (view.value === 'box')
-        return [{ id: 'box', title: '', items: boxContacts.value.filter(match) }];
-    if (view.value === 'groups')
+    if (contactKind.value === 'groups')
         return [{ id: 'normal-groups', title: '收纳盒外的群', items: groups.value.filter(x => !boxed(x) && match(x)) }, { id: 'box-groups', title: '群收纳盒', items: boxContacts.value.filter(match) }];
     const friends = all.value.filter(x => x.user_id && match(x));
     const cats = settings.classes || [];
@@ -188,14 +225,14 @@ function cycleTheme() { simple.theme = ['system', 'light', 'dark'][(['system', '
     localStorage.setItem('qq-appearance', simple.theme);
 }
 catch { /* preference unavailable */ } }
-function escape(event: KeyboardEvent) { if (event.key === 'Escape')
-    context.value = null; }
+function escape(event: KeyboardEvent) { if (event.key === 'Escape') { context.value = null; accountMenu.value = false; } }
 watch(() => auth.loginInfo.uin, id => { simple.loadAccount(String(id)); void syncNative(); }, { immediate: true });
-onMounted(() => { document.title = `${auth.loginInfo.nickname || '聊天'} · QQ`; try {
+let removeRipple = () => {};
+onMounted(() => { removeRipple = mountMaterialRipple(document.querySelector('.qq-workspace')!); document.title = `${auth.loginInfo.nickname || '聊天'} · QQ`; try {
     const saved = localStorage.getItem('qq-appearance');
     if (saved && ['system', 'light', 'dark'].includes(saved))
         simple.theme = saved;
 }
 catch { /* defaults */ } media.addEventListener('change', mediaChange); document.addEventListener('keydown', escape); });
-onUnmounted(() => { media.removeEventListener('change', mediaChange); document.removeEventListener('keydown', escape); });
+onUnmounted(() => { removeRipple(); media.removeEventListener('change', mediaChange); document.removeEventListener('keydown', escape); });
 </script>

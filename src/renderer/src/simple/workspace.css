@@ -1,28 +1,6 @@
 /* Telegram's spatial rhythm, Material 3's tonal controls. */
 
 .qq-workspace {
-    --md-primary: #0b57d0;
-    --md-on-primary: #fff;
-    --md-primary-container: #d3e3fd;
-    --md-on-container: #0842a0;
-    --md-surface: #f8fafd;
-    --md-surface-low: #f0f4f9;
-    --md-surface-high: #e9eef6;
-    --md-bubble: #fff;
-    --md-text: #1f1f1f;
-    --md-muted: #5f6368;
-    --md-outline: #c4c7c5;
-    --md-state: rgba(11,87,208,.08);
-    --md-error: #b3261e;
-    --color-font: var(--md-text);
-    --color-font-1: var(--md-muted);
-    --color-font-2: var(--md-muted);
-    --color-card: var(--md-bubble);
-    --color-card-2: var(--md-surface-high);
-    --color-main: var(--md-primary-container);
-    --color-font-r: var(--md-text);
-    --color-font-1-r: var(--md-muted);
-    --color-bg: var(--md-surface);
     display: grid;
     grid-template-columns: 80px 344px minmax(0,1fr);
     position: fixed;
@@ -34,23 +12,6 @@
     font-size: 14px;
     line-height: 1.5;
     text-align: left;
-}
-
-.qq-workspace[data-theme=dark] {
-    color-scheme: dark;
-    --md-primary: #a8c7fa;
-    --md-on-primary: #062e6f;
-    --md-primary-container: #0842a0;
-    --md-on-container: #d3e3fd;
-    --md-surface: #131314;
-    --md-surface-low: #1e1f20;
-    --md-surface-high: #282a2c;
-    --md-bubble: #282a2c;
-    --md-text: #e3e3e3;
-    --md-muted: #c4c7c5;
-    --md-outline: #444746;
-    --md-state: rgba(168,199,250,.09);
-    --md-error: #f2b8b5;
 }
 
 .qq-workspace * {

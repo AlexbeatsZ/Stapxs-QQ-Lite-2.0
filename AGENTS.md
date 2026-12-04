@@ -14,6 +14,10 @@ that integration. This requirement was confirmed on 2026-11-16.
   in `src/renderer/src/simple/`. The legacy settings/connection screen remains
   reachable. The new UI uses the existing connector, history pipeline and media
   renderer, with a conversation-owned attachment composer and exact-ID outbox.
+  Primary navigation is only Chat/Contacts; friend/group tabs and group collection
+  live inside those views. Actual WeChat styles, icons, font, loader, composer
+  functions and native editor are reused through `simple/shared/`; refresh with
+  `scripts/sync-wechat-ui.mjs` after reviewing both projects’ design documents.
 - The user explicitly accepted immediate rollout with frontend pin/collection
   settings while native QQ synchronization is deferred. Do not add development
   caveats to the UI. Read `docs/design/simple-workspace.md` before changing this.

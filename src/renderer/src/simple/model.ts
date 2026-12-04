@@ -1,3 +1,6 @@
+import {createAttachmentReferences, attachmentOccurrences, buildSendPlan, attachmentCompletion} from './shared/composer.js';
+export {bracketEdit} from './shared/composer.js';
+export const attachmentReference = createAttachmentReferences();
 export type Attachment = {
     id: string;
     file: File;
@@ -11,58 +14,20 @@ export type PlanStep = {
     kind: 'file';
     attachment: Attachment;
 };
+// Vue keeps attachment metadata; the shared WeChat composer owns text semantics.
+const reference = (attachment: Attachment) => attachment.token;
 export function occurrences(text: string, files: Attachment[]) {
-    const found: {
-        start: number;
-        end: number;
-        attachment: Attachment;
-    }[] = [];
-    for (const attachment of files) {
-        let start = text.indexOf(attachment.token);
-        while (start >= 0) {
-            found.push({ start, end: start + attachment.token.length, attachment });
-            start = text.indexOf(attachment.token, start + attachment.token.length);
-        }
-    }
-    return found.sort((a, b) => a.start - b.start);
+    return attachmentOccurrences(text, files, reference).map(({file, ...hit}) => ({...hit, attachment:file}));
 }
 export function buildPlan(text: string, files: Attachment[]): PlanStep[] {
-    const steps: PlanStep[] = [], used = new Set<string>();
-    let cursor = 0;
-    const append = (value: string) => { if (value.trim())
-        steps.push({ kind: 'text', text: value }); };
-    for (const hit of occurrences(text, files)) {
-        append(text.slice(cursor, hit.start));
-        steps.push({ kind: 'file', attachment: hit.attachment });
-        used.add(hit.attachment.id);
-        cursor = hit.end;
-    }
-    append(text.slice(cursor));
-    for (const attachment of files)
-        if (!used.has(attachment.id))
-            steps.push({ kind: 'file', attachment });
-    return steps;
+    return buildSendPlan(text, files, reference).map(step => step.kind === 'text' ? step : {kind:'file', attachment:step.file});
 }
 export function completion(text: string, caret: number, files: Attachment[]) {
-    const match = text.slice(0, caret).match(/\[\[([^\]\r\n[]*)$/);
-    if (!match)
-        return null;
-    const query = match[1].trim().toLowerCase();
-    const suffix = text.slice(caret).match(/^[^\]\r\n[]*\]\]/)?.[0] || (text[caret] === ']' ? ']' : '');
-    return { from: caret - match[0].length, to: caret + suffix.length,
-        options: files.filter(a => !query || a.token.toLowerCase().includes(query) || a.file.name.toLowerCase().includes(query)) };
-}
-export function bracketEdit(text: string, from: number, to: number, key: string) {
-    const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
-    if (pairs[key])
-        return { from, to, insert: key + text.slice(from, to) + pairs[key], anchor: from + 1, head: to + 1 };
-    if (from !== to)
-        return null;
-    if (key === 'Backspace' && from > 0 && pairs[text[from - 1]] === text[from])
-        return { from: from - 1, to: from + 1, insert: '', anchor: from - 1, head: from - 1 };
-    if (Object.values(pairs).includes(key) && text[from] === key)
-        return { from, to: from, insert: '', anchor: from + 1, head: from + 1 };
-    return null;
+    // Shared completion searches the filename as well as the token.
+    const candidates = files.map(attachment => ({...attachment, name:attachment.file.name}));
+    const result = attachmentCompletion(text, caret, candidates, reference);
+    if (!result) return null;
+    return {...result, options:result.options.map(option => files.find(file => file.id === option.file.id)!)};
 }
 export function nativeBox(value: Record<string, any>): boolean | undefined {
     for (const key of ['is_in_group_box', 'isInGroupBox', 'in_group_box', 'is_in_box', 'isInBox']) {

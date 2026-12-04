@@ -10,7 +10,7 @@ test('QQ box membership never follows unread, mentions, mute, or pin state',()=>
 })
 test('repeated references repeat attachments in place and unused files append once',()=>{
     const a=file('01'),b=file('02');const plan=buildPlan(`前 ${a.token} 中 ${a.token} 后`,[a,b])
-    assert.deepEqual(plan.map(x=>x.kind==='text'?x.text:x.attachment.id),['前 ','01',' 中 ','01',' 后','02'])
+    assert.deepEqual(plan.map(x=>x.kind==='text'?x.text:x.attachment.id),['前','01','中','01','后','02'])
     assert.deepEqual(buildPlan('literal [[picture 99]]',[a]).map(x=>x.kind==='text'?x.text:x.attachment.id),['literal [[picture 99]]','01'])
 })
 test('completion starts on [[, filters filenames and consumes paired closers',()=>{

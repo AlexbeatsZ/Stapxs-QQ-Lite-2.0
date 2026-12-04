@@ -1,0 +1,316 @@
+/* Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-04 (stable base 69a1f1b).
+Refresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.
+Only selectors are scoped; component values and loader geometry are reused. */
+/* MD3 tonal surfaces and expressive motion; chat proportions follow Telegram Web A.
+   Legacy app.css keeps utility/media behavior. This file owns the visual system. */
+@font-face { font-family: Roboto; src: url('./roboto-variable.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+.qq-workspace {
+  color-scheme: light;
+  --color-bg:#f8faff; --color-card:#f8faff; --color-card-1:#edf2fa; --color-card-2:#e1e9f5;
+  --color-bg-rgb:248,250,255; --color-card-rgb:248,250,255; --color-card-1-rgb:237,242,250; --color-card-2-rgb:225,233,245;
+  --color-font:#1f2329; --color-font-1:#444b55; --color-font-2:#626b78;
+  --color-main:#0b57d0; --color-font-r:#fff; --color-font-1-r:#eaf1ff; --color-danger:#b3261e; --color-shader:#16345a18;
+  --md-primary-container:#d3e3fd; --md-on-container:#0842a0; --md-bubble:#fff; --md-self:#d3e3fd;
+  --md-outline:#c1c7d0; --md-outline-variant:#dce3ee; --md-inverse:#29313c;
+  --md-easing:cubic-bezier(.2,0,0,1); --md-spring:cubic-bezier(.2,.8,.2,1.18);
+  --thread-width:860px; --safe-area-bottom:env(safe-area-inset-bottom,0px);
+}
+.qq-workspace { font-family:Roboto,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei UI",sans-serif; background:var(--color-bg); -webkit-font-smoothing:antialiased; }
+.qq-workspace button { position:relative; isolation:isolate; overflow:hidden; cursor:pointer; transition:background .18s var(--md-easing),color .18s var(--md-easing),border-radius .25s var(--md-spring),transform .2s var(--md-spring); }
+.qq-workspace button:active:not(:disabled) { transform:scale(.96); }
+.qq-workspace button:disabled { cursor:default; }
+.qq-workspace button:focus-visible,.qq-workspace input:focus-visible,.qq-workspace textarea:focus-visible,.qq-workspace a:focus-visible { outline:3px solid var(--color-main); outline-offset:3px; }
+.qq-workspace .ui-icon { width:24px; height:24px; }
+.qq-workspace .ui-icon.material-icon { stroke:none; fill:currentColor; }
+.qq-workspace { grid-template-columns:80px clamp(300px,25vw,370px) minmax(0,1fr); gap:0; background:var(--color-card-1); }
+.qq-workspace .rail { min-width:80px; padding:22px 4px 18px; background:var(--color-card-1); gap:8px; }
+.qq-workspace .brand-mark { width:46px; height:46px; margin:0 0 22px; border-radius:17px; background:var(--color-main); color:var(--color-font-r); font-size:23px; font-weight:600; }
+.qq-workspace .rail-button { width:72px; gap:4px; margin:0 0 10px; padding:0 4px; overflow:visible; }
+.qq-workspace .rail-icon { width:60px; height:32px; padding:4px 18px; border-radius:24px; color:var(--color-font-1); }
+.qq-workspace .rail-button.is-active .rail-icon { background:var(--md-primary-container); color:var(--md-on-container); }
+.qq-workspace .rail-button:hover .rail-icon { background:color-mix(in srgb,var(--color-font) 8%,var(--color-card-1)); }
+.qq-workspace .rail-label { display:block; margin:0; font-size:11px; font-weight:500; line-height:20px; color:var(--color-font-1); }
+.qq-workspace .rail-button.is-active .rail-label { color:var(--color-font); font-weight:700; }
+.qq-workspace .rail-status { width:70px; margin-top:8px; gap:8px; font-size:10px; }
+.qq-workspace .rail-status.is-online .status-dot { background:#188038; box-shadow:none; }
+.qq-workspace .conversation-pane { width:100%; background:var(--color-card); border-radius:28px 0 0 28px; }
+.qq-workspace .pane-heading { min-height:78px; margin:8px 16px 0; padding:8px 4px; border-radius:0; }
+.qq-workspace .pane-heading h1 { font-size:24px; font-weight:500; letter-spacing:-.5px; }
+.qq-workspace .pane-title-row { gap:12px; }
+.qq-workspace .list-count { color:var(--color-font-2); background:transparent; padding:0; font-size:11px; font-weight:400; }
+.qq-workspace .icon-button { width:40px; height:40px; border-radius:50%; color:var(--color-font-1); }
+.qq-workspace .icon-button:hover { background:var(--color-card-2); }
+.qq-workspace .search-box { height:48px; margin:0 16px 12px; padding:0 16px; gap:12px; border:0; border-radius:28px; background:var(--color-card-1); opacity:1; }
+.qq-workspace .search-box input { order:2; padding:0; font-size:14px; min-width:0; width:100%; }
+.qq-workspace .search-box input::placeholder { color:var(--color-font-2); }
+.qq-workspace .search-icon { order:1; margin:0; width:24px; height:24px; color:var(--color-font-1); }
+.qq-workspace .list-meta { margin:0 20px 12px; padding:0; min-height:30px; gap:8px; font-size:11px; color:var(--color-font-2); }
+.qq-workspace #conversationFilter { border:1px solid var(--md-outline-variant); border-radius:12px; background:transparent; padding:6px 10px; font-size:12px; max-width:150px; cursor:pointer; }
+.qq-workspace .conversation-list { padding:0 8px 16px; }
+.qq-workspace .conversation-item { grid-template-columns:52px minmax(0,1fr) auto; gap:12px; min-height:78px; width:100%; margin:2px 0; padding:12px; border-radius:20px; border:0; background:transparent; }
+.qq-workspace .conversation-item::before { display:none; }
+.qq-workspace .conversation-item:hover { background:var(--color-card-1); }
+.qq-workspace .conversation-item.is-active { background:var(--md-primary-container); color:var(--color-font); }
+.qq-workspace .conversation-item.is-active .conversation-preview,.qq-workspace .conversation-item.is-active .conversation-time,.qq-workspace .conversation-item.is-active .conversation-kind { color:var(--md-on-container); }
+.qq-workspace .avatar { width:52px; height:52px; border-radius:50%; border:0; font-size:16px; background:hsl(var(--avatar-hue,215) 48% 63%); }
+.qq-workspace .conversation-item.is-active .avatar { border:0; }
+.qq-workspace .avatar.is-group { border-radius:18px; }
+.qq-workspace .avatar-large { width:44px; height:44px; font-size:15px; }
+.qq-workspace .conversation-title { font-size:14px; font-weight:600; line-height:22px; }
+.qq-workspace .conversation-kind { font-size:10px; flex:none; }
+.qq-workspace .conversation-preview { margin-top:3px; font-size:13px; line-height:20px; }
+.qq-workspace .conversation-side { min-width:30px; padding:3px 0; }
+.qq-workspace .conversation-time { font-size:10px; }
+.qq-workspace .unread { background:var(--color-main); color:var(--color-font-r); font-weight:600; }
+.qq-workspace .connection-banner { margin:0 16px 12px; border-radius:16px; }
+.qq-workspace .skeleton { height:78px; background:var(--color-card-1); border-radius:20px; }
+.qq-workspace .chat-pane { background:var(--color-card-1); background-image:none; }
+.qq-workspace .chat-view { position:relative; }
+.qq-workspace .chat-heading { position:absolute; top:16px; left:50%; transform:translateX(-50%); width:calc(100% - 40px); max-width:var(--thread-width); height:72px; min-height:72px; margin:0; padding:12px 16px; gap:12px; border-radius:28px; background:rgba(var(--color-card-rgb),.94); box-shadow:0 2px 12px var(--color-shader); backdrop-filter:blur(24px); }
+.qq-workspace .chat-back { display:none; width:40px; height:40px; border-radius:50%; background:transparent; }
+.qq-workspace .chat-title-block h2 { font-size:16px; font-weight:600; line-height:22px; }
+.qq-workspace .chat-title-block p { margin-top:2px; font-size:11px; }
+.qq-workspace .chat-actions { gap:2px; }
+.qq-workspace .chat-actions .icon-button { width:38px; height:38px; }
+.qq-workspace .message-region { width:100%; margin:0; padding:110px max(20px,calc((100% - var(--thread-width))/2)) max(116px,var(--composer-height,116px)); overflow-anchor:none; scroll-behavior:auto; }
+.qq-workspace .message-list { display:flex; min-height:100%; flex-direction:column; justify-content:flex-end; }
+.qq-workspace .message-row { flex:none; width:100%; margin:2px 0; padding:3px 0; gap:9px; flex-wrap:nowrap; align-items:flex-end; }
+.qq-workspace .message-row.is-self { flex-direction:row-reverse; }
+.qq-workspace .message-mini-avatar,.qq-workspace .message-row.is-self .message-mini-avatar { width:32px; height:32px; margin:0 0 3px; border-radius:50%; font-size:11px; background:hsl(var(--avatar-hue,215) 42% 58%); }
+.qq-workspace .message-stack { max-width:min(77%,590px); align-items:flex-start; gap:2px; }
+.qq-workspace .message-row.is-self .message-stack { color:var(--color-font); }
+.qq-workspace .sender-name { font-size:11px; font-weight:600; color:var(--color-main); margin:0 12px 2px; }
+.qq-workspace .bubble { position:relative; min-width:65px; max-width:100%; margin:0; padding:10px 13px 6px; border-radius:20px 20px 20px 6px; font-size:14px; line-height:1.6; background:var(--md-bubble); color:var(--color-font); box-shadow:0 1px 2px var(--color-shader); }
+.qq-workspace .message-row.is-self .bubble { background:var(--md-self); color:var(--color-font); border-radius:20px 20px 6px 20px; }
+.qq-workspace .bubble>.message-footer { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-height:17px; margin:2px -2px 0 12px; font-size:10px; line-height:16px; white-space:normal; user-select:none; }
+.qq-workspace .message-time,.qq-workspace .message-row.is-self .message-time { margin:0; color:var(--color-font-2); font-size:10px; line-height:16px; }
+.qq-workspace .message-copy { width:20px; height:20px; padding:3px; margin:-2px 0; border-radius:50%; order:-1; }
+.qq-workspace .message-copy .ui-icon { width:14px; height:14px; }
+.qq-workspace .outgoing-status { display:inline-flex; gap:4px; align-items:center; color:var(--md-on-container); font-size:10px; line-height:16px; }
+.qq-workspace .outgoing-status .ui-icon { width:16px; height:16px; }
+.qq-workspace .is-outgoing.is-sending .bubble,.qq-workspace .is-outgoing.is-uploading .bubble,.qq-workspace .is-outgoing.is-queued .bubble { opacity:.68; box-shadow:none; }
+.qq-workspace .is-outgoing.is-queued .outgoing-status { color:var(--color-font-2); }
+.qq-workspace .outgoing-action { border-radius:14px; padding:4px 8px; font-size:11px; color:var(--color-main); }
+.qq-workspace .outgoing-dismiss { font-size:10px; color:var(--color-font-2); opacity:0; }
+.qq-workspace .message-row:hover .outgoing-dismiss,.qq-workspace .outgoing-dismiss:focus-visible { opacity:1; }
+.qq-workspace .outgoing-error { text-align:left; font-size:11px; margin:4px 6px; max-width:340px; color:var(--color-danger); }
+.qq-workspace .message-stack>.outgoing-action { align-self:flex-end; }
+.qq-workspace .message-row.is-self .bubble.media-bubble { padding:4px 4px 5px; border-radius:20px 20px 6px 20px; }
+.qq-workspace .media-bubble>.message-footer { margin-right:8px; }
+.qq-workspace .message-media { border-radius:16px; margin:0; max-height:45vh; }
+.qq-workspace .outgoing-file { display:grid; grid-template-columns:32px minmax(0,1fr); column-gap:10px; width:min(320px,100%); min-width:160px; }
+.qq-workspace .outgoing-file>.ui-icon { grid-row:1 / 3; width:28px; height:28px; align-self:center; color:var(--color-main); }
+.qq-workspace .outgoing-file>strong { font-size:14px; font-weight:500; overflow-wrap:anywhere; }
+.qq-workspace .outgoing-file>small { font-size:11px; color:var(--color-font-2); }
+.qq-workspace .outgoing-file>.message-footer { grid-column:1/-1; }
+.qq-workspace .file-bubble .message-footer,.qq-workspace .voice-bubble .message-footer,.qq-workspace .video-bubble .message-footer,.qq-workspace .card-bubble .message-footer { padding:0 10px 5px; }
+.qq-workspace .date-marker { flex:none; width:fit-content; margin:18px auto 14px; padding:4px 12px; border-radius:20px; background:rgba(var(--color-card-rgb),.86); color:var(--color-font-2); font-size:10px; line-height:16px; }
+.qq-workspace .message-system { flex:none; border-radius:16px; padding:6px 12px; font-size:11px; background:var(--color-card); }
+.qq-workspace .load-earlier { position:relative; margin:0 auto 16px; border-radius:24px; padding:10px 18px; color:var(--color-main); background:var(--color-card); font-size:12px; }
+.qq-workspace .new-messages { border-radius:24px; background:var(--md-primary-container); color:var(--md-on-container); bottom:110px; right:24px; }
+.qq-workspace .composer { left:50%; right:auto; width:100%; max-width:calc(var(--thread-width) + 40px); transform:translateX(-50%); padding:12px 20px 20px; background:linear-gradient(transparent,rgba(var(--color-card-1-rgb),.95) 36%); }
+.qq-workspace .composer-row { position:relative; gap:0; border-radius:28px; background:var(--color-card); box-shadow:0 2px 12px var(--color-shader); align-items:flex-end; padding:6px; }
+.qq-workspace .plus-button { width:44px; height:44px; border-radius:50%; color:var(--color-font-1); background:transparent; }
+.qq-workspace .plus-button:hover { background:var(--color-card-1); }
+.qq-workspace .composer-field { min-height:44px; align-items:flex-end; border-radius:0; background:transparent; }
+.qq-workspace .composer textarea { width:calc(100% - 50px); min-height:24px; max-height:144px; margin:10px 0; padding:0 10px; color:var(--color-font); font-size:14px; line-height:24px; }
+.qq-workspace .composer textarea::placeholder { color:var(--color-font-2); }
+.qq-workspace .send-button { width:44px; height:44px; flex:none; margin:0; border-radius:50%; background:var(--color-main); color:var(--color-font-r); }
+.qq-workspace .send-button:hover { background:color-mix(in srgb,var(--color-main) 88%,var(--color-font)); }
+.qq-workspace .send-button:disabled { opacity:1; background:var(--color-card-2); color:var(--color-font-2); }
+.qq-workspace .send-button .material-loader { color:var(--color-main); }
+.qq-workspace .attachment-tray { width:100%; margin:0 0 10px; padding:12px; border-radius:24px; background:rgba(var(--color-card-rgb),.98); box-shadow:0 2px 12px var(--color-shader); }
+.qq-workspace .attachment-queue-info { margin:0 4px 10px; padding:0; color:var(--color-font-2); font-size:11px; background:transparent; }
+.qq-workspace .attachment-queue { display:flex; flex-direction:row; gap:10px; max-height:190px; overflow-x:auto; overflow-y:hidden; padding:0 0 3px; }
+.qq-workspace .attachment-preview { display:flex; flex:0 0 212px; max-width:240px; min-width:0; padding:8px; gap:10px; border-radius:18px; background:var(--color-card-1); box-shadow:none; align-items:center; }
+.qq-workspace .attachment-preview.is-image { flex:0 0 242px; }
+.qq-workspace .attachment-visual { width:52px; flex:0 0 52px; height:68px; min-height:68px; border-radius:12px; background:var(--color-card-2); }
+.qq-workspace .is-image .attachment-visual { width:92px; flex-basis:92px; height:88px; }
+.qq-workspace .attachment-tray img { border-radius:12px; object-fit:cover; }
+.qq-workspace .attachment-details { gap:4px; padding:0 17px 0 0; font-size:10px; }
+.qq-workspace .attachment-details strong { font-size:11px; line-height:16px; -webkit-line-clamp:2; }
+.qq-workspace .attachment-kind { font-size:11px; font-weight:600; color:var(--color-main); }
+.qq-workspace .attachment-remove { top:5px; right:5px; border-radius:50%; width:24px; height:24px; background:transparent; }
+.qq-workspace .attachment-insert { width:fit-content; padding:2px 0; font-size:10px; color:var(--color-main); background:transparent; overflow:visible; }
+.qq-workspace .send-progress { display:none; }
+.qq-workspace .send-options { left:20px; bottom:88px; padding:8px; gap:4px; border:0; border-radius:24px; background:var(--color-card); box-shadow:0 6px 28px var(--color-shader); animation:menu-in .2s var(--md-spring); }
+.qq-workspace .send-options>button { border-radius:18px; font-size:12px; padding:12px; }
+.qq-workspace .send-options>button:hover { background:var(--color-card-1); }
+.qq-workspace .empty-card { min-width:0; padding:32px; gap:6px; border-radius:32px; background:transparent; box-shadow:none; backdrop-filter:none; }
+.qq-workspace .empty-icon { width:88px; height:88px; border-radius:32px; background:var(--md-primary-container); color:var(--md-on-container); margin-bottom:12px; }
+.qq-workspace .empty-icon .ui-icon { width:40px; height:40px; }
+.qq-workspace .empty-card strong { font-size:20px; font-weight:500; margin:4px 0; }
+.qq-workspace .empty-card>span:last-child { font-size:12px; }
+.qq-workspace .history-panel { top:100px; bottom:120px; right:max(20px,calc((100% - var(--thread-width))/2)); border-radius:28px; padding:20px; background:var(--color-card); box-shadow:0 8px 32px var(--color-shader); animation:menu-in .2s var(--md-spring); }
+.qq-workspace .history-panel input,.qq-workspace .history-panel select { border-radius:12px; border:1px solid var(--md-outline-variant); padding:10px; font-size:12px; background:var(--color-card-1); }
+.qq-workspace .history-search-button,.qq-workspace #historyClose,.qq-workspace #historyMore { border-radius:20px; padding:9px 16px; }
+.qq-workspace #historyClose { background:transparent; color:var(--color-main); }
+.qq-workspace #historyMore { background:var(--md-primary-container); color:var(--md-on-container); }
+.qq-workspace .about-dialog,.qq-workspace .about-card,.qq-workspace .login-dialog,.qq-workspace .message-details { border-radius:28px; }
+.qq-workspace .about-card { background:var(--color-card); padding:28px; }
+.qq-workspace .about-logo { border-radius:18px; }
+.qq-workspace .dialog-close,.qq-workspace .viewer-close { border-radius:50%; }
+.qq-workspace .about-notice { border-radius:20px; padding:18px; }
+.qq-workspace .login-dialog button { border-radius:24px; padding:10px 18px; }
+.qq-workspace .login-actions>button:first-child { background:var(--color-main); color:var(--color-font-r); border:0; }
+.qq-workspace .toast { left:50%; right:auto; bottom:24px; transform:translate(-50%,12px); border-radius:16px; color:var(--color-card); background:var(--md-inverse); padding:14px 20px; font-size:12px; box-shadow:0 4px 20px var(--color-shader); }
+.qq-workspace .toast.is-visible { transform:translate(-50%,0); }
+.qq-workspace .toast.is-error { background:var(--color-danger); color:#fff; }
+.qq-workspace .file-drop-overlay::before { border-radius:32px; border-color:var(--color-main); }
+.qq-workspace .file-drop-card { border-radius:32px; box-shadow:none; }
+.qq-workspace .file-drop-icon { border-radius:24px; background:var(--md-primary-container); color:var(--md-on-container); }
+.qq-workspace .material-ripple { position:absolute; z-index:-1; pointer-events:none; border-radius:50%; background:currentColor; opacity:0; transform:scale(0); animation:md-ripple .48s var(--md-easing); }
+.qq-workspace .material-loader { display:inline-grid; flex:none; place-items:center; width:20px; height:20px; color:var(--color-main); }
+.qq-workspace .material-loader-shape { width:100%; height:100%; background:currentColor; animation:md-morph 4.55s var(--md-spring) infinite,md-rotate 4.55s linear infinite; }
+.qq-workspace .outgoing-status .material-loader { width:16px; height:16px; color:inherit; }
+.qq-workspace .icon-button.is-loading>.ui-icon { display:none; }
+.qq-workspace .icon-button.is-loading::after { content:""; width:24px; height:24px; background:var(--color-main); animation:md-morph 4.55s var(--md-spring) infinite,md-rotate 4.55s linear infinite; }
+@keyframes md-rotate { to { transform:rotate(1080deg); } }
+@keyframes md-ripple { 15% { opacity:.14; } to { opacity:0; transform:scale(1); } }
+@keyframes menu-in { from { opacity:0; translate:0 10px; scale:.97; } to { opacity:1; translate:0 0; scale:1; } }
+@media (prefers-color-scheme:dark) {
+  .qq-workspace { color-scheme:dark; --color-bg:#101418; --color-card:#171c22; --color-card-1:#101418; --color-card-2:#2b333f; --color-bg-rgb:16,20,24; --color-card-rgb:23,28,34; --color-card-1-rgb:16,20,24; --color-card-2-rgb:43,51,63; --color-font:#e3e7ed; --color-font-1:#c0c7d2; --color-font-2:#9ca6b5; --color-main:#a8c7fa; --color-font-r:#062e6f; --color-font-1-r:#062e6f; --color-danger:#f2b8b5; --color-shader:#0003; --md-primary-container:#284777; --md-on-container:#d3e3fd; --md-bubble:#252d38; --md-self:#284777; --md-outline:#747d8b; --md-outline-variant:#303948; --md-inverse:#dfe6f2; }
+  .qq-workspace .conversation-pane { background:#1b2028; }
+  .qq-workspace .rail-status.is-online .status-dot { background:#81c995; }
+  .qq-workspace .toast { color:#18202c; }
+  .qq-workspace .toast.is-error { background:#8c1d18; color:#ffdad6; }
+}
+@media (max-width:1000px) and (min-width:701px) {
+  .qq-workspace { grid-template-columns:72px 292px minmax(0,1fr); }
+  .qq-workspace .rail { min-width:72px; }.qq-workspace .rail-button { width:64px; }
+  .qq-workspace .chat-heading { width:calc(100% - 24px); padding:10px 12px; gap:8px; }
+  .qq-workspace .chat-actions .icon-button { width:32px; }
+  .qq-workspace .chat-actions .ui-icon { width:21px; height:21px; }
+  .qq-workspace .message-region { padding-inline:12px; }.qq-workspace .message-stack { max-width:calc(100% - 52px); }
+  .qq-workspace .composer { padding-inline:12px; }
+}
+@media (max-width:700px) {
+  .qq-workspace { display:block; height:100dvh; padding-bottom:calc(72px + var(--safe-area-bottom)); }
+  .qq-workspace .rail { position:fixed; inset:auto 0 0; z-index:10; min-width:100%; width:100%; height:calc(72px + var(--safe-area-bottom)); padding:8px 12px calc(8px + var(--safe-area-bottom)); flex-direction:row; justify-content:space-around; gap:0; background:var(--color-card-1); }
+  .qq-workspace .rail-nav { display:contents; }.qq-workspace .rail-button { width:76px; margin:0; gap:0; }.qq-workspace .rail-icon { height:30px; }.qq-workspace .rail-label { line-height:18px; font-size:10px; }
+  .qq-workspace .brand-mark,.qq-workspace .rail-status,.qq-workspace .rail-spacer { display:none; }
+  .qq-workspace .conversation-pane { width:100%; height:100%; border-radius:0; }
+  .qq-workspace .pane-heading { margin:4px 16px 0; min-height:76px; padding:8px 4px; justify-content:initial; }
+  .qq-workspace .pane-title-row,.qq-workspace .search-box,.qq-workspace .list-meta { display:flex; }.qq-workspace .conversation-list { width:100%; padding:0 8px 12px; }
+  .qq-workspace .conversation-item { display:grid; width:100%; min-height:78px; margin:2px 0; padding:12px; justify-content:initial; }
+  .qq-workspace .conversation-copy { display:block; }.qq-workspace .conversation-side { display:flex; }.qq-workspace .conversation-item.is-active { background:var(--md-primary-container); }
+  .qq-workspace .chat-pane { position:fixed; z-index:12; inset:0; height:100dvh; translate:100% 0; transform:none; transition:translate .3s var(--md-easing); }
+  .qq-workspace.has-chat .chat-pane { translate:0 0; transform:none; }
+  .qq-workspace.has-chat .rail { display:none; }
+  .qq-workspace .chat-back { display:grid; flex:none; }.qq-workspace .avatar-large { width:38px; height:38px; }
+  .qq-workspace .chat-heading { top:8px; width:calc(100% - 16px); min-height:64px; height:64px; padding:8px; gap:8px; border-radius:24px; }
+  .qq-workspace .chat-title-block h2 { font-size:14px; }.qq-workspace .chat-title-block p { font-size:10px; }
+  .qq-workspace .chat-actions { gap:0; }.qq-workspace .chat-actions .icon-button { width:34px; height:38px; }
+  .qq-workspace .chat-actions .ui-icon { width:21px; height:21px; }.qq-workspace #reloadMessages { display:none; }
+  .qq-workspace .message-region { margin:0; width:100%; padding:90px 12px max(100px,var(--composer-height,100px)); }
+  .qq-workspace .message-stack { max-width:calc(100% - 48px); }.qq-workspace .message-mini-avatar { width:28px; height:28px; }.qq-workspace .message-row.is-self .message-mini-avatar { width:28px; height:28px; }
+  .qq-workspace .bubble { font-size:14px; padding:9px 12px 5px; }.qq-workspace .message-copy { opacity:1; }
+  .qq-workspace .composer { width:100%; padding:8px 10px calc(10px + var(--safe-area-bottom)); }
+  .qq-workspace .composer-row { gap:0; padding:5px; }.qq-workspace .plus-button { width:40px; height:44px; }
+  .qq-workspace .composer textarea { padding:0 6px; }.qq-workspace .send-button { width:44px; height:44px; }
+  .qq-workspace .attachment-tray { margin:0 0 8px; width:100%; padding:10px; }.qq-workspace .is-image .attachment-visual { width:80px; flex-basis:80px; height:82px; }
+  .qq-workspace .attachment-preview.is-image { flex-basis:220px; }
+  .qq-workspace .history-panel { top:82px; right:8px; bottom:102px; width:calc(100% - 16px); border-radius:24px; padding:16px; }
+  .qq-workspace .send-options { left:10px; bottom:calc(80px + var(--safe-area-bottom)); }
+  .qq-workspace .toast { bottom:calc(90px + var(--safe-area-bottom)); width:max-content; max-width:calc(100% - 32px); }
+}
+@media (max-width:360px) {
+  .qq-workspace .chat-heading { gap:5px; }.qq-workspace .chat-heading .avatar-large { display:none; }.qq-workspace .chat-actions .icon-button { width:32px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .qq-workspace .material-loader-shape,.qq-workspace .icon-button.is-loading::after { animation:none; }
+  .qq-workspace .material-ripple { display:none; }
+}
+
+/* Expressive morph: soft burst, cookie, pentagon, pill, sunny, clover, oval. */
+@keyframes md-morph {
+  0.0000% { clip-path:polygon(50.00% 6.76%,52.19% 8.14%,54.02% 11.74%,55.35% 16.21%,56.39% 19.91%,57.62% 21.56%,59.50% 20.75%,62.26% 18.06%,65.65% 14.85%,69.03% 12.65%,71.62% 12.55%,72.83% 14.84%,72.61% 18.88%,71.53% 23.42%,70.58% 27.14%,70.82% 29.18%,72.86% 29.42%,76.58% 28.47%,81.12% 27.39%,85.16% 27.17%,87.45% 28.38%,87.35% 30.97%,85.15% 34.35%,81.94% 37.74%,79.25% 40.50%,78.44% 42.38%,80.09% 43.61%,83.79% 44.65%,88.26% 45.98%,91.86% 47.81%,93.24% 50.00%,91.86% 52.19%,88.26% 54.02%,83.79% 55.35%,80.09% 56.39%,78.44% 57.62%,79.25% 59.50%,81.94% 62.26%,85.15% 65.65%,87.35% 69.03%,87.45% 71.62%,85.16% 72.83%,81.12% 72.61%,76.58% 71.53%,72.86% 70.58%,70.82% 70.82%,70.58% 72.86%,71.53% 76.58%,72.61% 81.12%,72.83% 85.16%,71.62% 87.45%,69.03% 87.35%,65.65% 85.15%,62.26% 81.94%,59.50% 79.25%,57.62% 78.44%,56.39% 80.09%,55.35% 83.79%,54.02% 88.26%,52.19% 91.86%,50.00% 93.24%,47.81% 91.86%,45.98% 88.26%,44.65% 83.79%,43.61% 80.09%,42.38% 78.44%,40.50% 79.25%,37.74% 81.94%,34.35% 85.15%,30.97% 87.35%,28.38% 87.45%,27.17% 85.16%,27.39% 81.12%,28.47% 76.58%,29.42% 72.86%,29.18% 70.82%,27.14% 70.58%,23.42% 71.53%,18.88% 72.61%,14.84% 72.83%,12.55% 71.62%,12.65% 69.03%,14.85% 65.65%,18.06% 62.26%,20.75% 59.50%,21.56% 57.62%,19.91% 56.39%,16.21% 55.35%,11.74% 54.02%,8.14% 52.19%,6.76% 50.00%,8.14% 47.81%,11.74% 45.98%,16.21% 44.65%,19.91% 43.61%,21.56% 42.38%,20.75% 40.50%,18.06% 37.74%,14.85% 34.35%,12.65% 30.97%,12.55% 28.38%,14.84% 27.17%,18.88% 27.39%,23.42% 28.47%,27.14% 29.42%,29.18% 29.18%,29.42% 27.14%,28.47% 23.42%,27.39% 18.88%,27.17% 14.84%,28.38% 12.55%,30.97% 12.65%,34.35% 14.85%,37.74% 18.06%,40.50% 20.75%,42.38% 21.56%,43.61% 19.91%,44.65% 16.21%,45.98% 11.74%,47.81% 8.14%); }
+  14.2857% { clip-path:polygon(50.00% 10.44%,52.17% 8.62%,54.49% 7.33%,56.83% 6.89%,59.04% 7.45%,61.00% 8.96%,62.62% 11.16%,63.94% 13.67%,65.10% 16.08%,66.29% 18.04%,67.71% 19.33%,69.54% 19.92%,71.82% 19.96%,74.49% 19.76%,77.33% 19.65%,80.04% 19.96%,82.32% 20.89%,83.92% 22.53%,84.71% 24.78%,84.75% 27.43%,84.26% 30.22%,83.57% 32.89%,83.08% 35.27%,83.12% 37.29%,83.88% 38.99%,85.38% 40.52%,87.44% 42.04%,89.71% 43.71%,91.76% 45.61%,93.19% 47.74%,93.70% 50.00%,93.19% 52.26%,91.76% 54.39%,89.71% 56.29%,87.44% 57.96%,85.38% 59.48%,83.88% 61.01%,83.12% 62.71%,83.08% 64.73%,83.57% 67.11%,84.26% 69.78%,84.75% 72.57%,84.71% 75.22%,83.92% 77.47%,82.32% 79.11%,80.04% 80.04%,77.33% 80.35%,74.49% 80.24%,71.82% 80.04%,69.54% 80.08%,67.71% 80.67%,66.29% 81.96%,65.10% 83.92%,63.94% 86.33%,62.62% 88.84%,61.00% 91.04%,59.04% 92.55%,56.83% 93.11%,54.49% 92.67%,52.17% 91.38%,50.00% 89.56%,48.03% 87.63%,46.21% 86.01%,44.45% 85.03%,42.59% 84.84%,40.52% 85.38%,38.17% 86.41%,35.59% 87.54%,32.92% 88.36%,30.37% 88.53%,28.15% 87.85%,26.45% 86.27%,25.32% 83.97%,24.70% 81.25%,24.39% 78.45%,24.10% 75.90%,23.53% 73.84%,22.43% 72.32%,20.70% 71.28%,18.40% 70.52%,15.74% 69.78%,13.08% 68.81%,10.80% 67.45%,9.25% 65.64%,8.63% 63.44%,8.96% 61.00%,10.05% 58.49%,11.57% 56.09%,13.08% 53.88%,14.18% 51.88%,14.58% 50.00%,14.18% 48.12%,13.08% 46.12%,11.57% 43.91%,10.05% 41.51%,8.96% 39.00%,8.63% 36.56%,9.25% 34.36%,10.80% 32.55%,13.08% 31.19%,15.74% 30.22%,18.40% 29.48%,20.70% 28.72%,22.43% 27.68%,23.53% 26.16%,24.10% 24.10%,24.39% 21.55%,24.70% 18.75%,25.32% 16.03%,26.45% 13.73%,28.15% 12.15%,30.37% 11.47%,32.92% 11.64%,35.59% 12.46%,38.17% 13.59%,40.52% 14.62%,42.59% 15.16%,44.45% 14.97%,46.21% 13.99%,48.03% 12.37%); }
+  28.5714% { clip-path:polygon(50.00% 18.00%,51.68% 18.00%,53.36% 18.00%,55.07% 18.00%,56.80% 18.00%,58.58% 18.00%,60.40% 18.00%,62.29% 18.00%,64.25% 18.00%,66.31% 18.00%,68.48% 18.00%,70.78% 18.00%,73.25% 18.00%,74.02% 20.34%,74.73% 22.54%,75.40% 24.60%,76.03% 26.56%,76.64% 28.43%,77.22% 30.22%,77.79% 31.95%,78.34% 33.64%,78.87% 35.29%,79.40% 36.91%,79.92% 38.51%,80.44% 40.11%,80.96% 41.71%,81.48% 43.31%,82.00% 44.93%,82.54% 46.58%,83.09% 48.27%,83.65% 50.00%,84.23% 51.79%,84.84% 53.66%,85.48% 55.62%,86.15% 57.68%,86.86% 59.88%,87.62% 62.22%,85.63% 63.68%,83.76% 65.03%,82.00% 66.31%,80.34% 67.52%,78.75% 68.67%,77.22% 69.78%,75.75% 70.85%,74.32% 71.89%,72.91% 72.91%,71.53% 73.92%,70.17% 74.91%,68.81% 75.89%,67.45% 76.88%,66.09% 77.87%,64.71% 78.87%,63.31% 79.89%,61.87% 80.93%,60.40% 82.00%,58.87% 83.11%,57.28% 84.27%,55.62% 85.48%,53.86% 86.75%,52.00% 88.11%,50.00% 89.56%,48.00% 88.11%,46.14% 86.75%,44.38% 85.48%,42.72% 84.27%,41.13% 83.11%,39.60% 82.00%,38.13% 80.93%,36.69% 79.89%,35.29% 78.87%,33.91% 77.87%,32.55% 76.88%,31.19% 75.89%,29.83% 74.91%,28.47% 73.92%,27.09% 72.91%,25.68% 71.89%,24.25% 70.85%,22.78% 69.78%,21.25% 68.67%,19.66% 67.52%,18.00% 66.31%,16.24% 65.03%,14.37% 63.68%,12.38% 62.22%,13.14% 59.88%,13.85% 57.68%,14.52% 55.62%,15.16% 53.66%,15.77% 51.79%,16.35% 50.00%,16.91% 48.27%,17.46% 46.58%,18.00% 44.93%,18.52% 43.31%,19.04% 41.71%,19.56% 40.11%,20.08% 38.51%,20.60% 36.91%,21.13% 35.29%,21.66% 33.64%,22.21% 31.95%,22.78% 30.22%,23.36% 28.43%,23.97% 26.56%,24.60% 24.60%,25.27% 22.54%,25.98% 20.34%,26.75% 18.00%,29.22% 18.00%,31.52% 18.00%,33.69% 18.00%,35.75% 18.00%,37.71% 18.00%,39.60% 18.00%,41.42% 18.00%,43.20% 18.00%,44.93% 18.00%,46.64% 18.00%,48.32% 18.00%); }
+  42.8571% { clip-path:polygon(50.00% 19.64%,51.59% 19.64%,53.19% 19.64%,54.81% 19.65%,56.45% 19.67%,58.12% 19.71%,59.83% 19.76%,61.58% 19.84%,63.38% 19.94%,65.24% 20.09%,67.16% 20.29%,69.13% 20.54%,71.16% 20.88%,73.24% 21.30%,75.36% 21.84%,77.50% 22.50%,79.63% 23.32%,81.72% 24.32%,83.72% 25.50%,85.60% 26.88%,87.31% 28.46%,88.82% 30.22%,90.09% 32.15%,91.11% 34.22%,91.90% 36.39%,92.47% 38.62%,92.85% 40.89%,93.08% 43.18%,93.19% 45.46%,93.23% 47.73%,93.24% 50.00%,93.23% 52.27%,93.19% 54.54%,93.08% 56.82%,92.85% 59.11%,92.47% 61.38%,91.90% 63.61%,91.11% 65.78%,90.09% 67.85%,88.82% 69.78%,87.31% 71.54%,85.60% 73.12%,83.72% 74.50%,81.72% 75.68%,79.63% 76.68%,77.50% 77.50%,75.36% 78.16%,73.24% 78.70%,71.16% 79.12%,69.13% 79.46%,67.16% 79.71%,65.24% 79.91%,63.38% 80.06%,61.58% 80.16%,59.83% 80.24%,58.12% 80.29%,56.45% 80.33%,54.81% 80.35%,53.19% 80.36%,51.59% 80.36%,50.00% 80.36%,48.41% 80.36%,46.81% 80.36%,45.19% 80.35%,43.55% 80.33%,41.88% 80.29%,40.17% 80.24%,38.42% 80.16%,36.62% 80.06%,34.76% 79.91%,32.84% 79.71%,30.87% 79.46%,28.84% 79.12%,26.76% 78.70%,24.64% 78.16%,22.50% 77.50%,20.37% 76.68%,18.28% 75.68%,16.28% 74.50%,14.40% 73.12%,12.69% 71.54%,11.18% 69.78%,9.91% 67.85%,8.89% 65.78%,8.10% 63.61%,7.53% 61.38%,7.15% 59.11%,6.92% 56.82%,6.81% 54.54%,6.77% 52.27%,6.76% 50.00%,6.77% 47.73%,6.81% 45.46%,6.92% 43.18%,7.15% 40.89%,7.53% 38.62%,8.10% 36.39%,8.89% 34.22%,9.91% 32.15%,11.18% 30.22%,12.69% 28.46%,14.40% 26.88%,16.28% 25.50%,18.28% 24.32%,20.37% 23.32%,22.50% 22.50%,24.64% 21.84%,26.76% 21.30%,28.84% 20.88%,30.87% 20.54%,32.84% 20.29%,34.76% 20.09%,36.62% 19.94%,38.42% 19.84%,40.17% 19.76%,41.88% 19.71%,43.55% 19.67%,45.19% 19.65%,46.81% 19.64%,48.41% 19.64%); }
+  57.1429% { clip-path:polygon(50.00% 7.68%,52.19% 8.25%,54.22% 9.88%,55.97% 12.28%,57.43% 15.07%,58.63% 17.79%,59.73% 20.04%,60.93% 21.53%,62.40% 22.15%,64.30% 21.93%,66.67% 21.12%,69.45% 20.05%,72.45% 19.11%,75.39% 18.65%,77.97% 18.93%,79.92% 20.08%,81.07% 22.03%,81.35% 24.61%,80.89% 27.55%,79.95% 30.55%,78.88% 33.33%,78.07% 35.70%,77.85% 37.60%,78.47% 39.07%,79.96% 40.27%,82.21% 41.37%,84.93% 42.57%,87.72% 44.03%,90.12% 45.78%,91.75% 47.81%,92.32% 50.00%,91.75% 52.19%,90.12% 54.22%,87.72% 55.97%,84.93% 57.43%,82.21% 58.63%,79.96% 59.73%,78.47% 60.93%,77.85% 62.40%,78.07% 64.30%,78.88% 66.67%,79.95% 69.45%,80.89% 72.45%,81.35% 75.39%,81.07% 77.97%,79.92% 79.92%,77.97% 81.07%,75.39% 81.35%,72.45% 80.89%,69.45% 79.95%,66.67% 78.88%,64.30% 78.07%,62.40% 77.85%,60.93% 78.47%,59.73% 79.96%,58.63% 82.21%,57.43% 84.93%,55.97% 87.72%,54.22% 90.12%,52.19% 91.75%,50.00% 92.32%,47.81% 91.75%,45.78% 90.12%,44.03% 87.72%,42.57% 84.93%,41.37% 82.21%,40.27% 79.96%,39.07% 78.47%,37.60% 77.85%,35.70% 78.07%,33.33% 78.88%,30.55% 79.95%,27.55% 80.89%,24.61% 81.35%,22.03% 81.07%,20.08% 79.92%,18.93% 77.97%,18.65% 75.39%,19.11% 72.45%,20.05% 69.45%,21.12% 66.68%,21.93% 64.30%,22.15% 62.40%,21.53% 60.93%,20.04% 59.73%,17.79% 58.63%,15.07% 57.43%,12.28% 55.97%,9.88% 54.22%,8.25% 52.19%,7.68% 50.00%,8.25% 47.81%,9.88% 45.78%,12.28% 44.03%,15.07% 42.57%,17.79% 41.37%,20.04% 40.27%,21.53% 39.07%,22.15% 37.60%,21.93% 35.70%,21.12% 33.32%,20.05% 30.55%,19.11% 27.55%,18.65% 24.61%,18.93% 22.03%,20.08% 20.08%,22.03% 18.93%,24.61% 18.65%,27.55% 19.11%,30.55% 20.05%,33.33% 21.12%,35.70% 21.93%,37.60% 22.15%,39.07% 21.53%,40.27% 20.04%,41.37% 17.79%,42.57% 15.07%,44.03% 12.28%,45.78% 9.88%,47.81% 8.25%); }
+  71.4286% { clip-path:polygon(50.00% 6.30%,52.28% 6.48%,54.52% 7.01%,56.67% 7.88%,58.71% 9.04%,60.60% 10.45%,62.33% 12.07%,63.89% 13.82%,65.29% 15.65%,66.56% 17.50%,67.71% 19.33%,68.78% 21.08%,69.82% 22.72%,70.85% 24.25%,71.93% 25.64%,73.09% 26.91%,74.36% 28.07%,75.75% 29.15%,77.28% 30.18%,78.92% 31.22%,80.67% 32.29%,82.50% 33.44%,84.35% 34.71%,86.18% 36.11%,87.93% 37.67%,89.55% 39.40%,90.96% 41.29%,92.12% 43.33%,92.99% 45.48%,93.52% 47.72%,93.70% 50.00%,93.52% 52.28%,92.99% 54.52%,92.12% 56.67%,90.96% 58.71%,89.55% 60.60%,87.93% 62.33%,86.18% 63.89%,84.35% 65.29%,82.50% 66.56%,80.67% 67.71%,78.92% 68.78%,77.28% 69.82%,75.75% 70.85%,74.36% 71.93%,73.09% 73.09%,71.93% 74.36%,70.85% 75.75%,69.82% 77.28%,68.78% 78.92%,67.71% 80.67%,66.56% 82.50%,65.29% 84.35%,63.89% 86.18%,62.33% 87.93%,60.60% 89.55%,58.71% 90.96%,56.67% 92.12%,54.52% 92.99%,52.28% 93.52%,50.00% 93.70%,47.72% 93.52%,45.48% 92.99%,43.33% 92.12%,41.29% 90.96%,39.40% 89.55%,37.67% 87.93%,36.11% 86.18%,34.71% 84.35%,33.44% 82.50%,32.29% 80.67%,31.22% 78.92%,30.18% 77.28%,29.15% 75.75%,28.07% 74.36%,26.91% 73.09%,25.64% 71.93%,24.25% 70.85%,22.72% 69.82%,21.08% 68.78%,19.33% 67.71%,17.50% 66.56%,15.65% 65.29%,13.82% 63.89%,12.07% 62.33%,10.45% 60.60%,9.04% 58.71%,7.88% 56.67%,7.01% 54.52%,6.48% 52.28%,6.30% 50.00%,6.48% 47.72%,7.01% 45.48%,7.88% 43.33%,9.04% 41.29%,10.45% 39.40%,12.07% 37.67%,13.82% 36.11%,15.65% 34.71%,17.50% 33.44%,19.33% 32.29%,21.08% 31.22%,22.72% 30.18%,24.25% 29.15%,25.64% 28.07%,26.91% 26.91%,28.07% 25.64%,29.15% 24.25%,30.18% 22.72%,31.22% 21.08%,32.29% 19.33%,33.44% 17.50%,34.71% 15.65%,36.11% 13.82%,37.67% 12.07%,39.40% 10.45%,41.29% 9.04%,43.33% 7.88%,45.48% 7.01%,47.72% 6.48%); }
+  85.7143% { clip-path:polygon(50.00% 5.84%,52.31% 5.92%,54.61% 6.16%,56.88% 6.56%,59.12% 7.12%,61.30% 7.82%,63.43% 8.66%,65.49% 9.64%,67.48% 10.74%,69.38% 11.96%,71.20% 13.28%,72.93% 14.69%,74.56% 16.19%,76.10% 17.77%,77.54% 19.41%,78.88% 21.12%,80.13% 22.87%,81.28% 24.67%,82.33% 26.51%,83.29% 28.38%,84.16% 30.28%,84.94% 32.20%,85.63% 34.14%,86.24% 36.09%,86.76% 38.06%,87.19% 40.03%,87.55% 42.02%,87.83% 44.01%,88.02% 46.00%,88.14% 48.00%,88.18% 50.00%,88.14% 52.00%,88.02% 54.00%,87.83% 55.99%,87.55% 57.98%,87.19% 59.97%,86.76% 61.94%,86.24% 63.91%,85.63% 65.86%,84.94% 67.80%,84.16% 69.72%,83.29% 71.62%,82.33% 73.49%,81.28% 75.33%,80.13% 77.13%,78.88% 78.88%,77.54% 80.59%,76.10% 82.23%,74.56% 83.81%,72.93% 85.31%,71.20% 86.72%,69.38% 88.04%,67.48% 89.26%,65.49% 90.36%,63.43% 91.34%,61.30% 92.18%,59.12% 92.88%,56.88% 93.44%,54.61% 93.84%,52.31% 94.08%,50.00% 94.16%,47.69% 94.08%,45.39% 93.84%,43.12% 93.44%,40.88% 92.88%,38.70% 92.18%,36.57% 91.34%,34.51% 90.36%,32.52% 89.26%,30.62% 88.04%,28.80% 86.72%,27.07% 85.31%,25.44% 83.81%,23.90% 82.23%,22.46% 80.59%,21.12% 78.88%,19.87% 77.13%,18.72% 75.33%,17.67% 73.49%,16.71% 71.62%,15.84% 69.72%,15.06% 67.80%,14.37% 65.86%,13.76% 63.91%,13.24% 61.94%,12.81% 59.97%,12.45% 57.98%,12.17% 55.99%,11.98% 54.00%,11.86% 52.00%,11.82% 50.00%,11.86% 48.00%,11.98% 46.00%,12.17% 44.01%,12.45% 42.02%,12.81% 40.03%,13.24% 38.06%,13.76% 36.09%,14.37% 34.14%,15.06% 32.20%,15.84% 30.28%,16.71% 28.38%,17.67% 26.51%,18.72% 24.67%,19.87% 22.87%,21.12% 21.12%,22.46% 19.41%,23.90% 17.77%,25.44% 16.19%,27.07% 14.69%,28.80% 13.28%,30.62% 11.96%,32.52% 10.74%,34.51% 9.64%,36.57% 8.66%,38.70% 7.82%,40.88% 7.12%,43.12% 6.56%,45.39% 6.16%,47.69% 5.92%); }
+  100.0000% { clip-path:polygon(50.00% 6.76%,52.19% 8.14%,54.02% 11.74%,55.35% 16.21%,56.39% 19.91%,57.62% 21.56%,59.50% 20.75%,62.26% 18.06%,65.65% 14.85%,69.03% 12.65%,71.62% 12.55%,72.83% 14.84%,72.61% 18.88%,71.53% 23.42%,70.58% 27.14%,70.82% 29.18%,72.86% 29.42%,76.58% 28.47%,81.12% 27.39%,85.16% 27.17%,87.45% 28.38%,87.35% 30.97%,85.15% 34.35%,81.94% 37.74%,79.25% 40.50%,78.44% 42.38%,80.09% 43.61%,83.79% 44.65%,88.26% 45.98%,91.86% 47.81%,93.24% 50.00%,91.86% 52.19%,88.26% 54.02%,83.79% 55.35%,80.09% 56.39%,78.44% 57.62%,79.25% 59.50%,81.94% 62.26%,85.15% 65.65%,87.35% 69.03%,87.45% 71.62%,85.16% 72.83%,81.12% 72.61%,76.58% 71.53%,72.86% 70.58%,70.82% 70.82%,70.58% 72.86%,71.53% 76.58%,72.61% 81.12%,72.83% 85.16%,71.62% 87.45%,69.03% 87.35%,65.65% 85.15%,62.26% 81.94%,59.50% 79.25%,57.62% 78.44%,56.39% 80.09%,55.35% 83.79%,54.02% 88.26%,52.19% 91.86%,50.00% 93.24%,47.81% 91.86%,45.98% 88.26%,44.65% 83.79%,43.61% 80.09%,42.38% 78.44%,40.50% 79.25%,37.74% 81.94%,34.35% 85.15%,30.97% 87.35%,28.38% 87.45%,27.17% 85.16%,27.39% 81.12%,28.47% 76.58%,29.42% 72.86%,29.18% 70.82%,27.14% 70.58%,23.42% 71.53%,18.88% 72.61%,14.84% 72.83%,12.55% 71.62%,12.65% 69.03%,14.85% 65.65%,18.06% 62.26%,20.75% 59.50%,21.56% 57.62%,19.91% 56.39%,16.21% 55.35%,11.74% 54.02%,8.14% 52.19%,6.76% 50.00%,8.14% 47.81%,11.74% 45.98%,16.21% 44.65%,19.91% 43.61%,21.56% 42.38%,20.75% 40.50%,18.06% 37.74%,14.85% 34.35%,12.65% 30.97%,12.55% 28.38%,14.84% 27.17%,18.88% 27.39%,23.42% 28.47%,27.14% 29.42%,29.18% 29.18%,29.42% 27.14%,28.47% 23.42%,27.39% 18.88%,27.17% 14.84%,28.38% 12.55%,30.97% 12.65%,34.35% 14.85%,37.74% 18.06%,40.50% 20.75%,42.38% 21.56%,43.61% 19.91%,44.65% 16.21%,45.98% 11.74%,47.81% 8.14%); }
+}
+.qq-workspace .material-loader-shape { clip-path:polygon(50.00% 6.76%,52.19% 8.14%,54.02% 11.74%,55.35% 16.21%,56.39% 19.91%,57.62% 21.56%,59.50% 20.75%,62.26% 18.06%,65.65% 14.85%,69.03% 12.65%,71.62% 12.55%,72.83% 14.84%,72.61% 18.88%,71.53% 23.42%,70.58% 27.14%,70.82% 29.18%,72.86% 29.42%,76.58% 28.47%,81.12% 27.39%,85.16% 27.17%,87.45% 28.38%,87.35% 30.97%,85.15% 34.35%,81.94% 37.74%,79.25% 40.50%,78.44% 42.38%,80.09% 43.61%,83.79% 44.65%,88.26% 45.98%,91.86% 47.81%,93.24% 50.00%,91.86% 52.19%,88.26% 54.02%,83.79% 55.35%,80.09% 56.39%,78.44% 57.62%,79.25% 59.50%,81.94% 62.26%,85.15% 65.65%,87.35% 69.03%,87.45% 71.62%,85.16% 72.83%,81.12% 72.61%,76.58% 71.53%,72.86% 70.58%,70.82% 70.82%,70.58% 72.86%,71.53% 76.58%,72.61% 81.12%,72.83% 85.16%,71.62% 87.45%,69.03% 87.35%,65.65% 85.15%,62.26% 81.94%,59.50% 79.25%,57.62% 78.44%,56.39% 80.09%,55.35% 83.79%,54.02% 88.26%,52.19% 91.86%,50.00% 93.24%,47.81% 91.86%,45.98% 88.26%,44.65% 83.79%,43.61% 80.09%,42.38% 78.44%,40.50% 79.25%,37.74% 81.94%,34.35% 85.15%,30.97% 87.35%,28.38% 87.45%,27.17% 85.16%,27.39% 81.12%,28.47% 76.58%,29.42% 72.86%,29.18% 70.82%,27.14% 70.58%,23.42% 71.53%,18.88% 72.61%,14.84% 72.83%,12.55% 71.62%,12.65% 69.03%,14.85% 65.65%,18.06% 62.26%,20.75% 59.50%,21.56% 57.62%,19.91% 56.39%,16.21% 55.35%,11.74% 54.02%,8.14% 52.19%,6.76% 50.00%,8.14% 47.81%,11.74% 45.98%,16.21% 44.65%,19.91% 43.61%,21.56% 42.38%,20.75% 40.50%,18.06% 37.74%,14.85% 34.35%,12.65% 30.97%,12.55% 28.38%,14.84% 27.17%,18.88% 27.39%,23.42% 28.47%,27.14% 29.42%,29.18% 29.18%,29.42% 27.14%,28.47% 23.42%,27.39% 18.88%,27.17% 14.84%,28.38% 12.55%,30.97% 12.65%,34.35% 14.85%,37.74% 18.06%,40.50% 20.75%,42.38% 21.56%,43.61% 19.91%,44.65% 16.21%,45.98% 11.74%,47.81% 8.14%); }
+.qq-workspace .icon-button.is-loading::after { clip-path:polygon(50.00% 6.76%,52.19% 8.14%,54.02% 11.74%,55.35% 16.21%,56.39% 19.91%,57.62% 21.56%,59.50% 20.75%,62.26% 18.06%,65.65% 14.85%,69.03% 12.65%,71.62% 12.55%,72.83% 14.84%,72.61% 18.88%,71.53% 23.42%,70.58% 27.14%,70.82% 29.18%,72.86% 29.42%,76.58% 28.47%,81.12% 27.39%,85.16% 27.17%,87.45% 28.38%,87.35% 30.97%,85.15% 34.35%,81.94% 37.74%,79.25% 40.50%,78.44% 42.38%,80.09% 43.61%,83.79% 44.65%,88.26% 45.98%,91.86% 47.81%,93.24% 50.00%,91.86% 52.19%,88.26% 54.02%,83.79% 55.35%,80.09% 56.39%,78.44% 57.62%,79.25% 59.50%,81.94% 62.26%,85.15% 65.65%,87.35% 69.03%,87.45% 71.62%,85.16% 72.83%,81.12% 72.61%,76.58% 71.53%,72.86% 70.58%,70.82% 70.82%,70.58% 72.86%,71.53% 76.58%,72.61% 81.12%,72.83% 85.16%,71.62% 87.45%,69.03% 87.35%,65.65% 85.15%,62.26% 81.94%,59.50% 79.25%,57.62% 78.44%,56.39% 80.09%,55.35% 83.79%,54.02% 88.26%,52.19% 91.86%,50.00% 93.24%,47.81% 91.86%,45.98% 88.26%,44.65% 83.79%,43.61% 80.09%,42.38% 78.44%,40.50% 79.25%,37.74% 81.94%,34.35% 85.15%,30.97% 87.35%,28.38% 87.45%,27.17% 85.16%,27.39% 81.12%,28.47% 76.58%,29.42% 72.86%,29.18% 70.82%,27.14% 70.58%,23.42% 71.53%,18.88% 72.61%,14.84% 72.83%,12.55% 71.62%,12.65% 69.03%,14.85% 65.65%,18.06% 62.26%,20.75% 59.50%,21.56% 57.62%,19.91% 56.39%,16.21% 55.35%,11.74% 54.02%,8.14% 52.19%,6.76% 50.00%,8.14% 47.81%,11.74% 45.98%,16.21% 44.65%,19.91% 43.61%,21.56% 42.38%,20.75% 40.50%,18.06% 37.74%,14.85% 34.35%,12.65% 30.97%,12.55% 28.38%,14.84% 27.17%,18.88% 27.39%,23.42% 28.47%,27.14% 29.42%,29.18% 29.18%,29.42% 27.14%,28.47% 23.42%,27.39% 18.88%,27.17% 14.84%,28.38% 12.55%,30.97% 12.65%,34.35% 14.85%,37.74% 18.06%,40.50% 20.75%,42.38% 21.56%,43.61% 19.91%,44.65% 16.21%,45.98% 11.74%,47.81% 8.14%); }
+
+.qq-workspace .composer textarea:focus-visible { outline:none; }
+.qq-workspace .composer-row:focus-within { box-shadow:0 0 0 2px color-mix(in srgb,var(--color-main) 45%,transparent),0 2px 12px var(--color-shader); }
+
+/* An explicit preference overrides the OS without another color palette. */
+.qq-workspace[data-theme="light"] {
+  color-scheme: light;
+  --color-bg:#f8faff; --color-card:#f8faff; --color-card-1:#edf2fa; --color-card-2:#e1e9f5;
+  --color-bg-rgb:248,250,255; --color-card-rgb:248,250,255; --color-card-1-rgb:237,242,250; --color-card-2-rgb:225,233,245;
+  --color-font:#1f2329; --color-font-1:#444b55; --color-font-2:#626b78;
+  --color-main:#0b57d0; --color-font-r:#fff; --color-font-1-r:#eaf1ff; --color-danger:#b3261e; --color-shader:#16345a18;
+  --md-primary-container:#d3e3fd; --md-on-container:#0842a0; --md-bubble:#fff; --md-self:#d3e3fd;
+  --md-outline:#c1c7d0; --md-outline-variant:#dce3ee; --md-inverse:#29313c;
+  --md-easing:cubic-bezier(.2,0,0,1); --md-spring:cubic-bezier(.2,.8,.2,1.18);
+  --thread-width:860px; --safe-area-bottom:env(safe-area-inset-bottom,0px);
+}
+.qq-workspace[data-theme="dark"] { color-scheme:dark; --color-bg:#101418; --color-card:#171c22; --color-card-1:#101418; --color-card-2:#2b333f; --color-bg-rgb:16,20,24; --color-card-rgb:23,28,34; --color-card-1-rgb:16,20,24; --color-card-2-rgb:43,51,63; --color-font:#e3e7ed; --color-font-1:#c0c7d2; --color-font-2:#9ca6b5; --color-main:#a8c7fa; --color-font-r:#062e6f; --color-font-1-r:#062e6f; --color-danger:#f2b8b5; --color-shader:#0003; --md-primary-container:#284777; --md-on-container:#d3e3fd; --md-bubble:#252d38; --md-self:#284777; --md-outline:#747d8b; --md-outline-variant:#303948; --md-inverse:#dfe6f2;
+}
+.qq-workspace[data-theme="light"] .conversation-pane { background:var(--color-card); }
+.qq-workspace[data-theme="light"] .rail-status.is-online .status-dot { background:#188038; }
+.qq-workspace[data-theme="light"] .toast { color:var(--color-card); }
+.qq-workspace[data-theme="dark"] .conversation-pane { background:#1b2028; }
+.qq-workspace[data-theme="dark"] .rail-status.is-online .status-dot { background:#81c995; }
+.qq-workspace[data-theme="dark"] .toast { color:#18202c; }
+.qq-workspace[data-theme="dark"] .toast.is-error { background:#8c1d18; color:#ffdad6; }
+.qq-workspace[data-theme="light"] .toast.is-error { background:var(--color-danger); color:#fff; }
+
+/* Telegram-style outgoing rows have no avatar, including optimistic sends. */
+.qq-workspace .message-row.is-self .message-mini-avatar { display:none; }
+
+/* Inert text backdrop: the textarea still owns editing, IME and selection. */
+.qq-workspace .composer-editor { position:relative; flex:1; min-width:0; margin:10px 0; }
+.qq-workspace .composer textarea,.qq-workspace .composer-highlight { box-sizing:border-box; font:inherit; font-size:14px; line-height:24px; letter-spacing:normal; padding:0 10px; tab-size:4; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
+.qq-workspace .composer textarea { position:relative; display:block; width:100%; min-height:24px; max-height:120px; margin:0; color:transparent; -webkit-text-fill-color:transparent; caret-color:var(--color-font); overflow-y:auto; }
+.qq-workspace .composer textarea::placeholder { color:var(--color-font-2); -webkit-text-fill-color:var(--color-font-2); }
+.qq-workspace .composer textarea::selection { background:rgba(100,160,255,.3); }
+.qq-workspace .composer-highlight { position:absolute; inset:0; height:100%; margin:0; border:0; overflow:hidden; color:var(--color-font); pointer-events:none; }
+.qq-workspace .composer-highlight mark { color:var(--color-main); background:color-mix(in srgb,var(--color-main) 10%,transparent); border-radius:4px; }
+.qq-workspace .reference-suggestions { position:absolute; left:20px; right:20px; bottom:calc(100% - 8px); z-index:15; padding:6px; max-height:min(280px,38vh); overflow:auto; overscroll-behavior:contain; border-radius:20px; background:var(--color-card); box-shadow:0 5px 24px var(--color-shader); border:1px solid var(--md-outline-variant); }
+.qq-workspace .reference-option { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; text-align:left; border-radius:14px; background:transparent; }
+.qq-workspace .reference-option[aria-selected="true"],.qq-workspace .reference-option:hover { background:var(--md-primary-container); }
+.qq-workspace .reference-option>.ui-icon { width:22px; height:22px; color:var(--color-main); flex:none; }
+.qq-workspace .reference-option>span { display:flex; flex-direction:column; min-width:0; gap:3px; }
+.qq-workspace .reference-option strong { color:var(--color-main); font-size:13px; font-weight:500; }
+.qq-workspace .reference-option small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--color-font-2); font-size:11px; }
+.qq-workspace .reference-hint { position:sticky; bottom:-6px; padding:8px 12px 5px; color:var(--color-font-2); background:var(--color-card); font-size:10px; }
+.qq-workspace .reference-empty { padding:14px 12px; color:var(--color-font-2); font-size:12px; }
+.qq-workspace .outgoing-actions { display:flex; align-self:flex-end; gap:2px; margin:0 2px; }
+.qq-workspace .outgoing-action { display:grid; place-items:center; flex:none; width:32px; height:32px; padding:6px; border-radius:50%; }
+.qq-workspace .outgoing-action:hover { background:color-mix(in srgb,var(--color-main) 12%,transparent); }
+.qq-workspace .outgoing-action>.ui-icon { width:19px; height:19px; }
+@media (max-width:700px) {
+  .qq-workspace .composer textarea,.qq-workspace .composer-highlight { padding-inline:6px; }
+  .qq-workspace .reference-suggestions { left:10px; right:10px; max-height:30vh; }
+}
+@media (forced-colors:active) {
+  .qq-workspace .composer textarea { color:CanvasText; -webkit-text-fill-color:CanvasText; }
+  .qq-workspace .composer-highlight { display:none; }
+}
+
+/* Telegram Web A's sender-group structure: one bottom-sticky avatar per run. */
+.qq-workspace .sender-group { position:relative; flex:none; padding-left:41px; margin-bottom:6px; }
+.qq-workspace .sender-avatar-container { position:absolute; top:0; bottom:6px; left:0; width:32px; display:flex; flex-direction:column-reverse; pointer-events:none; }
+.qq-workspace .sender-avatar { position:sticky; bottom:4px; flex:none; pointer-events:auto; }
+.qq-workspace .message-row.is-other .message-stack { max-width:min(85%,590px); }
+@media (max-width:700px) {
+  .qq-workspace .sender-group { padding-left:37px; }
+  .qq-workspace .sender-avatar-container { width:28px; }
+  .qq-workspace .sender-avatar { width:28px; height:28px; }
+  .qq-workspace .message-row.is-other .message-stack { max-width:calc(100% - 6px); }
+}
+
+.qq-workspace .voice-transcript { align-self:stretch; max-width:440px; margin:8px 0 2px; padding-top:8px; border-top:1px solid var(--md-outline-variant); font-size:13px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.qq-workspace .voice-transcript p { margin:0; }.qq-workspace .voice-transcript-state { display:flex; align-items:center; gap:7px; padding:2px 0; color:var(--color-font-2); font-size:11px; background:transparent; }.qq-workspace .voice-transcript-state .material-loader { width:14px; height:14px; }
+.qq-workspace .voice-bubble:has(.voice-transcript) { max-width:100%; }.qq-workspace .voice-bubble .voice-transcript { min-width:min(220px,100%); }
+
+.qq-workspace .conversation-pin { width:14px; height:14px; flex:none; margin-left:auto; color:var(--color-main); }
+.qq-workspace #pinChat[aria-pressed="true"] { color:var(--color-main); background:var(--md-primary-container); }
+@media (max-width:700px) { .qq-workspace #pinChat { width:32px; } }

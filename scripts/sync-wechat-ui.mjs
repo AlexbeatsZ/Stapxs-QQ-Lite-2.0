@@ -1,0 +1,57 @@
+// Refresh reviewed Akasha frontend code. Read both projects' docs/design before
+// running this script; protocol-specific sending, account state and database
+// reconciliation never belong to this shared presentation layer.
+import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import postcss from 'postcss';
+async function main() {
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+    const source = process.argv[2];
+    if (!source)
+        throw new Error('Usage: node scripts/sync-wechat-ui.mjs <Akasha frontend/static directory>');
+    const target = path.join(root, 'src/renderer/src/simple/shared');
+    const publicAssets = path.join(root, 'src/renderer/public/licenses');
+    await mkdir(target, { recursive: true });
+    await mkdir(publicAssets, { recursive: true });
+    const banner = 'Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-04 (stable base 69a1f1b).\nRefresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.';
+    const composer = await readFile(path.join(source, 'composer.js'), 'utf8');
+    const boundary = composer.indexOf('// Native acceptance and database persistence');
+    if (boundary < 0)
+        throw new Error('Review changed composer source before refreshing');
+    await writeFile(path.join(target, 'composer.js'), `/* eslint-disable */\n/* ${banner} */\n` + composer.slice(0, boundary) + '\nexport {createAttachmentReferences, attachmentOccurrences, buildSendPlan, attachmentCompletion, bracketEdit};\n');
+    const icons = await readFile(path.join(source, 'icons.js'), 'utf8');
+    const mountBoundary = icons.indexOf('function mountIcons(');
+    if (mountBoundary < 0)
+        throw new Error('Review changed icon source before refreshing');
+    await writeFile(path.join(target, 'icons.js'), `/* eslint-disable */\n/* ${banner} */\n` + icons.slice(0, mountBoundary) + '\nexport {materialIconPaths, icon};\n');
+    let editor = await readFile(path.join(source, 'editor.js'), 'utf8');
+    editor = editor.replace('  let completion =', `  const controller = new AbortController();
+  const listen = (target, type, callback) => target.addEventListener(type, callback, {signal:controller.signal});
+  let completion =`);
+    editor = editor.replaceAll('input.addEventListener(', 'listen(input, ')
+        .replaceAll('document.addEventListener(', 'listen(input.ownerDocument, ')
+        .replace('return {refresh, close};', `return {refresh, close, destroy() {controller.abort(); close();},
+      insert(text) {const from=input.selectionStart, to=input.selectionEnd; apply({from,to,insert:text,anchor:from+text.length,head:from+text.length});}};`);
+    await writeFile(path.join(target, 'editor.js'), `/* eslint-disable */\n/* ${banner}\nVue adapter adds AbortController teardown and exposes the native insertion transaction. */\nimport {attachmentOccurrences, attachmentCompletion, bracketEdit} from './composer.js';\nimport {icon} from './icons.js';\n` + editor + '\nexport {createComposerEditor};\n');
+    for (const [input, output] of [['app.css', 'base.css'], ['material.css', 'material.css']]) {
+        const css = postcss.parse((await readFile(path.join(source, input), 'utf8')).replaceAll('\r\n', '\n'));
+        css.walkAtRules('font-face', rule => rule.walkDecls('src', decl => { decl.value = decl.value.replace('/assets/roboto-variable.ttf', './roboto-variable.ttf'); }));
+        css.walkRules(rule => {
+            if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name))
+                return;
+            rule.selectors = rule.selectors.map(selector => {
+                const scoped = selector.replace(/:root|\bhtml\b|\bbody\b/g, '.qq-workspace')
+                    .replace(/\.app-shell/g, '.qq-workspace').replace(/\.is-chat-open/g, '.has-chat');
+                return scoped.startsWith('.qq-workspace') ? scoped : '.qq-workspace ' + scoped;
+            });
+        });
+        await writeFile(path.join(target, output), `/* ${banner}\nOnly selectors are scoped; component values and loader geometry are reused. */\n` + css.toString());
+    }
+    await copyFile(path.join(source, 'assets/roboto-variable.ttf'), path.join(target, 'roboto-variable.ttf'));
+    for (const name of ['material-icons-license.txt', 'roboto-ofl.txt'])
+        await copyFile(path.join(source, 'assets', name), path.join(publicAssets, name));
+    await writeFile(path.join(publicAssets, 'wechat-ui-notice.txt'), 'Frontend components reused from AlexbeatsZ/Akasha-WeChat (AGPL-3.0).\nGoogle Material Icons Round: Copyright Google LLC, Apache License 2.0.\nRoboto: Copyright 2025 The Roboto Project Authors, SIL Open Font License 1.1.\nMaterial Expressive loader: Akasha authored web polygon geometry and animation.\n');
+    process.stdout.write('Refreshed Akasha composer, editor, styles, expressive loader, icons and font\n');
+}
+main().catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; });

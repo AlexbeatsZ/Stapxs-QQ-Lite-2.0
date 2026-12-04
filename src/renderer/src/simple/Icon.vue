@@ -1,9 +1,12 @@
 <template>
-    <svg class="md-symbol" viewBox="0 0 24 24" aria-hidden="true"
-        focusable="false"><path :d="paths[name as keyof typeof paths] || paths.file" /></svg>
+    <svg class="md-symbol ui-icon material-icon" viewBox="0 0 24 24" aria-hidden="true"
+        focusable="false"><path :d="pathOf(name)" /></svg>
 </template>
 <script setup lang="ts">
-import paths from './icon-paths.json';
+import {materialIconPaths as paths} from './shared/icons.js';
+import extras from './icon-paths.json';
+const aliases: Record<string,string> = {'thumbtack': 'pin', 'comment-dots': 'chat', 'comment': 'chat', 'comments': 'chat', 'user-group': 'users', 'gear': 'settings', 'moon': 'theme', 'sun': 'theme', 'rotate-right': 'refresh', 'magnifying-glass': 'search', 'xmark': 'close', 'circle-info': 'info', 'file-lines': 'file', 'arrow-left': 'back', 'arrow-down': 'down', 'circle-exclamation': 'warning', 'rotate-left': 'undo', 'arrow-up': 'send', 'chevron-down': 'chevronDown'};
+function pathOf(name:string) { return paths[(aliases[name] || name) as keyof typeof paths] || extras[name as keyof typeof extras] || paths.file; }
 defineProps<{
     name: string;
 }>();
