@@ -10,6 +10,16 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Current State
 
+- 2026-12-04: the default signed-in Web surface is the personal MD3 QQ workspace
+  in `src/renderer/src/simple/`. The legacy settings/connection screen remains
+  reachable. The new UI uses the existing connector, history pipeline and media
+  renderer, with a conversation-owned attachment composer and exact-ID outbox.
+- The user explicitly accepted immediate rollout with frontend pin/collection
+  settings while native QQ synchronization is deferred. Do not add development
+  caveats to the UI. Read `docs/design/simple-workspace.md` before changing this.
+  SnowLuma 2.2.1-node has no native collection metadata or pin action; its recent
+  contact API is a placeholder. Existing account `top_info` pins are preserved.
+
 - Canonical repository is `AlexbeatsZ/Stapxs-QQ-Lite-2.0`. `main` integrates
   the image clipboard repair from `500d121`/`65bec78` (upstream PR #420),
   on top of download repair `25bacc8` and production integration `67a0a86`.
@@ -43,6 +53,10 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Active Work
 
+- Follow-up: add authoritative QQ native pin/collection read and write support.
+  Keep explicit frontend collection membership independent of unread/mention/mute
+  state; never reintroduce the old `bubble_sort_user` heuristic.
+
 - Image clipboard integration is deployed. Actual cross-application paste
   acceptance remains pending. Close and reopen existing QQ tabs to activate
   the new PWA bundle. The user narrowed this follow-up to deployment.
@@ -73,7 +87,8 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Yarn 4.12.0 is bundled. Use `node .yarn/releases/yarn-4.12.0.cjs` for commands.
 - Install dependencies with `install --immutable`; initialize pinned assets
   with `git submodule update --init` when missing.
-- `check` runs lint/typecheck, session/quote/empty-history/forwarding, file
+- `check` includes the 16 personal-workspace/composer/native-state regressions,
+  plus lint/typecheck, session/quote/empty-history/forwarding, file
   transfer/drop and image clipboard regressions. `test:relay` covers the
   optional relay.
 - Run `check` and `build --target esnext` sequentially. The upstream default
@@ -120,3 +135,5 @@ Read the matching design before changing its module.
 - `docs/design/recalled-history.md` covers empty/recalled pagination slots.
 - `docs/design/message-forwarding.md` covers ordered forwarding and images.
 - `docs/design/login-autofill.md` covers password-manager cleanup.
+
+- `docs/design/simple-workspace.md` covers the personal MD3 workspace and composer.

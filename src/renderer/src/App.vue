@@ -35,7 +35,7 @@
         <font-awesome-icon :icon="['fas', 'circle-notch']" />
     </div>
     <div id="base-app">
-        <div class="main-body onloading">
+        <div v-show="!loginInfo.status || !simpleMode" class="main-body onloading">
             <ul id="side-bar" class="onloading" :style="{ 'padding-bottom': get('fs_adaptation') > 0 ? `${get('fs_adaptation')}px` : '' }">
                 <li id="bar-home" :class="(tags.page == 'Home' ? 'active' : '') +
                     (loginInfo.status ? ' hiden-home' : '')"
@@ -226,10 +226,14 @@
                 </div>
             </div>
         </div>
-        <component :is="uiStore.pageView.chatView" v-if="
+        <SimpleWorkspace v-if="loginInfo.status && simpleMode" @open="openSimpleChat" @advanced="simpleMode = false; changeTab('设置', 'Options', false)" />
+        <button v-if="loginInfo.status && !simpleMode" class="md-return-chat" @click="simpleMode = true">
+            返回聊天
+        </button>
+        <component :is="uiStore.pageView.chatView" v-if="!simpleMode &&
             loginInfo.status &&
-                chatStore.chatInfo &&
-                chatStore.chatInfo.show.id != 0"
+            chatStore.chatInfo &&
+            chatStore.chatInfo.show.id != 0"
             v-show="tags.showChat"
             ref="chat" :mumber-info="chatStore.chatInfo.info.now_member_info == undefined ?
                 {} : chatStore.chatInfo.info.now_member_info"
@@ -314,7 +318,7 @@ import * as App from './function/utils/appUtil'
 import anime from 'animejs'
 import packageInfo from '../../../package.json'
 
-import { computed, watch, onMounted, onUnmounted, shallowReactive, shallowRef, provide, type VNode } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted, shallowReactive, shallowRef, provide, type VNode } from 'vue'
 import { Connector, login as loginInfo, loadConnectionHistory, loadConnectionFromHistory, deleteConnectionHistory, decodeStoredToken } from '@renderer/function/connect'
 import { Logger, popList, PopInfo, LogType } from '@renderer/function/base'
 import { setLoginWaveTimer } from '@renderer/function/msg'
@@ -337,6 +341,7 @@ import {
     toBackgroundImageStyle,
 } from '@renderer/function/utils/backgroundUtil'
 
+import SimpleWorkspace from './simple/Workspace.vue'
 import Options from '@renderer/pages/Options.vue'
 import Friends from '@renderer/pages/Friends.vue'
 import Messages from '@renderer/pages/Messages.vue'
@@ -700,6 +705,12 @@ function rafLoop() {
  * 切换聊天对象状态
  * @param data 切换信息
  */
+const simpleMode = ref(true)
+function openSimpleChat(data: BaseChatInfoElem) {
+    changeChat(data)
+    App.loadHistory(data)
+}
+
 function changeChat(data: BaseChatInfoElem) {
     // 设置聊天信息
     chatStore.chatInfo = {
@@ -880,6 +891,11 @@ onMounted(() => {
 
     // 页面加载与初始化
     const initApp = async () => {
+        if (import.meta.env.DEV && new URLSearchParams(location.search).has('qq-preview')) {
+            const {seedPreview} = await import('./simple/preview')
+            seedPreview()
+            return
+        }
         await backend.init() // Desktop：初始化客户端功能
 
         if(import.meta.env.DEV) {

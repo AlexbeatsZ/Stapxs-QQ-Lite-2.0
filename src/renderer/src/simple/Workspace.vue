@@ -1,0 +1,201 @@
+<template>
+    <div class="qq-workspace" :data-theme="appearance" :class="{'has-chat': simple.mobileChat}">
+        <nav class="md-rail" aria-label="主导航">
+            <div class="md-brand" title="QQ">
+                <MdIcon :name="'comment-dots'" />
+            </div>
+            <button v-for="tab in tabs" :key="tab.id" :class="{active: view === tab.id}"
+                :aria-label="tab.label" :aria-current="view === tab.id ? 'page' : undefined" @click="view = tab.id">
+                <span><MdIcon :name="tab.icon" /><i v-if="tab.id === 'recent' && contacts.newMsgCount" /></span>{{ tab.label }}
+            </button>
+            <div class="md-rail-space" />
+            <button :aria-label="`外观：${themeLabel}`" :title="`外观：${themeLabel}`" @click="cycleTheme">
+                <span><MdIcon :name="appearance === 'dark' ? 'moon' : 'sun'" /></span>外观
+            </button>
+            <button aria-label="连接与高级设置" title="连接与高级设置" @click="$emit('advanced')">
+                <span><MdIcon :name="'gear'" /></span>设置
+            </button>
+            <img class="md-account" :src="avatar(auth.loginInfo.uin)" :alt="auth.loginInfo.nickname || '我的账号'"
+                :title="auth.loginInfo.nickname">
+        </nav>
+        <aside class="md-sidebar" aria-label="会话与联系人">
+            <header class="md-list-title">
+                <div><h1>{{ title }}</h1><span>{{ subtitle }}</span></div><button class="md-icon" aria-label="刷新会话与联系人" title="刷新"
+                    @click="refreshContacts">
+                    <MdIcon :name="'rotate-right'" />
+                </button>
+            </header>
+            <label class="md-search"><MdIcon :name="'magnifying-glass'" /><input v-model="search" aria-label="搜索聊天、好友或群" placeholder="搜索聊天、好友或群"><button v-if="search" class="md-icon" aria-label="清空搜索"
+                @click="search = ''"><MdIcon :name="'xmark'" /></button></label>
+            <div v-if="view === 'recent'" class="md-filters" aria-label="聊天筛选">
+                <button v-for="filter in filters" :key="filter.id" :class="{active: recentFilter === filter.id}"
+                    @click="recentFilter = filter.id">
+                    {{ filter.label }}
+                </button>
+            </div>
+            <div class="md-list-scroll">
+                <button v-if="view === 'recent' && !search && boxContacts.length" class="md-box-entry" @click="view = 'box'">
+                    <span class="md-box-icon"><MdIcon :name="'box-archive'" /></span><span><strong>群收纳盒</strong><small>{{ boxContacts.length }} 个群 · {{ boxUnread ? `${boxUnread} 个群有新消息` : '集中收纳，不打扰聊天' }}</small></span><MdIcon :name="'chevron-right'" />
+                </button>
+                <template v-for="section in sections" :key="section.id">
+                    <button v-if="section.title" class="md-section" :aria-expanded="!collapsed[section.id] || !!search"
+                        @click="collapsed[section.id] = !collapsed[section.id]">
+                        <MdIcon :name="collapsed[section.id] && !search ? 'chevron-right' : 'chevron-down'" /><span>{{ section.title }}</span><small>{{ section.items.length }}</small>
+                    </button>
+                    <div v-if="!collapsed[section.id] || search">
+                        <button v-for="item in section.items" :id="`user-${item.user_id || item.group_id}`" :key="keyOf(item)"
+                            class="md-contact" :class="{selected: selected(item)}" :aria-label="`${nameOf(item)}，${item.user_id ? '好友' : '群聊'}，打开会话`"
+                            @click="open(item)" @contextmenu.prevent="context = item">
+                            <img :src="item.user_id ? avatar(item.user_id) : groupAvatar(item.group_id)" alt="" loading="lazy"><span class="md-contact-copy"><span><strong>{{ nameOf(item) }}</strong><time>{{ formatTime(item.time) }}</time></span><span><small>{{ preview(item) }}</small><i v-if="item.new_msg" class="md-unread" /><MdIcon v-else-if="pinned(item)" :name="'thumbtack'" /></span></span>
+                        </button>
+                    </div>
+                </template>
+                <div v-if="!sections.some(s => s.items.length)" class="md-list-empty">
+                    <MdIcon :name="search ? 'magnifying-glass' : 'comments'" /><p>{{ search ? '没有找到匹配的会话' : view === 'box' ? '收纳盒还是空的' : '这里还没有会话' }}</p><small>{{ search ? '试试名字、备注或 QQ 号' : '从好友或群聊中选择一个，开始聊天' }}</small>
+                </div>
+            </div>
+            <footer class="md-list-footer">
+                <i :class="{online: login.status}" />{{ login.status ? '已连接' : '连接已断开' }}<span>{{ auth.loginInfo.nickname }}</span>
+            </footer>
+        </aside>
+        <main class="md-main">
+            <Chat v-if="chat.chatInfo.show.id" @back="simple.mobileChat = false" /><div v-else class="md-welcome">
+                <div><MdIcon :name="'comments'" /></div><h2>让对话简单一点</h2><p>选一个聊天，接着说。</p><span>好友、群聊和收纳盒，各在其位。</span>
+            </div>
+        </main>
+        <div v-if="context" class="md-context-mask" @click.self="context = null">
+            <div class="md-dialog" role="dialog" aria-modal="true"
+                :aria-label="nameOf(context)">
+                <h3>{{ nameOf(context) }}</h3><button class="md-action"
+                    @click="pin(context)">
+                    <MdIcon name="thumbtack" />{{ pinned(context) ? '取消置顶' : '置顶' }}
+                </button><button v-if="!context.user_id" class="md-action" @click="simple.setBox(context.group_id,!boxed(context)); context = null">
+                    <MdIcon :name="'box-archive'" />{{ boxed(context) ? '移出收纳盒' : '移入收纳盒' }}
+                </button><button class="md-action" @click="open(context); context = null">
+                    打开聊天
+                </button><button class="md-action" @click="context = null">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+<script setup lang="ts">
+import MdIcon from './Icon.vue';
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
+import { useContactStore } from '@renderer/state/contact';
+import { useAuthStore } from '@renderer/state/auth';
+import { useChatStore } from '@renderer/state/chat';
+import { useSettingsStore } from '@renderer/state/settings';
+import { login } from '@renderer/function/connect';
+import { reloadUsers } from '@renderer/function/utils/appUtil';
+import { PopInfo, PopType } from '@renderer/function/base';
+import { getUserAvatar } from '@renderer/function/utils/userAvatar';
+import { isBoxed } from './model';
+import { readNativeSessions } from './native-sessions';
+import { pinnedSession, toggleSessionPin } from './pinning';
+import { useSimpleStore } from './state';
+import Chat from './Chat.vue';
+import './workspace.css';
+const emit = defineEmits<{
+    open: [
+        value: any
+    ];
+    advanced: [
+    ];
+}>();
+const contacts = useContactStore(), auth = useAuthStore(), chat = useChatStore(), settings = useSettingsStore(), simple = useSimpleStore();
+const tabs = [{ id: 'recent', label: '聊天', icon: 'comment' }, { id: 'friends', label: '好友', icon: 'user-group' }, { id: 'groups', label: '群聊', icon: 'users' }, { id: 'box', label: '收纳盒', icon: 'box-archive' }];
+const filters = [{ id: 'all', label: '全部' }, { id: 'unread', label: '未读' }, { id: 'user', label: '私聊' }, { id: 'group', label: '群聊' }];
+const view = ref('recent'), recentFilter = ref('all'), search = ref(''), collapsed = ref<Record<string, boolean>>({}), context = ref<any>(null);
+const osDark = ref(matchMedia('(prefers-color-scheme: dark)').matches);
+const media = matchMedia('(prefers-color-scheme: dark)');
+const mediaChange = () => { osDark.value = media.matches; };
+const appearance = computed(() => simple.theme === 'system' ? osDark.value ? 'dark' : 'light' : simple.theme);
+const themeLabel = computed(() => ({ system: '跟随系统', light: '浅色', dark: '深色' }[simple.theme]));
+const title = computed(() => ({ recent: '聊天', friends: '好友', groups: '群聊', box: '群收纳盒' }[view.value]));
+const subtitle = computed(() => view.value === 'box' ? '收纳盒内的群，单独放在这里' : view.value === 'groups' ? '常用群和收纳群，分开显示' : view.value === 'friends' ? '熟悉的人，熟悉的分组' : '最近的消息，都在这里');
+const all = computed<any[]>(() => contacts.userList);
+const sessions = computed(() => {
+    const map = new Map<string, any>();
+    for (const item of [...contacts.userList.filter(x => pinned(x)), ...contacts.baseOnMsgList.values()])
+        map.set(keyOf(item), { ...all.value.find(x => keyOf(x) === keyOf(item)), ...item });
+    return [...map.values()].sort((a, b) => Number(pinned(b)) - Number(pinned(a)) || Number(b.time || 0) - Number(a.time || 0));
+});
+const groups = computed(() => all.value.filter(x => x.group_id && !x.user_id));
+const boxContacts = computed(() => groups.value.filter(boxed));
+const boxUnread = computed(() => sessions.value.filter(x => boxed(x) && x.new_msg).length);
+function match(item: any) { const q = search.value.trim().toLowerCase(); return !q || `${item.nickname || ''} ${item.remark || ''} ${item.group_name || ''} ${item.user_id || item.group_id}`.toLowerCase().includes(q); }
+const sections = computed(() => {
+    if (view.value === 'recent') {
+        const visible = sessions.value.filter(x => !boxed(x) && match(x) && (recentFilter.value === 'all' || recentFilter.value === 'unread' && x.new_msg || recentFilter.value === 'user' && x.user_id || recentFilter.value === 'group' && !x.user_id));
+        return [{ id: 'pinned', title: visible.some(pinned) ? '置顶' : '', items: visible.filter(pinned) }, { id: 'recent', title: visible.some(pinned) ? '最近聊天' : '', items: visible.filter(x => !pinned(x)) }];
+    }
+    if (view.value === 'box')
+        return [{ id: 'box', title: '', items: boxContacts.value.filter(match) }];
+    if (view.value === 'groups')
+        return [{ id: 'normal-groups', title: '收纳盒外的群', items: groups.value.filter(x => !boxed(x) && match(x)) }, { id: 'box-groups', title: '群收纳盒', items: boxContacts.value.filter(match) }];
+    const friends = all.value.filter(x => x.user_id && match(x));
+    const cats = settings.classes || [];
+    const items = cats.map((c: any) => ({ id: `friend-${c.class_id}`, title: c.class_name, items: friends.filter(x => x.class_id === c.class_id) }));
+    const others = friends.filter(x => !cats.some((c: any) => c.class_id === x.class_id));
+    if (others.length || !items.length)
+        items.push({ id: 'friends-other', title: '我的好友', items: others });
+    return items;
+});
+function pinned(item: any) { return pinnedSession(Number(item.user_id || item.group_id), item.user_id ? 'user' : 'group'); }
+function boxed(item: any) { const native = simple.nativeSessions[keyOf(item)]?.boxed; return isBoxed({ ...item, ...(typeof native === 'boolean' ? { is_in_group_box: native } : {}) }, simple.overrides); }
+let metadataGeneration = 0;
+async function syncNative() {
+    const generation = ++metadataGeneration, account = String(auth.loginInfo.uin);
+    simple.nativeStatus = 'loading';
+    try {
+        const rows = await readNativeSessions(auth.jsonMap?.native_sessions);
+        if (generation !== metadataGeneration || account !== String(auth.loginInfo.uin))
+            return;
+        simple.nativeSessions = Object.fromEntries((rows || []).map(row => [`${row.type}:${row.id}`, row]));
+        simple.nativeStatus = rows === null ? 'unsupported' : 'ready';
+    }
+    catch (error) {
+        if (generation !== metadataGeneration || account !== String(auth.loginInfo.uin))
+            return;
+        simple.nativeStatus = 'error';
+        simple.nativeError = String(error);
+    }
+}
+function refreshContacts() { reloadUsers(); void syncNative(); }
+async function pin(item: any) { try {
+    await toggleSessionPin(Number(item.user_id || item.group_id), item.user_id ? 'user' : 'group');
+    context.value = null;
+}
+catch (error) {
+    new PopInfo().add(PopType.ERR, error instanceof Error ? error.message : String(error));
+} }
+function keyOf(item: any) { return `${item.user_id ? 'user' : 'group'}:${item.user_id || item.group_id}`; }
+function nameOf(item: any) { return item.remark || item.group_remark || item.group_name || item.nickname || String(item.user_id || item.group_id); }
+function avatar(id: number) { return getUserAvatar(id, auth.jsonMap); }
+function groupAvatar(id: number) { return `https://p.qlogo.cn/gh/${id}/${id}/0`; }
+function selected(item: any) { return chat.chatInfo.show.type === (item.user_id ? 'user' : 'group') && String(chat.chatInfo.show.id) === String(item.user_id || item.group_id); }
+function preview(item: any) { return item.raw_msg_base || item.raw_msg || (item.user_id ? item.longNick || '点击开始聊天' : `${item.member_count || ''}${item.member_count ? ' 位成员' : '群聊'}`); }
+function formatTime(time: any) { if (!time)
+    return ''; const date = new Date(Number(time) < 1e12 ? Number(time) * 1000 : Number(time)); return new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(date); }
+function open(item: any) { const id = item.user_id || item.group_id; simple.mobileChat = true; if (selected(item))
+    return; contacts.baseOnMsgList.set(Number(id), item); if (item.new_msg) {
+    item.new_msg = false;
+    contacts.newMsgCount = Math.max(0, contacts.newMsgCount - 1);
+} emit('open', { id, type: item.user_id ? 'user' : 'group', name: nameOf(item), avatar: item.user_id ? avatar(id) : groupAvatar(id) }); }
+function cycleTheme() { simple.theme = ['system', 'light', 'dark'][(['system', 'light', 'dark'].indexOf(simple.theme) + 1) % 3]; try {
+    localStorage.setItem('qq-appearance', simple.theme);
+}
+catch { /* preference unavailable */ } }
+function escape(event: KeyboardEvent) { if (event.key === 'Escape')
+    context.value = null; }
+watch(() => auth.loginInfo.uin, id => { simple.loadAccount(String(id)); void syncNative(); }, { immediate: true });
+onMounted(() => { document.title = `${auth.loginInfo.nickname || '聊天'} · QQ`; try {
+    const saved = localStorage.getItem('qq-appearance');
+    if (saved && ['system', 'light', 'dark'].includes(saved))
+        simple.theme = saved;
+}
+catch { /* defaults */ } media.addEventListener('change', mediaChange); document.addEventListener('keydown', escape); });
+onUnmounted(() => { media.removeEventListener('change', mediaChange); document.removeEventListener('keydown', escape); });
+</script>

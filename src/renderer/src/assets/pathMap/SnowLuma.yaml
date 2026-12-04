@@ -35,8 +35,14 @@ roaming_stamp:
     pagerType: full
     reverse: true
 
-# 好友分组，暂不支持此功能
+# Verified against the running SnowLuma 2.2.1 API on 2026-12-04.
 friend_category:
+    name: get_friends_with_category
+    source: $.data[*]
+    list:
+        class_id: /categoryId
+        class_name: /categoryName
+        users: $.buddyList[*].user_id
 friend_list:
     name: get_friend_list
     source: $.data[*]
