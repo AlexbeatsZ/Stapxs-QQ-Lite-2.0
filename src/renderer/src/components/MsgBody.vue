@@ -372,7 +372,7 @@
 
 <script setup lang="ts">
 import MaterialLoader from '@renderer/components/MaterialLoader.vue'
-import {setErrorState, setLoadingState} from '@renderer/simple/shared/icons.js'
+import {setMessageError, setLoadingState} from '@renderer/simple/shared/icons.js'
 import { getUserAvatar } from '@renderer/function/utils/userAvatar'
 import Option from '@renderer/function/option'
 import markdownit from 'markdown-it'
@@ -697,7 +697,7 @@ function imgLoadFail(event: Event) {
         image.addEventListener('load', () => {image.style.display = ''; feedback.remove(); emit('imageLoaded', image.offsetHeight);}, {once:true});
     }
     image.style.display = 'none';
-    setErrorState(feedback, $t('加载图片失败'), {retry:() => {
+    setMessageError(feedback, $t('加载图片失败'), '', {retry:() => {
         setLoadingState(feedback, '正在加载图片');
         const source = image.src;
         image.removeAttribute('src');

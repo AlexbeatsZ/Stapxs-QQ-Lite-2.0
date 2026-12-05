@@ -10,3 +10,12 @@ Error feedback and tokens reused from the WeChat frontend. */
 .md-error-copy { flex:1; min-width:0; }
 .md-error-retry { flex:none; align-self:center; padding:8px 10px; min-height:36px; border-radius:18px; color:inherit; background:transparent; font-size:12px; font-weight:600; }
 .md-error-retry:hover { background:color-mix(in srgb,currentColor 8%,transparent); }
+.md-error-heading { display:flex; align-items:center; gap:10px; grid-column:1/-1; font-size:14px; font-weight:500; }
+.md-error-heading>.ui-icon { width:23px; height:23px; color:var(--md-error); }
+.md-error-reason { grid-column:1/-1; margin:5px 0 12px; padding-left:33px; font-size:12px; line-height:1.6; opacity:.86; overflow-wrap:anywhere; }
+.md-error-message>.md-error-retry { justify-self:start; display:flex; align-items:center; gap:7px; margin-left:23px; padding:7px 10px; }
+.md-error-message>.md-error-retry>.ui-icon { width:17px; height:17px; }
+.md-error-message .message-time,.md-error-message .outgoing-status,.md-error-message .message-copy { color:inherit; opacity:.7; }
+.md-error-message>.voice-transcript { grid-column:1/-1; color:inherit; }
+.md-error-message .voice-transcript-state { color:inherit; }
+.md-error-message>.md-failed-content { grid-column:1/-1; margin:10px 0 0; font-size:14px; white-space:pre-wrap; }

@@ -33,6 +33,20 @@ export function seedPreview() {
         const image = row(33,10001,'',now+3);
         image.message = [{type:'image',url:location.origin+'/missing-qq-image.png'}] as any;
         chat.messageList.push(image);
+        const mixed = row(34,10001,'',now+4);
+        mixed.message = [{type:'text',text:'这段文字和另一个附件在图片出错后仍然保留。'},
+            {type:'image',url:location.origin+'/missing-qq-image-one.png'},
+            {type:'text',text:'中间的文字：https://example.com/error-recovery'},
+            {type:'image',url:location.origin+'/missing-qq-image-two.png'},
+            {type:'text',text:'最后一段文字。'}] as any;
+        chat.messageList.push(mixed);
+        const outgoing = row(35,10000,'',now+5);
+        outgoing.message = [{type:'image',url:location.origin+'/missing-qq-outgoing.png'}] as any;
+        chat.messageList.push(outgoing);
+        simple.outbox.push({...row(36,10000,'这是一条未发送成功的预览消息。',now+6),
+            fake_message_id:'preview-failed',simple_key:'10000:group:20001',simple_status:'failed',
+            simple_error:'连接已中断，请恢复内容后重试。',
+            simple_recover:{text:'这是一条未发送成功的预览消息。',files:[]}});
     }
     if (new URLSearchParams(location.search).has('qq-loading')) {
         useUIStore().nowGetHistory = true;

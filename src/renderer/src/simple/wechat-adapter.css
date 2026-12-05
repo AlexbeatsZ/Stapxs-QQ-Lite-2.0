@@ -84,3 +84,42 @@
 .qq-workspace .md-chat .message-body .md-error-state {background:var(--md-error-container)!important;color:var(--md-on-error-container)!important;}
 .qq-workspace .md-chat .md-error-state .ui-icon {color:var(--md-error)!important;}
 .qq-workspace .md-history-error.md-error-state {margin:12px auto;max-width:460px;text-align:left;}
+
+/* A failed message owns its error surface. Keep the renderer's segment DOM so
+   another image or text in the same QQ message survives retry and recovery. */
+.qq-workspace .md-message-wrap:is(.failed,:has(.md-image-error)) {
+    --md-text:var(--md-on-error-container);
+    --md-muted:color-mix(in srgb,var(--md-on-error-container) 65%,transparent);
+    --md-link:var(--md-on-error-container);
+    width:320px;
+    max-width:100%;
+    box-sizing:border-box;
+    padding:15px 16px 25px;
+    border-radius:22px 22px 22px 6px!important;
+    background:var(--md-error-container)!important;
+    color:var(--md-on-error-container);
+    box-shadow:none;
+}
+.qq-workspace .md-sender-run.own .md-message-wrap:is(.failed,:has(.md-image-error)) {border-radius:22px 22px 6px 22px!important;}
+.qq-workspace .md-message-wrap:is(.failed,:has(.md-image-error))>.message {padding:0!important;}
+.qq-workspace .md-message-wrap:is(.failed,:has(.md-image-error)) .md-image-error {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:8px 0;
+    width:auto;
+    max-width:100%;
+    padding:0!important;
+    margin:0;
+    border:0;
+    border-radius:0;
+    background:transparent!important;
+    box-shadow:none;
+    color:inherit!important;
+}
+.qq-workspace .md-image-error>.md-error-reason:empty {display:none;}
+.qq-workspace .md-message-wrap:is(.failed,:has(.md-image-error)) .md-message-meta {right:16px;bottom:9px;}
+.qq-workspace .md-message-wrap:is(.failed,:has(.md-image-error)) .md-message-meta>span {color:inherit;}
+.qq-workspace .md-message-wrap.failed>.md-error-heading {margin-bottom:10px;}
+.qq-workspace .md-message-wrap.failed .md-failed-controls {border:0;margin:10px 0 0;padding:0;color:inherit;max-width:none;}
+.qq-workspace .md-message-wrap.failed .md-failed-controls>span {font-size:12px;line-height:1.5;}
+.qq-workspace .md-message-wrap.failed .md-failed-controls .md-icon {color:inherit;}

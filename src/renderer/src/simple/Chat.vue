@@ -57,6 +57,9 @@
                             </div>
                             <div v-for="row in run.rows" :key="row.fake_message_id || row.message_id" class="md-message-wrap"
                                 :class="{failed:row.simple_status === 'failed', pending:['queued','sending'].includes(row.simple_status)}">
+                                <div v-if="row.simple_status === 'failed'" class="md-error-heading" role="status">
+                                    <MdIcon :name="'circle-exclamation'" /><span>消息未能发送</span>
+                                </div>
                                 <MsgBody :data="row" @show-menu="(event:any)=>contextMenu(event,row)" @left-move="reply(row)"
                                     @scroll-to-msg="jump" @image-loaded="imageLoaded" />
                                 <div class="md-message-meta">

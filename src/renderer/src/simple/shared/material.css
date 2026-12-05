@@ -218,7 +218,7 @@ Only selectors are scoped; component values and loader geometry are reused. */
   .qq-workspace .chat-heading { gap:5px; }.qq-workspace .chat-heading .avatar-large { display:none; }.qq-workspace .chat-actions .icon-button { width:32px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .qq-workspace .material-loader-shape,.qq-workspace .icon-button.is-loading::after { animation:none; }
+  .qq-workspace .material-loader-shape { animation:none; }
   .qq-workspace .material-ripple { display:none; }
 }
 
@@ -365,3 +365,27 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .media-bubble:has(.md-image-loading) .message-media { min-height:120px; }
 .qq-workspace .md-image-loading { position:absolute; inset:0; pointer-events:none; align-items:center; justify-content:center; padding:12px; font-size:12px; color:var(--color-font-1); background:var(--color-card-2); border-radius:inherit; }
 .qq-workspace .md-image-loading .material-loader { width:28px; height:28px; }
+
+/* Chosen preview A: one outer message, with no ordinary bubble around the error. */
+.qq-workspace .message-row .bubble.md-error-message {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  width:min(320px,100%); max-width:100%; min-width:0; gap:0;
+  padding:15px 16px 9px; border-radius:22px 22px 22px 6px;
+  background:var(--md-error-container); color:var(--md-on-error-container);
+  white-space:normal; text-align:left; box-shadow:none;
+}
+.qq-workspace .message-row.is-self .bubble.md-error-message { border-radius:22px 22px 6px 22px; }
+.qq-workspace .md-error-heading { display:flex; align-items:center; gap:10px; grid-column:1/-1; font-size:14px; font-weight:500; }
+.qq-workspace .md-error-heading>.ui-icon { width:23px; height:23px; color:var(--md-error); }
+.qq-workspace .md-error-reason { grid-column:1/-1; margin:5px 0 12px; padding-left:33px; font-size:12px; line-height:1.6; opacity:.86; overflow-wrap:anywhere; }
+.qq-workspace .md-error-message>.md-error-retry { justify-self:start; display:flex; align-items:center; gap:7px; margin-left:23px; padding:7px 10px; }
+.qq-workspace .md-error-message>.md-error-retry>.ui-icon { width:17px; height:17px; }
+.qq-workspace .bubble.md-error-message>.message-footer { grid-column:2; align-self:center; margin:0; padding:0; color:inherit; }
+.qq-workspace .md-error-message .message-time,.qq-workspace .md-error-message .outgoing-status,.qq-workspace .md-error-message .message-copy { color:inherit; opacity:.7; }
+.qq-workspace .md-error-message>.voice-transcript { grid-column:1/-1; color:inherit; }
+.qq-workspace .md-error-message .voice-transcript-state { color:inherit; }
+
+.qq-workspace .message-stack:has(>.md-error-message) { width:320px; }
+
+.qq-workspace .md-error-message>.md-failed-content { grid-column:1/-1; margin:10px 0 0; font-size:14px; white-space:pre-wrap; }
+.qq-workspace .md-failed-content .message-media { margin:0 0 6px; max-width:100%; }

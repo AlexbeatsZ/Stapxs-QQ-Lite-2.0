@@ -149,3 +149,21 @@ message image gets adjacent feedback; never erase the parent message DOM, which
 can contain other text/images. Image-viewer failure settles loading and exposes
 retry; stale image callbacks cannot alter another selected image. Upload retries
 remain an explicit draft restore/send, avoiding accidental duplicate messages.
+
+### Chosen outer error surface (2026-12-04)
+
+The user selected preview A and authorized deployment in the QQ chat. A message
+error is the outermost red MD3 container, with no ordinary white/blue bubble
+surrounding another red layer. Reuse WeChat `setMessageError` for the warning
+heading and read-retry button, and its Light/Dark semantic colors and typography.
+Failed local sends also own the same outer error surface; keep their original
+content, reason, restore and dismiss actions, without automatic resending.
+
+QQ messages can mix text and several images. Keep the renderer DOM and each
+image's adjacent feedback node: `:has(.md-image-error)` promotes the actual
+`md-message-wrap` to the outer error surface, while the inner feedback has no
+background, border, radius or padding. The marker stays during a retry; after
+the last failed image recovers, normal message presentation returns. A successful
+image never removes another image's error, the message text or its timestamp.
+Browser image failures have no reliable detailed cause; do not invent a checksum
+or server error that was not reported by QQ.

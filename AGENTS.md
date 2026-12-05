@@ -66,6 +66,10 @@ that integration. This requirement was confirmed on 2026-11-16.
   code. All indeterminate waits use `components/MaterialLoader.vue`; its geometry
   is extracted from the common WeChat frontend. No send-success toast or success-row
   close button. Failure restore/dismiss icons remain.
+- User chose the MD3 outer red error message (preview A). Message errors own the
+  outer surface; never nest a red panel inside an ordinary chat bubble. Preserve
+  all QQ mixed-message segments and restore the normal bubble after all errors
+  recover. Shared `setMessageError` and styling come from the WeChat frontend.
 - Follow-up: add authoritative QQ native pin/collection read and write support.
   Keep explicit frontend collection membership independent of unread/mention/mute
   state; never reintroduce the old `bubble_sort_user` heuristic.
@@ -136,6 +140,9 @@ that integration. This requirement was confirmed on 2026-11-16.
   a previously repaired symptom recurs.
 - A `$t` key with parameters must exist in `l10n/zh-CN.po`. Synthetic sends need
   at least one history message to resolve default `msg_type`.
+- CSS extraction must preserve conditional context: only extract top-level
+  loader geometry, then add the reduced-motion media rule. Flattening a matching
+  selector from inside that media query can disable every loading animation.
 
 # Docs Index
 

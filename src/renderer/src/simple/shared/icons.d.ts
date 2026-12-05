@@ -7,3 +7,4 @@ export function setControlLoading(control:HTMLElement,busy:boolean):void
 export type ErrorOptions = {retry?:(()=>void)|null;retryLabel?:string}
 export function setErrorState(target:HTMLElement,message:string,options?:ErrorOptions):void
 export function errorState(message:string,options?:ErrorOptions):HTMLElement
+export function setMessageError(target:HTMLElement,title:string,detail:string,options?:ErrorOptions):void

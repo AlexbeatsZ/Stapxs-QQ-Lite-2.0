@@ -94,7 +94,7 @@ function icon(name) {
 function setLoadingState(target, label) {
   target.replaceChildren(icon("loading"), Object.assign(document.createElement("span"), {textContent: label}));
   target.classList.remove("md-error-state"); target.classList.add("md-loading-state");
-  target.setAttribute("role", "status");
+  if (target.tagName !== "BUTTON") target.setAttribute("role", "status");
 }
 function loadingState(label, {inline = false} = {}) {
   const target = document.createElement(inline ? "span" : "div");
@@ -107,7 +107,7 @@ function setErrorState(target, message, {retry = null, retryLabel = "重试"} = 
   text.className = "md-error-copy";
   target.replaceChildren(icon("warning"), text);
   target.classList.remove("md-loading-state"); target.classList.add("md-error-state");
-  target.setAttribute("role", "alert");
+  if (target.tagName !== "BUTTON") target.setAttribute("role", "alert");
   if (retry) {
     const button = document.createElement("button"); button.type = "button";
     button.className = "md-error-retry"; button.textContent = retryLabel; button.onclick = retry;
@@ -119,18 +119,45 @@ function errorState(message, options = {}) {
   setErrorState(target, message, options); return target;
 }
 
+// The message itself is the error container; never wrap this in errorState().
+function setMessageError(target, title, detail, {retry = null, retryLabel = "重试"} = {}) {
+  const footer = target.querySelector(":scope > .message-footer");
+  target.classList.remove("media-bubble", "file-bubble", "voice-bubble", "video-bubble", "card-bubble", "md-loading-state", "md-error-state");
+  target.classList.add("md-error-message"); target.setAttribute("role", "alert");
+  const heading = document.createElement("div"); heading.className = "md-error-heading";
+  heading.append(icon("warning"), Object.assign(document.createElement("span"), {textContent: title}));
+  const reason = document.createElement("p"); reason.className = "md-error-reason"; reason.textContent = detail;
+  target.replaceChildren(heading, reason);
+  if (retry) {
+    const button = document.createElement("button"); button.type = "button";
+    button.className = "md-error-retry"; button.append(icon("refresh"), document.createTextNode(retryLabel));
+    button.onclick = async () => {
+      if (button.disabled) return;
+      button.disabled = true; setControlLoading(button, true);
+      try { await retry(); }
+      finally { if (button.isConnected) { button.disabled = false; setControlLoading(button, false); } }
+    };
+    target.append(button);
+  }
+  if (footer) target.append(footer);
+}
+
 const loadingControls = new WeakMap();
 function setControlLoading(control, busy) {
   if (busy) {
     if (loadingControls.has(control)) return;
-    loadingControls.set(control, [...control.childNodes]);
+    loadingControls.set(control, {children: [...control.childNodes], label: control.getAttribute("aria-label")});
+    if (!control.hasAttribute("aria-label")) control.setAttribute("aria-label", control.textContent.trim());
     control.replaceChildren(icon("loading"));
     control.setAttribute("aria-busy", "true"); control.classList.add("is-loading");
   } else if (loadingControls.has(control)) {
-    control.replaceChildren(...loadingControls.get(control)); loadingControls.delete(control);
+    const saved = loadingControls.get(control);
+    control.replaceChildren(...saved.children); loadingControls.delete(control);
+    if (saved.label === null) control.removeAttribute("aria-label");
+    else control.setAttribute("aria-label", saved.label);
     control.removeAttribute("aria-busy"); control.classList.remove("is-loading");
   }
 }
 
 
-export {materialIconPaths, icon, loadingState, setLoadingState, setControlLoading, errorState, setErrorState};
+export {materialIconPaths, icon, loadingState, setLoadingState, setControlLoading, errorState, setErrorState, setMessageError};

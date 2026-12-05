@@ -24,7 +24,7 @@ async function main() {
     const mountBoundary = icons.indexOf('function mountIcons(');
     if (mountBoundary < 0)
         throw new Error('Review changed icon source before refreshing');
-    await writeFile(path.join(target, 'icons.js'), `/* eslint-disable */\n/* ${banner} */\n` + icons.slice(0, mountBoundary) + '\nexport {materialIconPaths, icon, loadingState, setLoadingState, setControlLoading, errorState, setErrorState};\n');
+    await writeFile(path.join(target, 'icons.js'), `/* eslint-disable */\n/* ${banner} */\n` + icons.slice(0, mountBoundary) + '\nexport {materialIconPaths, icon, loadingState, setLoadingState, setControlLoading, errorState, setErrorState, setMessageError};\n');
     let editor = await readFile(path.join(source, 'editor.js'), 'utf8');
     editor = editor.replace('  let completion =', `  const controller = new AbortController();
   const listen = (target, type, callback) => target.addEventListener(type, callback, {signal:controller.signal});
@@ -40,7 +40,9 @@ async function main() {
     const motion = postcss.parse(await readFile(path.join(source, 'material.css'), 'utf8'));
     const loader = postcss.root();
     motion.walkRules(rule => {
-        if (rule.selector === '.material-loader-shape') loader.append(rule.clone());
+        // Reduced-motion rules retain their media condition in material.css;
+        // flattening one here would disable every QQ loading animation.
+        if (rule.selector === '.material-loader-shape' && rule.parent.type !== 'atrule') loader.append(rule.clone());
     });
     motion.walkAtRules('keyframes', rule => {
         if (['md-morph', 'md-rotate'].includes(rule.params)) loader.append(rule.clone());
