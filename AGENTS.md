@@ -52,6 +52,10 @@ that integration. This requirement was confirmed on 2026-11-16.
 - 2026-12-05 validation passed lint/types, 178 core/file-transfer/clipboard/
   workspace/error regressions, 5 relay tests and the modern-target Web build. A real QQ Range response
   changed from UUID/no extension to the original Chinese `.pptx` name and MIME.
+- 2026-12-05 actual signed-in production Chrome: real image paste, preview,
+  reference insertion and removal/empty draft pass on the final HTTP bundle.
+  Non-localhost HTTP picker accepts PNG/TXT together; native desktop file-drop
+  acceptance remains separate from the passing production-handler regression.
 - Historical logs from Mac, ROG, OMEN and five OMEN worktrees are merged into
   `docs/log/2026-09.md`, `2026-10.md`, `2026-11.md` and tracked in this fork.
 - GitHub on 2026-11-15 shows PRs #403/#404/#405/#409/#410/#412/#414/#415/#416/
@@ -106,7 +110,7 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Yarn 4.12.0 is bundled. Use `node .yarn/releases/yarn-4.12.0.cjs` for commands.
 - Install dependencies with `install --immutable`; initialize pinned assets
   with `git submodule update --init` when missing.
-- `check` includes the 17 personal-workspace/composer/native-state regressions,
+- `check` includes the 21 personal-workspace/composer/native-state regressions,
   plus lint/typecheck, session/quote/empty-history/forwarding, file
   transfer/drop and image clipboard regressions. `test:relay` covers the
   optional relay.
