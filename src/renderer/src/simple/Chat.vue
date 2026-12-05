@@ -89,24 +89,22 @@
             <MdIcon :name="'arrow-down'" />
         </button>
         <Composer />
-        <div v-if="menu" class="md-context-mask" @click.self="menu = null">
-            <div class="md-dialog" role="dialog" aria-modal="true"
-                aria-label="消息操作">
-                <button class="md-action" @click="reply(menu); menu=null">
-                    <MdIcon :name="'reply'" />回复
-                </button><button v-if="menuImage" class="md-action" @click="copyImage">
-                    <MdIcon name="image" />复制图片
-                </button><button class="md-action" @click="copy(menu)">
-                    <MdIcon :name="'copy'" />复制文本
-                </button><button class="md-action" @click="menu=null">
-                    关闭
-                </button>
-            </div>
-        </div>
+        <ContextMenu v-if="menu" :anchor="menuAnchor" label="消息操作"
+            @close="menu=null">
+            <button class="md-action" role="menuitem" @click="reply(menu); menu=null">
+                <MdIcon :name="'reply'" />回复
+            </button><button v-if="menuImage" class="md-action" role="menuitem"
+                @click="copyImage">
+                <MdIcon name="image" />复制图片
+            </button><button class="md-action" role="menuitem" @click="copy(menu)">
+                <MdIcon :name="'copy'" />复制文本
+            </button>
+        </ContextMenu>
     </section>
 </template>
 <script setup lang="ts">
 import MdIcon from './Icon.vue';
+import {copyMessageText} from './shared/clipboard.js';
 import { computed, ref, watch, nextTick } from 'vue';
 import MsgBody from '@renderer/components/MsgBody.vue';
 import NoticeBody from '@renderer/components/NoticeBody.vue';
@@ -123,6 +121,7 @@ import { messageRuns, visibleOutbox, sessionKey, isBoxed } from './model';
 import { useSimpleStore } from './state';
 import { pinnedSession, toggleSessionPin } from './pinning';
 import Composer from './Composer.vue';
+import ContextMenu from './ContextMenu.vue';
 import MaterialLoader from '@renderer/components/MaterialLoader.vue';
 import MaterialError from '@renderer/components/MaterialError.vue';
 defineEmits<{
@@ -131,6 +130,7 @@ defineEmits<{
 }>();
 const chat = useChatStore(), auth = useAuthStore(), contacts = useContactStore(), ui = useUIStore(), simple = useSimpleStore();
 const menuImage = ref('');
+const menuAnchor=ref({x:0,y:0});
 const transcript = ref<HTMLElement>(), info = ref(false), searchOpen = ref(false), search = ref(''), atBottom = ref(true), menu = ref<any>(null);
 const key = computed(() => `${auth.loginInfo.uin}:${sessionKey(chat.chatInfo.show)}`);
 const rows = computed(() => [...chat.messageList, ...visibleOutbox(chat.messageList, simple.outbox.filter(x => x.simple_key === key.value))].filter(row => !search.value || getMsgRawTxt(row).toLowerCase().includes(search.value.toLowerCase())).sort((a, b) => a.time - b.time));
@@ -164,7 +164,7 @@ function older() { if (ui.nowGetHistory)
 function imageLoaded() { if (atBottom.value)
     bottom(); }
 function reply(row: any) { simple.draft(key.value).reply = row; nextTick(() => document.getElementById('main-input-ex')?.focus()); }
-function contextMenu(event: any, row: any) { menuImage.value = event.target instanceof HTMLImageElement && event.target.name !== 'avatar' ? event.target.src : ''; menu.value = row; }
+function contextMenu(event: any, row: any) { menuAnchor.value={x:event.x,y:event.y};menuImage.value = event.target instanceof HTMLImageElement && event.target.name !== 'avatar' ? event.target.src : ''; menu.value = row; }
 function jump(id: any) { const el = document.getElementById('chat-' + id); if (el) {
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     atBottom.value = false;
@@ -172,13 +172,12 @@ function jump(id: any) { const el = document.getElementById('chat-' + id); if (e
 else
     new PopInfo().add(PopType.INFO, '原消息不在当前记录中，请先加载更早的消息'); }
 function copyImage() { const url = menuImage.value; const task = copyImageToClipboard(() => getImageUrlData(url).then(data => data.blob)); menu.value = null; void task.catch(error => new PopInfo().add(PopType.ERR, '图片复制失败：' + String(error))); }
-async function copy(row: any) { try {
-    await navigator.clipboard.writeText(getMsgRawTxt(row));
+async function copy(row: any) {
+    const copied = await copyMessageText(getMsgRawTxt(row));
     menu.value = null;
+    if (!copied)
+        new PopInfo().add(PopType.ERR, '复制失败，请检查浏览器剪贴板权限');
 }
-catch {
-    new PopInfo().add(PopType.ERR, '复制失败，请检查浏览器剪贴板权限');
-} }
 function dismiss(row: any) { simple.outbox = simple.outbox.filter(x => x.fake_message_id !== row.fake_message_id); }
 function restore(row: any) { const current = simple.draft(key.value); if (current.text || current.files.length) {
     new PopInfo().add(PopType.INFO, '输入框已有草稿，请先发送或保存当前内容');

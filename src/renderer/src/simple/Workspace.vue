@@ -1,8 +1,8 @@
 <template>
     <div class="qq-workspace" :data-theme="appearance" :class="{'has-chat': simple.mobileChat}">
         <nav class="md-rail rail" aria-label="主导航">
-            <div class="md-brand brand-mark" title="QQ">
-                <MdIcon name="chat" />
+            <div class="md-brand brand-mark md-monogram" title="qq-web" aria-label="qq-web">
+                Q
             </div>
             <div class="rail-nav">
                 <button v-for="tab in tabs" :key="tab.id" class="rail-button"
@@ -35,7 +35,18 @@
                 <button class="md-action" @click="accountMenu = false; $emit('advanced')">
                     <MdIcon name="settings" />连接与设置
                 </button>
+                <button class="md-action" @click="accountMenu = false; about = true">
+                    关于与许可
+                </button>
                 <button class="md-action" @click="accountMenu = false">
+                    关闭
+                </button>
+            </div>
+        </div>
+        <div v-if="about" class="md-context-mask" @click.self="about = false">
+            <div class="md-dialog" role="dialog" aria-modal="true"
+                aria-label="关于 qq-web">
+                <AboutPan /><button class="md-action" @click="about = false">
                     关闭
                 </button>
             </div>
@@ -86,8 +97,8 @@
                     </button>
                     <div v-if="!collapsed[section.id] || search">
                         <button v-for="item in section.items" :id="`user-${item.user_id || item.group_id}`" :key="keyOf(item)"
-                            class="md-contact conversation-item" :class="{selected: selected(item), 'is-active': selected(item)}" :aria-label="`${nameOf(item)}，${item.user_id ? '好友' : '群聊'}，打开会话`"
-                            @click="open(item)" @contextmenu.prevent="context = item">
+                            v-menu.prevent.stop="event => openContext(event,item)" class="md-contact conversation-item" :class="{selected: selected(item), 'is-active': selected(item)}"
+                            :aria-label="`${nameOf(item)}，${item.user_id ? '好友' : '群聊'}，打开会话`" @click="open(item)" @keydown.shift.f10.prevent="openContext($event,item)">
                             <img :src="item.user_id ? avatar(item.user_id) : groupAvatar(item.group_id)" alt="" loading="lazy"><span class="md-contact-copy"><span><strong>{{ nameOf(item) }}</strong><time>{{ formatTime(item.time) }}</time></span><span><small>{{ preview(item) }}</small><i v-if="item.new_msg" class="md-unread" /><MdIcon v-else-if="pinned(item)" :name="'thumbtack'" /></span></span>
                         </button>
                     </div>
@@ -105,25 +116,23 @@
                 <div><MdIcon :name="'comments'" /></div><h2>让对话简单一点</h2><p>选一个聊天，接着说。</p><span>好友、群聊和收纳盒，各在其位。</span>
             </div>
         </main>
-        <div v-if="context" class="md-context-mask" @click.self="context = null">
-            <div class="md-dialog" role="dialog" aria-modal="true"
-                :aria-label="nameOf(context)">
-                <h3>{{ nameOf(context) }}</h3><button class="md-action"
-                    @click="pin(context)">
-                    <MdIcon name="thumbtack" />{{ pinned(context) ? '取消置顶' : '置顶' }}
-                </button><button v-if="!context.user_id" class="md-action" @click="simple.setBox(context.group_id,!boxed(context)); context = null">
-                    <MdIcon :name="'box-archive'" />{{ boxed(context) ? '移出收纳盒' : '移入收纳盒' }}
-                </button><button class="md-action" @click="open(context); context = null">
-                    打开聊天
-                </button><button class="md-action" @click="context = null">
-                    关闭
-                </button>
-            </div>
-        </div>
+        <ContextMenu v-if="context" :anchor="contextAnchor" :label="`${nameOf(context)}的操作`"
+            @close="context = null">
+            <button class="md-action" role="menuitem"
+                @click="pin(context)">
+                <MdIcon name="thumbtack" />{{ pinned(context) ? '取消置顶' : '置顶' }}
+            </button><button v-if="!context.user_id" class="md-action" role="menuitem"
+                @click="simple.setBox(context.group_id,!boxed(context)); context = null">
+                <MdIcon :name="'box-archive'" />{{ boxed(context) ? '移出收纳盒' : '移入收纳盒' }}
+            </button><button class="md-action" role="menuitem" @click="open(context); context = null">
+                打开聊天
+            </button>
+        </ContextMenu>
     </div>
 </template>
 <script setup lang="ts">
 import MdIcon from './Icon.vue';
+import AboutPan from '@renderer/components/AboutPan.vue';
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useContactStore } from '@renderer/state/contact';
 import { useAuthStore } from '@renderer/state/auth';
@@ -138,6 +147,8 @@ import { readNativeSessions } from './native-sessions';
 import { pinnedSession, toggleSessionPin } from './pinning';
 import { useSimpleStore } from './state';
 import Chat from './Chat.vue';
+import ContextMenu from './ContextMenu.vue';
+import {vMenu} from '@renderer/function/utils/appUtil';
 import MaterialLoader from '@renderer/components/MaterialLoader.vue';
 import MaterialError from '@renderer/components/MaterialError.vue';
 import './workspace.css';
@@ -156,6 +167,8 @@ const contacts = useContactStore(), auth = useAuthStore(), chat = useChatStore()
 const tabs = [{ id: 'recent', label: '聊天', icon: 'chat' }, { id: 'contacts', label: '联系人', icon: 'users' }];
 const filters = [{ id: 'all', label: '全部' }, { id: 'unread', label: '未读' }, { id: 'user', label: '私聊' }, { id: 'group', label: '群聊' }];
 const view = ref('recent'), recentFilter = ref('all'), search = ref(''), collapsed = ref<Record<string, boolean>>({}), context = ref<any>(null);
+const contextAnchor=ref({x:0,y:0}), about=ref(false);
+function openContext(event:any,item:any){const rect=event.target?.getBoundingClientRect();contextAnchor.value={x:event.x??rect?.left??8,y:event.y??rect?.bottom??8};context.value=item;}
 const collectionOpen = ref(false), contactKind = ref('friends'), accountMenu = ref(false);
 function changeView(next: string) { view.value = next; collectionOpen.value = false; }
 const osDark = ref(matchMedia('(prefers-color-scheme: dark)').matches);
@@ -239,10 +252,10 @@ function setTheme(value: string) {
     try { localStorage.setItem('qq-appearance', value); }
     catch { /* preference unavailable */ }
 }
-function escape(event: KeyboardEvent) { if (event.key === 'Escape') { context.value = null; accountMenu.value = false; } }
+function escape(event: KeyboardEvent) { if (event.key === 'Escape') { context.value = null; accountMenu.value = false; about.value = false; } }
 watch(() => auth.loginInfo.uin, id => { simple.loadAccount(String(id)); void syncNative(); }, { immediate: true });
 let removeRipple = () => {};
-onMounted(() => { removeRipple = mountMaterialRipple(document.querySelector('.qq-workspace')!); document.title = `${auth.loginInfo.nickname || '聊天'} · QQ`; try {
+onMounted(() => { removeRipple = mountMaterialRipple(document.querySelector('.qq-workspace')!); document.title = 'qq-web'; try {
     const saved = localStorage.getItem('qq-appearance');
     if (saved && ['system', 'light', 'dark'].includes(saved))
         simple.theme = saved;

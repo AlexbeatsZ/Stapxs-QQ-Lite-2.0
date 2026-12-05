@@ -2715,15 +2715,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stapxs/umami-logger-typescript@npm:^1.0.15":
-  version: 1.0.15
-  resolution: "@stapxs/umami-logger-typescript@npm:1.0.15"
-  dependencies:
-    axios: "npm:^1.8.3"
-  checksum: 10c0/3fa983b4c5cbae6fc2f830ef0118c27c519666ce5d90460506105c06dc226d85f52eab5d4698f83c52aa15666406c1e28fb55dc044d1d6c853f16bcc6ac0f4aa
-  languageName: node
-  linkType: hard
-
 "@surma/rollup-plugin-off-main-thread@npm:^2.2.3":
   version: 2.2.3
   resolution: "@surma/rollup-plugin-off-main-thread@npm:2.2.3"
@@ -4287,17 +4278,6 @@ __metadata:
   version: 3.0.0
   resolution: "await-to-js@npm:3.0.0"
   checksum: 10c0/1e6184cf4090acf24f6573a475901623ec25df494a3e4b9c27eab9cd4a9f1c0bdb8150c41dbb98e719fd2513dbf32ab8cb88d2ac2c2c4c2fa57024e82128a3db
-  languageName: node
-  linkType: hard
-
-"axios@npm:^1.8.3":
-  version: 1.13.2
-  resolution: "axios@npm:1.13.2"
-  dependencies:
-    follow-redirects: "npm:^1.15.6"
-    form-data: "npm:^4.0.4"
-    proxy-from-env: "npm:^1.1.0"
-  checksum: 10c0/e8a42e37e5568ae9c7a28c348db0e8cf3e43d06fcbef73f0048669edfe4f71219664da7b6cc991b0c0f01c28a48f037c515263cb79be1f1ae8ff034cd813867b
   languageName: node
   linkType: hard
 
@@ -6891,16 +6871,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"follow-redirects@npm:^1.15.6":
-  version: 1.15.11
-  resolution: "follow-redirects@npm:1.15.11"
-  peerDependenciesMeta:
-    debug:
-      optional: true
-  checksum: 10c0/d301f430542520a54058d4aeeb453233c564aaccac835d29d15e050beb33f339ad67d9bddbce01739c5dc46a6716dbe3d9d0d5134b1ca203effa11a7ef092343
-  languageName: node
-  linkType: hard
-
 "for-each@npm:^0.3.3, for-each@npm:^0.3.5":
   version: 0.3.5
   resolution: "for-each@npm:0.3.5"
@@ -6920,7 +6890,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"form-data@npm:^4.0.0, form-data@npm:^4.0.4":
+"form-data@npm:^4.0.0":
   version: 4.0.5
   resolution: "form-data@npm:4.0.5"
   dependencies:
@@ -10012,13 +9982,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"proxy-from-env@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "proxy-from-env@npm:1.1.0"
-  checksum: 10c0/fe7dd8b1bdbbbea18d1459107729c3e4a2243ca870d26d34c2c1bcd3e4425b7bcc5112362df2d93cc7fb9746f6142b5e272fd1cc5c86ddf8580175186f6ad42b
-  languageName: node
-  linkType: hard
-
 "pump@npm:^3.0.0":
   version: 3.0.3
   resolution: "pump@npm:3.0.3"
@@ -10049,6 +10012,95 @@ __metadata:
   checksum: 10c0/7855fbdba126cb7e92ef3a16b47ba998c0786ec7fface236e3eb0135b65df36429d91a86b1fff3ab0927b4ac4ee88a2c44527c7c3b8e2a37efbec9fe34803df4
   languageName: node
   linkType: hard
+
+"qq-web@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "qq-web@workspace:."
+  dependencies:
+    "@ai-sdk/openai-compatible": "npm:^2.0.38"
+    "@capacitor/android": "npm:^8.0.0"
+    "@capacitor/app": "npm:^8.0.0"
+    "@capacitor/assets": "npm:^3.0.5"
+    "@capacitor/cli": "npm:^8.0.0"
+    "@capacitor/core": "npm:^8.0.0"
+    "@capacitor/ios": "npm:^8.0.0"
+    "@capacitor/keyboard": "npm:^8.0.0"
+    "@capacitor/local-notifications": "npm:^8.0.0"
+    "@capacitor/status-bar": "npm:^8.0.0"
+    "@electron-toolkit/eslint-config": "npm:^1.0.2"
+    "@electron-toolkit/eslint-config-ts": "npm:^2.0.0"
+    "@electron-toolkit/preload": "npm:^3.0.0"
+    "@electron-toolkit/tsconfig": "npm:^1.0.1"
+    "@electron-toolkit/utils": "npm:^3.0.0"
+    "@fortawesome/fontawesome-svg-core": "npm:^6.7.0"
+    "@fortawesome/free-regular-svg-icons": "npm:^6.7.0"
+    "@fortawesome/free-solid-svg-icons": "npm:^6.7.0"
+    "@fortawesome/vue-fontawesome": "npm:^3.0.8"
+    "@hugotomazi/capacitor-navigation-bar": "npm:^4.0.1"
+    "@modyfi/vite-plugin-yaml": "npm:^1.1.0"
+    "@rushstack/eslint-patch": "npm:^1.10.3"
+    "@stapxs/capacitor-sync-version": "npm:^1.0.10"
+    "@tauri-apps/api": "npm:~2.11.1"
+    "@tauri-apps/cli": "npm:~2.11.4"
+    "@tauri-apps/plugin-clipboard-manager": "npm:^2.3.0"
+    "@tauri-apps/plugin-opener": "npm:^2"
+    "@tauri-apps/plugin-shell": "npm:~2"
+    "@types/jsonpath": "npm:^0.2.4"
+    "@types/node": "npm:^20.14.8"
+    "@types/semver": "npm:^7.5.8"
+    "@untiny/capacitor-safe-area": "npm:^1.0.3"
+    "@vitejs/plugin-vue": "npm:^5.0.5"
+    "@vue/eslint-config-typescript": "npm:^13.0.0"
+    "@vuemap/vue-amap": "npm:^2.1.17"
+    ai: "npm:^6.0.145"
+    animejs: "npm:^3.2.2"
+    browser-image-compression: "npm:^2.0.2"
+    capacitor-onebot-connctor: "workspace:*"
+    cross-env: "npm:^10.1.0"
+    detect-browser: "npm:^5.3.0"
+    echarts: "npm:^6.0.0"
+    electron: "npm:^31.0.2"
+    electron-builder: "npm:^24.13.3"
+    electron-liquid-glass: "npm:^1.1.1"
+    electron-store: "npm:^10.0.0"
+    electron-vite: "npm:^2.3.0"
+    electron-window-state: "npm:^5.0.3"
+    eslint: "npm:^8.57.0"
+    eslint-plugin-vue: "npm:^9.26.0"
+    js-file-downloader: "npm:^1.1.25"
+    jsonpath: "npm:^1.1.1"
+    log4js: "npm:^6.9.1"
+    markdown-it: "npm:^14.1.0"
+    pinia: "npm:^3.0.3"
+    pofile: "npm:^1.1.4"
+    rollup-plugin-node-polyfills: "npm:^0.2.1"
+    rollup-plugin-visualizer: "npm:^5.12.0"
+    semver: "npm:^7.7.1"
+    spacingjs: "npm:^1.0.8"
+    typescript: "npm:^5.5.2"
+    uuid: "npm:^11.0.3"
+    vconsole: "npm:^3.15.1"
+    vite: "npm:^5.3.1"
+    vite-plugin-pwa: "npm:^0.21.0"
+    vite-plugin-static-copy: "npm:^3.1.2"
+    vite-plugin-vue-devtools: "npm:^7.6.4"
+    vue: "npm:^3.4.30"
+    vue-clipboard2: "npm:^0.3.3"
+    vue-echarts: "npm:^7.0.3"
+    vue-i18n: "npm:^10.0.4"
+    vue-tsc: "npm:^2.0.22"
+    vue-virtual-scroller: "npm:^2.0.0-beta.8"
+    vue3-bcui: "npm:^0.3.0"
+    vue3-danmaku: "npm:^1.6.1"
+    vue3-lottie: "npm:^3.3.1"
+    ws: "npm:^8.18.0"
+    xss: "npm:^1.0.15"
+    zod: "npm:^4.3.6"
+  dependenciesMeta:
+    electron-liquid-glass:
+      optional: true
+  languageName: unknown
+  linkType: soft
 
 "queue-microtask@npm:^1.2.2":
   version: 1.2.3
@@ -11151,96 +11203,6 @@ __metadata:
   checksum: 10c0/405f3a531cd98b013cecb355d63555dca42fd12c7bc6671738aaa9a82882ff41cdf0ef9a2b734ca4f9a760338f114c29d01d9238a65db3ccac27929bd6e6d4b2
   languageName: node
   linkType: hard
-
-"stapxs-qq-lite@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "stapxs-qq-lite@workspace:."
-  dependencies:
-    "@ai-sdk/openai-compatible": "npm:^2.0.38"
-    "@capacitor/android": "npm:^8.0.0"
-    "@capacitor/app": "npm:^8.0.0"
-    "@capacitor/assets": "npm:^3.0.5"
-    "@capacitor/cli": "npm:^8.0.0"
-    "@capacitor/core": "npm:^8.0.0"
-    "@capacitor/ios": "npm:^8.0.0"
-    "@capacitor/keyboard": "npm:^8.0.0"
-    "@capacitor/local-notifications": "npm:^8.0.0"
-    "@capacitor/status-bar": "npm:^8.0.0"
-    "@electron-toolkit/eslint-config": "npm:^1.0.2"
-    "@electron-toolkit/eslint-config-ts": "npm:^2.0.0"
-    "@electron-toolkit/preload": "npm:^3.0.0"
-    "@electron-toolkit/tsconfig": "npm:^1.0.1"
-    "@electron-toolkit/utils": "npm:^3.0.0"
-    "@fortawesome/fontawesome-svg-core": "npm:^6.7.0"
-    "@fortawesome/free-regular-svg-icons": "npm:^6.7.0"
-    "@fortawesome/free-solid-svg-icons": "npm:^6.7.0"
-    "@fortawesome/vue-fontawesome": "npm:^3.0.8"
-    "@hugotomazi/capacitor-navigation-bar": "npm:^4.0.1"
-    "@modyfi/vite-plugin-yaml": "npm:^1.1.0"
-    "@rushstack/eslint-patch": "npm:^1.10.3"
-    "@stapxs/capacitor-sync-version": "npm:^1.0.10"
-    "@stapxs/umami-logger-typescript": "npm:^1.0.15"
-    "@tauri-apps/api": "npm:~2.11.1"
-    "@tauri-apps/cli": "npm:~2.11.4"
-    "@tauri-apps/plugin-clipboard-manager": "npm:^2.3.0"
-    "@tauri-apps/plugin-opener": "npm:^2"
-    "@tauri-apps/plugin-shell": "npm:~2"
-    "@types/jsonpath": "npm:^0.2.4"
-    "@types/node": "npm:^20.14.8"
-    "@types/semver": "npm:^7.5.8"
-    "@untiny/capacitor-safe-area": "npm:^1.0.3"
-    "@vitejs/plugin-vue": "npm:^5.0.5"
-    "@vue/eslint-config-typescript": "npm:^13.0.0"
-    "@vuemap/vue-amap": "npm:^2.1.17"
-    ai: "npm:^6.0.145"
-    animejs: "npm:^3.2.2"
-    browser-image-compression: "npm:^2.0.2"
-    capacitor-onebot-connctor: "workspace:*"
-    cross-env: "npm:^10.1.0"
-    detect-browser: "npm:^5.3.0"
-    echarts: "npm:^6.0.0"
-    electron: "npm:^31.0.2"
-    electron-builder: "npm:^24.13.3"
-    electron-liquid-glass: "npm:^1.1.1"
-    electron-store: "npm:^10.0.0"
-    electron-vite: "npm:^2.3.0"
-    electron-window-state: "npm:^5.0.3"
-    eslint: "npm:^8.57.0"
-    eslint-plugin-vue: "npm:^9.26.0"
-    js-file-downloader: "npm:^1.1.25"
-    jsonpath: "npm:^1.1.1"
-    log4js: "npm:^6.9.1"
-    markdown-it: "npm:^14.1.0"
-    pinia: "npm:^3.0.3"
-    pofile: "npm:^1.1.4"
-    rollup-plugin-node-polyfills: "npm:^0.2.1"
-    rollup-plugin-visualizer: "npm:^5.12.0"
-    semver: "npm:^7.7.1"
-    spacingjs: "npm:^1.0.8"
-    typescript: "npm:^5.5.2"
-    uuid: "npm:^11.0.3"
-    vconsole: "npm:^3.15.1"
-    vite: "npm:^5.3.1"
-    vite-plugin-pwa: "npm:^0.21.0"
-    vite-plugin-static-copy: "npm:^3.1.2"
-    vite-plugin-vue-devtools: "npm:^7.6.4"
-    vue: "npm:^3.4.30"
-    vue-clipboard2: "npm:^0.3.3"
-    vue-echarts: "npm:^7.0.3"
-    vue-i18n: "npm:^10.0.4"
-    vue-tsc: "npm:^2.0.22"
-    vue-virtual-scroller: "npm:^2.0.0-beta.8"
-    vue3-bcui: "npm:^0.3.0"
-    vue3-danmaku: "npm:^1.6.1"
-    vue3-lottie: "npm:^3.3.1"
-    ws: "npm:^8.18.0"
-    xss: "npm:^1.0.15"
-    zod: "npm:^4.3.6"
-  dependenciesMeta:
-    electron-liquid-glass:
-      optional: true
-  languageName: unknown
-  linkType: soft
 
 "stat-mode@npm:^1.0.0":
   version: 1.0.0

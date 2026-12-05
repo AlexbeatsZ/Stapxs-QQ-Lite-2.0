@@ -22,8 +22,15 @@ export function configFactory(outPath: string): UserConfigFnObject {
             ViteYaml(),
             !isDesktop && VitePWA({
                 registerType: 'autoUpdate',
+                manifest: {
+                    name:'qq-web',short_name:'qq-web',id:'./',start_url:'./',display:'standalone',
+                    theme_color:'#0b57d0',background_color:'#f7f9fc',
+                    icons:[{src:'img/icons/icon-192.png',sizes:'192x192',type:'image/png'},
+                        {src:'img/icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}],
+                },
                 workbox: {
                     maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
+                    globIgnores:['**/img/qface/**'],
                 },
             }),
             visualizer() as PluginOption,
@@ -34,10 +41,10 @@ export function configFactory(outPath: string): UserConfigFnObject {
             const lottieList: string[] = []
             for (const info of qfaceInfo) {
                 for (const pathInfo of info.assets) {
-                    if (pathInfo.type === 2)
+                    if (pathInfo.type === 2 && pathInfo.path.endsWith('.png'))
                         apngList.push(`src/assets/img/qq-face/public/${pathInfo.path}`)
 
-                    else if (pathInfo.type === 3)
+                    else if (pathInfo.type === 3 && pathInfo.path.endsWith('.json'))
                         lottieList.push(`src/assets/img/qq-face/public/${pathInfo.path}`)
                 }
             }

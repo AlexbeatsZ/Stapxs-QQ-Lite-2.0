@@ -62,6 +62,7 @@ export const linkView = {
         if(id != null) {
             logger.info(`[linkView] 获取获取网易云音乐歌曲 ID：${id}`)
             const baseUrl = import.meta.env.VITE_APP_163_MUSIC_API
+            if (!baseUrl) return null
             try {
                 const responseDetail = await getApi(baseUrl + '/song/detail?ids=' + id)
                 const responseUrl = await getApi(baseUrl + '/song/url?id=' + id)

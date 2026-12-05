@@ -12,12 +12,10 @@ import { expandEmptyHistoryPage, isEmptyHistoryPage } from './utils/emptyHistory
  *      3.0 - 优化更优雅的代码结构
  * @Description: 此模块用于拆分和保存/处理 bot 返回的各类信息，整个运行时数据也保存在这儿。
  */
-import qed from '@renderer/assets/qed.txt?raw'
 
 import app from '@renderer/main'
 import Option from './option'
 
-import Umami from '@stapxs/umami-logger-typescript'
 
 import {
     buildMsgList,
@@ -31,7 +29,6 @@ import {
 import {
     delay,
     getViewTime,
-    randomNum,
 } from '@renderer/function/utils/systemUtil'
 import {
     reloadUsers,
@@ -770,7 +767,7 @@ const msgFunctions = {
             })
             const title = `${data.nickname} `
             if (backend.platform == 'web') {
-                document.title = title + '- Stapxs QQ Lite'
+                document.title = 'qq-web'
             } else {
                 document.title = title
                 backend.call(undefined, 'win:setTitle', false, title)
@@ -2227,11 +2224,9 @@ function revokeMsg(_: string, msg: any) {
     list.splice(msgIndex + 1, 0, msg)
 }
 
-let qed_try_times = 0
 function newMsg(_: string, data: any) {
     const { $t } = app.config.globalProperties
     const authStore = useAuthStore()
-    const uiStore = useUIStore()
     const chatStore = useChatStore()
     const contactStore = useContactStore()
     const settingsStore = useSettingsStore()
@@ -2275,32 +2270,7 @@ function newMsg(_: string, data: any) {
             chatStore.chatInfo.show.appendInfo = undefined
             // 保存消息
             saveMsg(buildMsgList([data]), 'bottom')
-            // 抽个签
-            const num = randomNum(0, 10000)
-            if (num >= 400 && num <= 500) {
-                logger.add(
-                    LogType.INFO,
-                    num.toString() + '，这只是个神秘的数字...',
-                    undefined,
-                    true,
-                )
-            }
-            if (num === 495) {  // QED怎么能和芙兰无关？(◣_◢)吃我一发 QED [495年的波纹]
-                const popInfo = {
-                    html: qed,
-                    button: [
-                        {
-                            text: '确定(O)',
-                            fun: () => {
-                                uiStore.popBoxList.shift()
-                            },
-                        },
-                    ],
-                }
-                uiStore.popBoxList.push(popInfo)
-                Umami.trackEvent('show_qed', { times: qed_try_times })
-            }
-            qed_try_times++
+
         }
 
         // 通知判定预处理 ============================================

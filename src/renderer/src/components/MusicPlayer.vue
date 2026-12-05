@@ -297,7 +297,7 @@ import MaterialLoader from '@renderer/components/MaterialLoader.vue'
             });
         }
         // 如果是网易云音乐，异步获取歌词
-        if (currentMusic.value?.type === 'music163' && currentMusic.value.data && typeof currentMusic.value.data === 'string') {
+        if (import.meta.env.VITE_APP_163_MUSIC_API && currentMusic.value?.type === 'music163' && currentMusic.value.data && typeof currentMusic.value.data === 'string') {
             const musicRef = currentMusic.value
             fetch(import.meta.env.VITE_APP_163_MUSIC_API + '/lyric?id=' + currentMusic.value.data)
                 .then(res => res.json())

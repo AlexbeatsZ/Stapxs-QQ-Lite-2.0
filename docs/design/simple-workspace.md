@@ -174,3 +174,34 @@ the last failed image recovers, normal message presentation returns. A successfu
 image never removes another image's error, the message text or its timestamp.
 Browser image failures have no reliable detailed cause; do not invent a checksum
 or server error that was not reported by QQ.
+
+
+## Personal identity and menus (2026-12-05)
+
+The public Web product is `qq-web`, with a Q monogram. WeChat uses `wechat-web`
+and W. Keep a fixed browser title and matching SVG/favicon/apple/PWA icons;
+notifications and login must not replace them with old product branding.
+The code remains a derivative of Stapxs QQ Lite; retain copyright headers,
+AGPL source/license notices, and the reviewed WeChat/Material/Roboto attribution
+in the shipped About/License resources. Product identity is independent from
+source attribution. No upstream releases, announcements, sponsor requests,
+welcome promotions, fake startup slogans, or telemetry run in the personal app.
+The QFace assets are bundled locally. Link previews, map loading and music lyrics
+need an explicitly configured service, with no default upstream author endpoint.
+Internal compatibility keys and the QQ/relay protocol remain unchanged.
+
+Conversation and message actions use a small MD3 context menu at the pointer
+(or long-press position), never a centered modal or blocking backdrop. The
+repository-owned `shared/context-menu.js` is shared with WeChat. Vue's
+`ContextMenu.vue` adapts lifetime/focus: clamp to the viewport, close on outside
+pointer/scroll/resize/Escape, support Home/End/arrows and Shift+F10 for a focused
+conversation, and restore focus on Escape. Account settings and About remain
+ordinary dialogs. Preserve the pin/collection semantics above.
+
+Message text copy reuses WeChat's `copyMessageText` with only DOM creation
+adapted, in `shared/clipboard.js`. On Tailnet HTTP the Clipboard API is absent;
+select a temporary read-only textarea during the actual menu click and use the
+browser copy command. Remove it and restore focus in finally, and only report
+success when the API or command actually succeeds. Tests cover secure API,
+HTTP fallback and refusal. Reassess both projects' docs/design before any future
+shared refresh; do not blindly copy transport or native account assumptions.

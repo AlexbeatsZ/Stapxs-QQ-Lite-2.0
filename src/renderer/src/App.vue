@@ -2,7 +2,7 @@
     <div v-if="dev" id="dev-bar" :class="['dev-bar', 'onloading', {
         'win': backend.platform == 'win32'
     }]">
-        Stapxs QQ Lite Development Mode
+        qq-web Development Mode
         {{ backend.platform ? ' / platform: ' + backend.platform : '' }}
         {{ ' / client: ' + appClient.type }}
         {{ ' / backend: ' + (authStore.jsonMap?.name ?? 'Not Connected') }}
@@ -181,8 +181,7 @@
                                     </label>
                                 </div>
                                 <button id="connect_btn" class="ss-button" type="submit"
-                                    :disabled="loginInfo.creating"
-                                    @mousemove="afd">
+                                    :disabled="loginInfo.creating">
                                     <template v-if="!loginInfo.creating">
                                         {{ $t('连接') }}
                                     </template>
@@ -191,7 +190,7 @@
                                     </template>
                                 </button>
                             </form>
-                            <a :href="`https://github.com/${repoName}#%E5%BF%AB%E9%80%9F%E4%BD%BF%E7%94%A8`"
+                            <a :href="`https://github.com/${repoName}`"
                                 target="_blank" style="margin-bottom: -20px">{{ $t('如何连接') }}</a>
                             <div class="wave-pan" style="margin-left: -30px">
                                 <svg id="login-wave" xmlns="http://www.w3.org/2000/svg"
@@ -314,10 +313,8 @@
 import MaterialLoader from '@renderer/components/MaterialLoader.vue'
 import Spacing from 'spacingjs/src/spacing'
 import Option from '@renderer/function/option'
-import Umami from '@stapxs/umami-logger-typescript'
 import * as App from './function/utils/appUtil'
 import anime from 'animejs'
-import packageInfo from '../../../package.json'
 
 import { computed, ref, watch, onMounted, onUnmounted, shallowReactive, shallowRef, provide, type VNode } from 'vue'
 import { Connector, login as loginInfo, loadConnectionHistory, loadConnectionFromHistory, deleteConnectionHistory, decodeStoredToken } from '@renderer/function/connect'
@@ -610,13 +607,6 @@ function deleteHistoryConnection(index: number, event?: Event) {
  * @param show 是否显示聊天面板
  */
 function changeTab(_: string, view: string, show: boolean) {
-    // UM：发送页面路由分析
-    if (
-        !Option.get('close_ga') &&
-        !dev
-    ) {
-        Umami.trackPageView('/' + view)
-    }
     tags.showChat = show
     tags.page = view
     // 附加操作
@@ -831,37 +821,7 @@ function popQuickClose(allow: boolean | undefined) {
     }
 }
 
-function afd(event: MouseEvent) {
-    // 只在愚人节时生效
-    if (new Date().getMonth() == 3 && new Date().getDate() == 1) {
-        const sender = event.target as HTMLButtonElement
-        // 获取文档整体宽高
-        const docWidth = document.documentElement.clientWidth
-        const docHeight = document.documentElement.clientHeight
-        // 获取按钮宽高
-        const senderWidth = sender.offsetWidth
-        const senderHeight = sender.offsetHeight
-        // 获取鼠标位置
-        const mouseX = event.clientX
-        const mouseY = event.clientY
-        // 在宽高里随机抽一个位置，不能超出文档，不能让按钮在鼠标下
-        let x, y
-        do {
-            x = Math.floor(Math.random() * docWidth)
-            y = Math.floor(Math.random() * docHeight)
-        } while (
-            x + senderWidth > docWidth ||
-            y + senderHeight > docHeight ||
-            (x < mouseX &&
-                x + senderWidth > mouseX &&
-                y < mouseY &&
-                y + senderHeight > mouseY)
-        )
-        // 设置按钮位置
-        sender.style.left = x + 'px'
-        sender.style.top = y + 'px'
-    }
-}
+
 
 //#endregion
 
@@ -899,13 +859,7 @@ onMounted(() => {
         }
         await backend.init() // Desktop：初始化客户端功能
 
-        if(import.meta.env.DEV) {
-            // eslint-disable-next-line
-            console.log('[ SSystem Bootloader Complete took ' + (new Date().getTime() - uptime) + 'ms, welcome to sar-dos on stapxs-qq-lite.su ]')
-        } else {
-            // eslint-disable-next-line
-            console.log('[ SSystem Bootloader Complete took ' + (new Date().getTime() - uptime) + 'ms, welcome to ssqq on stapxs-qq-lite.user ]')
-        }
+        logger.debug(`qq-web loaded in ${Date.now() - uptime}ms`)
         // 初始化波浪动画
         setLoginWaveTimer(waveAnimation(
             document.getElementById('login-wave'),
@@ -918,7 +872,7 @@ onMounted(() => {
         App.createIpc() // Electron：创建 IPC 通信
         // 加载开发者相关功能
         if (dev) {
-            document.title = 'Stapxs QQ Lite (Dev)'
+            document.title = 'qq-web (Dev)'
             // 布局检查工具
             Spacing.start()
             // FPS 检查
@@ -933,12 +887,6 @@ onMounted(() => {
         }
         settingsStore.sysConfig = loadedConfig
         if (!migratedBackground) hydrateBackgroundImage(settingsStore.sysConfig.chat_background)
-        if(dev) {
-            logger.debug('stapxs-qq-lite.su:$/mnt/boot/dawnHunt/bin/core --pour /mnt/app/bin/main', true)
-            logger.system('[ dawnHuntCore Version: 1.0 Beta, dawnHuntDB: 2025-04-24 ]')
-        } else {
-            logger.debug('stapxs-qq-lite.user:$/mnt/app/bin/main', true)
-        }
         logger.add(LogType.DEBUG, '系统配置', settingsStore.sysConfig)
         // PS：重新再应用部分需要加载完成后才能应用的设置
         Option.run('opt_dark', Option.get('opt_dark'))
@@ -958,7 +906,7 @@ onMounted(() => {
             if (app) app.classList.add('withBar')
         }
         // 基础初始化完成
-        logger.system('欢迎回来，开发者。Stapxs QQ Lite 正处于 ' + (dev ? 'development' : 'production') + ' 模式。正在为您加载更多功能。')
+        logger.system('欢迎回来，开发者。qq-web 正处于 ' + (dev ? 'development' : 'production') + ' 模式。正在为您加载更多功能。')
         const loadView = document.getElementById('load-view')
         loadView?.remove()
         setTimeout(() => {
@@ -1013,7 +961,7 @@ onMounted(() => {
             connect()
         }
         if(napcat) {
-            logger.info('Stapxs QQ Lite 处于 Napcat 模式 ……')
+            logger.info('qq-web 处于 Napcat 模式 ……')
             const token = localStorage.getItem('token')
             if(token) {
                 // api/Debug/create 获取连接配置信息
@@ -1057,7 +1005,7 @@ onMounted(() => {
                     // 离开提醒
                     const popInfo = {
                         title: $t('提醒'),
-                        html: `<span>${$t('离开 Stapxs QQ Lite？')}</span>`,
+                        html: `<span>${$t('离开 qq-web？')}</span>`,
                         button: [
                             {
                                 text: $t('取消'),
@@ -1087,35 +1035,6 @@ onMounted(() => {
                 history.pushState('ssqqweb', '', location.href)
             }
         }
-        // UM：加载 Umami 统计功能
-        if (!Option.get('close_ga') && !dev) {
-            const config = {
-                baseUrl: import.meta.env.VITE_APP_MU_ADDRESS,
-                websiteId: import.meta.env.VITE_APP_MU_ID
-            } as any
-            // 给页面添加一个来源域名方便在非 web 端获取统计信息
-            if(!backend.isWeb()) {
-                config.hostName = backend.type + '.stapxs.cn'
-            } else if(napcat) {
-                config.hostName = 'napcat.stapxs.cn'
-            }
-            Umami.initialize(config)
-            // 上报一些应用基础信息
-            App.sendIdentifyData({
-                'app_version': import.meta.env.VITE_APP_CLIENT_TAG + ',' + packageInfo.version,
-                'os_version': backend.release,
-                'os_arch': backend.arch,
-            })
-        } else if (dev) {
-            logger.system('开发者，由于 Stapxs QQ Lite 运行在调试模式下，分析组件并未初始化 …… 系统将无法捕获开发者阁下的访问状态，请悉知。')
-        }
-        App.checkUpdate() // 检查更新
-        App.checkOpenTimes() // 检查打开次数
-        App.checkNotice() // 检查公告
-        // 加载愚人节附加
-        if (new Date().getMonth() == 3 && new Date().getDate() == 1) {
-            document.getElementById('connect_btn')?.classList.add('afd')
-        }
         // 其他状态监听
         watch([() => contactStore.baseOnMsgList, () => authStore.jsonMap], () => {
             // macOS：刷新 Touch Bar 列表
@@ -1135,21 +1054,7 @@ onMounted(() => {
             // 刷新列表
             updateBaseOnMsgList()
         }, { deep: true })
-        // 更新标题
-        const titleList = [
-            '也试试 Icalingua Plus Plus 吧！',
-            '点击阅读《社交功能限制提醒》',
-            '登录失败，Code 45',
-            '你好世界！',
-            '这只是个普通的彩蛋！'
-        ]
-        const title = titleList[Math.floor(Math.random() * titleList.length)]
-        if(backend.platform == 'web') {
-            document.title = title + '- Stapxs QQ Lite'
-        } else {
-            document.title = title
-            backend.call(undefined, 'win:setTitle', false, title)
-        }
+        document.title = 'qq-web'
     }
 
     // 立即执行应用初始化，无需等待第三方外部资源（高德地图等）导致的 window.onload 阻塞

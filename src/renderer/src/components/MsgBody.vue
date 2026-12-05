@@ -725,7 +725,7 @@ async function parseText(index: number) {
     const reg = /(http|https):\/\/[\w\-_]+(\.[\w\-_]+)+([\w\-.,@?^=%&:/~+#]*[\w\-@?^=%&/~+#])?/gi
     text = text.replaceAll(reg, '<a href="" data-link="$&" onclick="return false">$&</a>')
     const linkList = text.match(reg)
-    if (linkList !== null && !gotLink.value && !isDebugMsg) {
+    if (linkList !== null && !gotLink.value && !isDebugMsg && import.meta.env.VITE_APP_LINK_VIEW) {
         queueMicrotask(async() => {
             gotLink.value = true
             const fistLink = linkList[0]

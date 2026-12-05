@@ -10,6 +10,13 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Current State
 
+- 2026-12-05 personal Web identity is `qq-web`, Q monogram and matching favicon/
+  apple/PWA icons. No upstream update/welcome/promotion/telemetry or default author
+  API services. Source/license attribution stays in About. Both conversation and
+  message right-click use an anchored MD3 menu; WeChat reuses the menu pure helpers.
+  HTTP text copy also reuses its fallback. Read `docs/design/simple-workspace.md`
+  before shared component or product identity changes.
+
 - 2026-12-04: the default signed-in Web surface is the personal MD3 QQ workspace
   in `src/renderer/src/simple/`. The legacy settings/connection screen remains
   reachable. The new UI uses the existing connector, history pipeline and media
@@ -80,12 +87,9 @@ that integration. This requirement was confirmed on 2026-11-16.
   Keep explicit frontend collection membership independent of unread/mention/mute
   state; never reintroduce the old `bubble_sort_user` heuristic.
 
-- Image clipboard integration is deployed. Actual cross-application paste
-  acceptance remains pending. Close and reopen existing QQ tabs to activate
-  the new PWA bundle. The user narrowed this follow-up to deployment.
-- Browser control bridge timed out twice. The new page's actual click-to-disk
-  acceptance and real native platform downloads remain unverified. The original
-  QQ URL later returned 403 during broader character-set header checks.
+- Image clipboard integration is deployed and real cross-application PNG paste
+  is verified on production HTTP. Real native platform downloads and native
+  desktop file-drop still have their separate historical acceptance boundary.
 - Real QQ forwarding/recipient display, device notifications and native
   clipboard acceptance retain their historical user-acceptance boundaries.
 
@@ -110,7 +114,7 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Yarn 4.12.0 is bundled. Use `node .yarn/releases/yarn-4.12.0.cjs` for commands.
 - Install dependencies with `install --immutable`; initialize pinned assets
   with `git submodule update --init` when missing.
-- `check` includes the 21 personal-workspace/composer/native-state regressions,
+- `check` includes the 26 personal-workspace/composer/native-state/menu/copy regressions,
   plus lint/typecheck, session/quote/empty-history/forwarding, file
   transfer/drop and image clipboard regressions. `test:relay` covers the
   optional relay.

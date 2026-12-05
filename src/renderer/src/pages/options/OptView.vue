@@ -13,9 +13,8 @@
                 <font-awesome-icon :icon="['fas', 'language']" />
                 <div>
                     <span>{{ $t('简体中文') }}</span>
-                    <span class="author">{{ $t('作者：') }}{{ $t('Stapx Steve') }}</span>
                     <span>{{
-                        $t('你好世界！这是 Stapxs QQ Lite 的默认简体中文。')
+                        '简体中文'
                     }}</span>
                 </div>
             </div>
@@ -35,18 +34,6 @@
                             {{ item.name }}
                         </option>
                     </select>
-                </div>
-            </div>
-        </div>
-        <div v-if="backend.isMobile()" class="ss-card">
-            <header>{{ $t('图标') }}</header>
-            <div class="icon-list">
-                <div v-for="item in getIconList()"
-                    :key="item.name"
-                    :class="item.name === usedIcon ? 'selected' : ''"
-                    @click="changeIcon(item.name)">
-                    <img :src="item.icon">
-                    <span>{{ $t(item.name != '' ? item.name : '默认') }}</span>
                 </div>
             </div>
         </div>
@@ -487,7 +474,6 @@ const browser = detect() as BrowserInfo
 
 const initialScaleShow = ref(0.5)
 const fsAdaptationShow = ref(0)
-const usedIcon = ref('')
 const themeColorRaw = ref('')
 const themeColorDraft = ref('')
 const themeColorHistory = ref<string[]>([])
@@ -513,14 +499,6 @@ onMounted(() => {
             unwatch()
         },
     )
-    // 获取当前使用的图标
-    const Onebot = (window.Capacitor as any)?.Plugins?.Onebot
-    if (Onebot) {
-        Onebot.addListener('onebot:icon', (data: any) => {
-            usedIcon.value = data.name.replace('AppIcon', '')
-        })
-        Onebot.getUsedIcon()
-    }
 
     watch(
         () => settingsStore.sysConfig.theme_color,
@@ -828,28 +806,6 @@ function getAppendChatView() {
         }
     })
     return chatViewList
-}
-
-function getIconList() {
-    const iconList = import.meta.glob('@renderer/assets/img/icons/*.png', { eager: true })
-    const iconListInfo = [] as { name: string, icon: any }[]
-    Object.keys(iconList).forEach((key: string) => {
-        const name = key.split('/').pop()?.split('.')[0]
-        const iconName = name?.replace('AppIcon', '')
-        if( name && name.indexOf('AppIcon') >= 0 && iconName != undefined) {
-            if(!settingsStore.darkMode && !iconName.endsWith('Dark')) {
-                iconListInfo.push({ name: iconName, icon: (iconList[key] as any).default })
-            } else if(settingsStore.darkMode && iconName.endsWith('Dark')) {
-                iconListInfo.push({ name: iconName.replace('Dark', ''), icon: (iconList[key] as any).default })
-            }
-        }
-    })
-    return iconListInfo
-}
-
-function changeIcon(name: string) {
-    backend.call('Onebot', 'changeIcon', false, { name: name != '' ? (name + 'AppIcon') : name })
-    usedIcon.value = name
 }
 
 /**
