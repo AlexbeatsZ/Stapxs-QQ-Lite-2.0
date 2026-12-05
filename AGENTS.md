@@ -34,19 +34,18 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Canonical repository is `AlexbeatsZ/Stapxs-QQ-Lite-2.0`. `main` integrates
   the image clipboard repair from `500d121`/`65bec78` (upstream PR #420),
   on top of download repair `25bacc8` and production integration `67a0a86`.
-- 2026-12-05 ROG production runs source `bc62ded` in
-  `stapxs-qq-lite:attachment-http-20261205-bc62ded`, container `stapxs-qq`,
+- 2026-12-05 ROG production runs source `398ee64` in
+  `stapxs-qq-lite:qq-web-20261205-398ee64`, container `stapxs-qq`,
   loopback binding `127.0.0.1:8081 -> 8080`, `unless-stopped`, healthy,
-  zero restarts and relay enabled. Active bundle is `main-DvueerGh.js`.
-  Mac-to-Tailscale and server-local page/bundle/PWA/license checks pass;
-  authenticated primary-account read-only relay verification passes. SnowLuma
-  container identity and start time `2026-11-28T06:05:40.049159291Z` unchanged.
-  The user explicitly declined further secondary-account timeout work.
-- Published Web prerelease: `selfuse-2026.12.05-attachment-http`, source `bc62ded`,
-  asset `qq-web-attachment-http-2026-12-05.zip` (8,442,237 bytes). Previous verified
-  source `041aa37` is stopped as `stapxs-qq-rollback-20261205-attachment-http`; the pre-redesign
-  fallback remains `stapxs-qq-rollback-20261204-material`. Candidate containers,
-  temporary runtime env/archive are removed.
+  zero restarts and relay enabled. Active bundle is `main-BytAlSkb.js`.
+  Candidate/server-local and Mac-to-Tailscale page/PWA/Q icons/licenses/local
+  emoji/health checks pass; primary-account authenticated read-only relay check
+  passes. SnowLuma identity and start time `2026-11-28T06:05:40.049159291Z`
+  unchanged. User explicitly declined secondary-account timeout work.
+- Published Web prerelease: `qq-web-v0.1.0`, source `398ee64`, asset
+  `qq-web-0.1.0.zip` (51,718,621 bytes; local emoji bundled). Previous source
+  `bc62ded` is stopped as `stapxs-qq-rollback-20261205-qq-web`; earlier fallback
+  containers remain. Temporary runtime env/archive/candidates/scripts are removed.
 - Current source includes server-perspective WebSocket relay, session/history
   and quoted-original fixes, ordered forwarding, file transfer/drop, login
   icon cleanup, SnowLuma device avatars, QZone background and cached-image
@@ -56,8 +55,8 @@ that integration. This requirement was confirmed on 2026-11-16.
   QQ `fname` using the original message filename, collapses duplicate/encoded
   keys and preserves unrelated raw query parameters. `yarn check` now includes
   file-transfer regressions.
-- 2026-12-05 validation passed lint/types, 178 core/file-transfer/clipboard/
-  workspace/error regressions, 5 relay tests and the modern-target Web build. A real QQ Range response
+- 2026-12-05 validation passed lint/types, 183 core/file-transfer/clipboard/
+  workspace/error/menu/HTTP-copy regressions, 5 relay tests and the modern-target Web build. A real QQ Range response
   changed from UUID/no extension to the original Chinese `.pptx` name and MIME.
 - 2026-12-05 actual signed-in production Chrome: real image paste, preview,
   reference insertion and removal/empty draft pass on the final HTTP bundle.

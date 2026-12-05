@@ -205,3 +205,8 @@ browser copy command. Remove it and restore focus in finally, and only report
 success when the API or command actually succeeds. Tests cover secure API,
 HTTP fallback and refusal. Reassess both projects' docs/design before any future
 shared refresh; do not blindly copy transport or native account assumptions.
+
+Vue menu focus must wait for the visibility update to commit (a second nextTick
+in placement). Focusing while visibility:hidden is still applied can silently
+fail. Browser acceptance must inspect activeElement immediately after opening;
+locator.press on a menuitem itself focuses it and can mask this failure.

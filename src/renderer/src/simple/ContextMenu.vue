@@ -20,7 +20,7 @@ async function place(){
     ready.value=false;await nextTick();
     if(!panel.value)return;
     position.value=menuPosition(props.anchor,{width:panel.value.offsetWidth,height:panel.value.offsetHeight},{width:innerWidth,height:innerHeight});
-    ready.value=true;items()[0]?.focus();
+    ready.value=true;await nextTick();items()[0]?.focus({preventScroll:true});
 }
 function close(restore=false){emit('close');if(restore&&previous?.isConnected)previous.focus();}
 function outside(event:Event){if(!panel.value?.contains(event.target as Node))close();}
