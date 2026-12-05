@@ -64,6 +64,7 @@ import { buildPlan, sessionKey, attachmentReference, type Attachment } from './m
 import { executions, prepare, execute } from './transport';
 import MaterialLoader from '@renderer/components/MaterialLoader.vue';
 import {createComposerEditor, type ComposerEditor} from './shared/editor.js';
+import { v4 as uuid } from 'uuid';
 const chats = useChatStore(), auth = useAuthStore(), simple = useSimpleStore(), contacts = useContactStore();
 const key = computed(() => `${auth.loginInfo.uin}:${sessionKey(chats.chatInfo.show)}`);
 const draft = computed(() => simple.draft(key.value));
@@ -100,7 +101,7 @@ function add(files: File[]) { for (const file of files) {
         continue;
     }
     const image = file.type.startsWith('image/');
-    const a: Attachment = { id: crypto.randomUUID(), file, token: attachmentReference(file), url: image ? URL.createObjectURL(file) : undefined };
+    const a: Attachment = { id: uuid(), file, token: attachmentReference(file), url: image ? URL.createObjectURL(file) : undefined };
     draft.value.files.push(a);
     insert(a.token);
 } nextTick(() => input.value?.focus()); }
@@ -124,7 +125,7 @@ async function submit() {
     if (!work.length)
         return;
     const started = Date.now() / 1000;
-    const rows = work.map((step, index) => ({ message_id: crypto.randomUUID(), fake_message_id: crypto.randomUUID(), time: started + index / 1000, post_type: 'message', message_type: target.type, group_id: target.type === 'group' ? target.id : undefined, user_id: target.type === 'user' ? target.id : undefined, sender: { user_id: auth.loginInfo.uin, nickname: auth.loginInfo.nickname }, message: step.kind === 'message' ? step.segments : [{ type: 'file', name: step.attachment.file.name, file: step.attachment.file.name, size: step.attachment.file.size }], simple_key: targetKey, simple_status: 'queued', simple_error: '', progress: 0 }));
+    const rows = work.map((step, index) => ({ message_id: uuid(), fake_message_id: uuid(), time: started + index / 1000, post_type: 'message', message_type: target.type, group_id: target.type === 'group' ? target.id : undefined, user_id: target.type === 'user' ? target.id : undefined, sender: { user_id: auth.loginInfo.uin, nickname: auth.loginInfo.nickname }, message: step.kind === 'message' ? step.segments : [{ type: 'file', name: step.attachment.file.name, file: step.attachment.file.name, size: step.attachment.file.size }], simple_key: targetKey, simple_status: 'queued', simple_error: '', progress: 0 }));
     simple.outbox.push(...rows);
     simple.resetDraft(targetKey);
     busyKeys.value.add(targetKey);

@@ -2,6 +2,7 @@ import { Connector } from '@renderer/function/connect';
 import { sendMsgRaw } from '@renderer/function/utils/msgUtil';
 import { uploadFileStream, arrayBufferToBase64, getOneBotResponseError } from '@renderer/function/utils/fileTransferUtil';
 import type { Attachment, PlanStep } from './model';
+import { v4 as uuid } from 'uuid';
 export type Execution = {
     kind: 'message';
     segments: any[];
@@ -32,7 +33,7 @@ export async function prepare(attachment: Attachment, map: any, onProgress: (val
     const file = attachment.file, stream = map.file_upload_stream;
     if (stream?.name && file.size > 0) {
         try {
-            return await uploadFileStream(file, { action: stream.name, streamId: crypto.randomUUID(), fileName: file.name, chunkSize: Math.min(Number(stream.chunk_size) || 4 * 1024 * 1024, 8 * 1024 * 1024), fileRetentionMs: 30 * 60 * 1000, chunkTimeoutMs: 60000, completeTimeoutMs: 10 * 60 * 1000 }, (action, params, timeout) => Connector.callRawApi(action, params, timeout), (loaded, total) => onProgress(total ? loaded / total : 0));
+            return await uploadFileStream(file, { action: stream.name, streamId: uuid(), fileName: file.name, chunkSize: Math.min(Number(stream.chunk_size) || 4 * 1024 * 1024, 8 * 1024 * 1024), fileRetentionMs: 30 * 60 * 1000, chunkTimeoutMs: 60000, completeTimeoutMs: 10 * 60 * 1000 }, (action, params, timeout) => Connector.callRawApi(action, params, timeout), (loaded, total) => onProgress(total ? loaded / total : 0));
         }
         catch (error) {
             if (file.size > 8 * 1024 * 1024)

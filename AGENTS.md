@@ -61,6 +61,13 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Active Work
 
+- 2026-12-05 attachment staging/ordinary sends/stream IDs now use the existing
+  uuid v4 dependency. Direct crypto.randomUUID broke all three attachment entry
+  paths on deployed Tailnet HTTP; localhost hid it. HTTP file chooser, real PNG
+  clipboard paste, reference insertion/undo pass in the browser; handler-level
+  drop and >8 MiB stream regressions use getRandomValues-only crypto. Deploy
+  this repair while preserving the gateway and current runtime environment.
+
 - Common UI/settings/motion/interaction requirements from either QQ or WeChat
   chat apply to both unless the user explicitly limits scope. Coordinate and reuse
   code. All indeterminate waits use `components/MaterialLoader.vue`; its geometry
@@ -145,6 +152,9 @@ that integration. This requirement was confirmed on 2026-11-16.
 - CSS extraction must preserve conditional context: only extract top-level
   loader geometry, then add the reduced-motion media rule. Flattening a matching
   selector from inside that media query can disable every loading animation.
+- Tailnet HTTP has a different browser capability boundary from localhost.
+  Use the existing uuid dependency instead of secure-context-only randomUUID,
+  and verify attachment/input paths against the real HTTP origin.
 
 # Docs Index
 

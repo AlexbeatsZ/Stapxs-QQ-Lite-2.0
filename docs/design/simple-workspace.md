@@ -35,6 +35,13 @@ Each repeated reference sends again; unreferenced attachments append once. Brack
 pair/wrap selected text without interfering with IME. Every conversation owns its
 draft and attachments, in memory only. A single submit captures its destination.
 
+The deployed Tailnet URL is ordinary HTTP. Do not call `crypto.randomUUID()`
+directly in attachment staging, local outgoing rows or stream upload IDs: it is
+unavailable there even when it works on localhost. Use the existing `uuid` v4
+dependency, whose browser fallback uses `crypto.getRandomValues`. Verify file
+selection and real image paste over a non-localhost HTTP origin. A localhost
+preview and Node's full Web Crypto API do not establish that compatibility.
+
 Prepare each attachment once, then execute the ordered plan. Adjacent text/image
 segments are sent together. Native files split the plan into sequential sends.
 Stop at the first failure, keeping the unsubmitted suffix recoverable. Never resend
