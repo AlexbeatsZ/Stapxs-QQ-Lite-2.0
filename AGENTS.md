@@ -34,18 +34,23 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Canonical repository is `AlexbeatsZ/Stapxs-QQ-Lite-2.0`. `main` integrates
   the image clipboard repair from `500d121`/`65bec78` (upstream PR #420),
   on top of download repair `25bacc8` and production integration `67a0a86`.
-- 2026-12-05 ROG production runs source `398ee64` in
-  `stapxs-qq-lite:qq-web-20261205-398ee64`, container `stapxs-qq`,
+- 2026-12-05 ROG production runs source `898c9fc` in
+  `stapxs-qq-lite:qq-web-20261205-898c9fc`, container `stapxs-qq`,
   loopback binding `127.0.0.1:8081 -> 8080`, `unless-stopped`, healthy,
-  zero restarts and relay enabled. Active bundle is `main-BytAlSkb.js`.
+  zero restarts and relay enabled. Active bundle is `main-DyMCu-3H.js`.
   Candidate/server-local and Mac-to-Tailscale page/PWA/Q icons/licenses/local
   emoji/health checks pass; primary-account authenticated read-only relay check
   passes. SnowLuma identity and start time `2026-11-28T06:05:40.049159291Z`
   unchanged. User explicitly declined secondary-account timeout work.
-- Published Web prerelease: `qq-web-v0.1.0`, source `398ee64`, asset
-  `qq-web-0.1.0.zip` (51,718,621 bytes; local emoji bundled). Previous source
-  `bc62ded` is stopped as `stapxs-qq-rollback-20261205-qq-web`; earlier fallback
-  containers remain. Temporary runtime env/archive/candidates/scripts are removed.
+- Published Web prerelease: `qq-web-v0.1.1`, source `898c9fc`, asset
+  `qq-web-0.1.1.zip` (51,718,628 bytes; local emoji bundled). Previous source
+  `398ee64` is stopped as `stapxs-qq-rollback-20261205-qq-web-focus`; earlier
+  fallback containers remain. Temporary runtime env/archive/candidates/scripts
+  are removed. Version 0.1.1 waits for menu visibility before initial focus;
+  acceptance checks actual activeElement before pressing Escape. Production Chrome
+  verified first-open reply item focus and direct native Escape: no menu/dialog
+  remains and zero script error. WeChat `51bab45` also deployed W/wechat-web and
+  shared menu behavior, confirmed by its owning chat.
 - Current source includes server-perspective WebSocket relay, session/history
   and quoted-original fixes, ordered forwarding, file transfer/drop, login
   icon cleanup, SnowLuma device avatars, QZone background and cached-image
@@ -58,8 +63,8 @@ that integration. This requirement was confirmed on 2026-11-16.
 - 2026-12-05 validation passed lint/types, 183 core/file-transfer/clipboard/
   workspace/error/menu/HTTP-copy regressions, 5 relay tests and the modern-target Web build. A real QQ Range response
   changed from UUID/no extension to the original Chinese `.pptx` name and MIME.
-- 2026-12-05 actual signed-in production Chrome: real image paste, preview,
-  reference insertion and removal/empty draft pass on the final HTTP bundle.
+- 2026-12-05 signed-in production Chrome on attachment repair `bc62ded`: real
+  image paste, preview, reference insertion and removal/empty draft pass.
   Non-localhost HTTP picker accepts PNG/TXT together; native desktop file-drop
   acceptance remains separate from the passing production-handler regression.
 - Historical logs from Mac, ROG, OMEN and five OMEN worktrees are merged into
@@ -155,6 +160,10 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Tailnet HTTP has a different browser capability boundary from localhost.
   Use the existing uuid dependency instead of secure-context-only randomUUID,
   and verify attachment/input paths against the real HTTP origin.
+
+- A locator press can focus the target automatically and hide a failed initial
+  menu focus. Check actual activeElement immediately after opening before native
+  key acceptance; wait for Vue visibility updates before calling focus.
 
 # Docs Index
 
