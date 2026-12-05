@@ -27,17 +27,17 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Canonical repository is `AlexbeatsZ/Stapxs-QQ-Lite-2.0`. `main` integrates
   the image clipboard repair from `500d121`/`65bec78` (upstream PR #420),
   on top of download repair `25bacc8` and production integration `67a0a86`.
-- 2026-12-04 ROG production runs source `041aa37` in
-  `stapxs-qq-lite:outer-error-20261204-041aa37`, container `stapxs-qq`,
+- 2026-12-05 ROG production runs source `bc62ded` in
+  `stapxs-qq-lite:attachment-http-20261205-bc62ded`, container `stapxs-qq`,
   loopback binding `127.0.0.1:8081 -> 8080`, `unless-stopped`, healthy,
-  zero restarts and relay enabled. Active bundle is `main-B5QYJ11G.js`.
+  zero restarts and relay enabled. Active bundle is `main-DvueerGh.js`.
   Mac-to-Tailscale and server-local page/bundle/PWA/license checks pass;
   authenticated primary-account read-only relay verification passes. SnowLuma
   container identity and start time `2026-11-28T06:05:40.049159291Z` unchanged.
   The user explicitly declined further secondary-account timeout work.
-- Published Web prerelease: `selfuse-2026.12.04-outer-error`, source `041aa37`,
-  asset `qq-web-md3-error-2026-12-04.zip` (8,442,259 bytes). Previous verified
-  source `2622e7e` is stopped as `stapxs-qq-rollback-20261204-settings`; the pre-redesign
+- Published Web prerelease: `selfuse-2026.12.05-attachment-http`, source `bc62ded`,
+  asset `qq-web-attachment-http-2026-12-05.zip` (8,442,237 bytes). Previous verified
+  source `041aa37` is stopped as `stapxs-qq-rollback-20261205-attachment-http`; the pre-redesign
   fallback remains `stapxs-qq-rollback-20261204-material`. Candidate containers,
   temporary runtime env/archive are removed.
 - Current source includes server-perspective WebSocket relay, session/history
@@ -49,7 +49,7 @@ that integration. This requirement was confirmed on 2026-11-16.
   QQ `fname` using the original message filename, collapses duplicate/encoded
   keys and preserves unrelated raw query parameters. `yarn check` now includes
   file-transfer regressions.
-- 2026-12-04 validation passed lint/types, 174 core/file-transfer/clipboard/
+- 2026-12-05 validation passed lint/types, 178 core/file-transfer/clipboard/
   workspace/error regressions, 5 relay tests and the modern-target Web build. A real QQ Range response
   changed from UUID/no extension to the original Chinese `.pptx` name and MIME.
 - Historical logs from Mac, ROG, OMEN and five OMEN worktrees are merged into
@@ -60,13 +60,6 @@ that integration. This requirement was confirmed on 2026-11-16.
   Historical log entries retain their original dated acceptance boundaries.
 
 # Active Work
-
-- 2026-12-05 attachment staging/ordinary sends/stream IDs now use the existing
-  uuid v4 dependency. Direct crypto.randomUUID broke all three attachment entry
-  paths on deployed Tailnet HTTP; localhost hid it. HTTP file chooser, real PNG
-  clipboard paste, reference insertion/undo pass in the browser; handler-level
-  drop and >8 MiB stream regressions use getRandomValues-only crypto. Deploy
-  this repair while preserving the gateway and current runtime environment.
 
 - Common UI/settings/motion/interaction requirements from either QQ or WeChat
   chat apply to both unless the user explicitly limits scope. Coordinate and reuse
