@@ -183,6 +183,7 @@
             fetch(`https://api.github.com/repos/${import.meta.env.VITE_APP_REPO_NAME}/contributors`)
                 .then((response) => response.json())
                 .then((data: { [key: string]: string }[]) => {
+                    if (!Array.isArray(data)) return
                     for (let i = 0; i < data.length; i++) {
                         constList.value.push({
                             url: data[i].avatar_url,
@@ -194,14 +195,16 @@
                         })
                     }
                 })
+                .catch(() => { /* Optional community information can be unavailable. */ })
         }
         // 加载赞助者信息
         if(import.meta.env.VITE_APP_SPONSORS_DATA_API) {
             fetch(import.meta.env.VITE_APP_SPONSORS_DATA_API)
                 .then((response) => response.json())
                 .then((data: { [key: string]: string }) => {
-                    sponsorList.value = data.list as any
+                    sponsorList.value = Array.isArray(data?.list) ? data.list as any : []
                 })
+                .catch(() => { /* Preserve the empty list when the optional API fails. */ })
         }
     })
 </script>
