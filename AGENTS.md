@@ -27,19 +27,19 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Canonical repository is `AlexbeatsZ/Stapxs-QQ-Lite-2.0`. `main` integrates
   the image clipboard repair from `500d121`/`65bec78` (upstream PR #420),
   on top of download repair `25bacc8` and production integration `67a0a86`.
-- 2026-12-04 ROG production runs source `1142a92` in
-  `stapxs-qq-lite:material-20261204-1142a92`, container `stapxs-qq`,
+- 2026-12-04 ROG production runs source `041aa37` in
+  `stapxs-qq-lite:outer-error-20261204-041aa37`, container `stapxs-qq`,
   loopback binding `127.0.0.1:8081 -> 8080`, `unless-stopped`, healthy,
-  zero restarts and relay enabled. Active bundle is `main-BbImmPE3.js`.
+  zero restarts and relay enabled. Active bundle is `main-B5QYJ11G.js`.
   Mac-to-Tailscale and server-local page/bundle/PWA/license checks pass;
   authenticated primary-account read-only relay verification passes. SnowLuma
   container identity and start time `2026-11-28T06:05:40.049159291Z` unchanged.
   The user explicitly declined further secondary-account timeout work.
-- Published Web prerelease: `selfuse-2026.12.04-material-qq`, source `1142a92`,
-  asset `qq-web-material-2026-12-04.zip` (8,441,079 bytes). Previous verified
-  version is stopped as `stapxs-qq-rollback-20261204-1142a92`; the pre-redesign
+- Published Web prerelease: `selfuse-2026.12.04-outer-error`, source `041aa37`,
+  asset `qq-web-md3-error-2026-12-04.zip` (8,442,259 bytes). Previous verified
+  source `2622e7e` is stopped as `stapxs-qq-rollback-20261204-settings`; the pre-redesign
   fallback remains `stapxs-qq-rollback-20261204-material`. Candidate containers,
-  temporary runtime env/archive and superseded intermediate images are removed.
+  temporary runtime env/archive are removed.
 - Current source includes server-perspective WebSocket relay, session/history
   and quoted-original fixes, ordered forwarding, file transfer/drop, login
   icon cleanup, SnowLuma device avatars, QZone background and cached-image
@@ -70,6 +70,8 @@ that integration. This requirement was confirmed on 2026-11-16.
   outer surface; never nest a red panel inside an ordinary chat bubble. Preserve
   all QQ mixed-message segments and restore the normal bubble after all errors
   recover. Shared `setMessageError` and styling come from the WeChat frontend.
+  Both frontends deployed it on 2026-12-04 (WeChat source `f0b6ef1`). QQ settings
+  tolerates missing sponsor/contributor lists from optional external APIs.
 - Follow-up: add authoritative QQ native pin/collection read and write support.
   Keep explicit frontend collection membership independent of unread/mention/mute
   state; never reintroduce the old `bubble_sort_user` heuristic.
