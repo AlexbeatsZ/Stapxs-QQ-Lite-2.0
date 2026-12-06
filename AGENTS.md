@@ -10,6 +10,8 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Current State
 
+- 2026-12-06 chat/archive release deployed on ROG: WeChat code2947f41, web/backend recovery chat-archive-20261206 / assets20261206c; QQ0.2.1 code3115278, image chat-archive-20261206-3115278 / main-DhCMHIQl.js. Shared message anchor stabilizes media/sync/paging; textarea/highlight typography and geometry match. Persistent account-scoped archive and group boxes use normal conversation rows with box avatars; no top sync label. Manual archive survives new messages; known left/deleted conversations auto-archive and remain history-only. Production archive/cancel/group-box round trips restored; four left WeChat groups and90 historical messages verified. 157 Linux Python/68 Node, QQ187 core+5relay/lint/types/build pass; desktop/390px checked and production business errors0. Native WeChatPID19/backend lifecycle and QQ gateway unchanged; only nt_gateway hot-updated and supervisor akasha restarted. Releases qq-web-v0.2.1 and chat-archive-20261206 contain artifacts. Read current design docs before shared reuse.
+
 - 2026-12-05 shared-workspace 0.2.0 is deployed on ROG from code `286987e`, image `stapxs-qq-lite:shared-workspace-20261205.1-286987e`, bundle `main-SXpFSP5e.js`. Common workspace/settings/list/chat bar/composer/viewer/avatars/time/sender-runs/file-drop are generated from WeChat; QQ keeps protocol/segment/outbox/reply adapters. General capabilities take the union in both directions. Real production image opens (1070×1058), reply/focus/cancel, contact-only filter, private filtering and zero QQ script errors verified. Release `qq-web-v0.2.0` has the 51,725,195-byte Web ZIP. Native pin/box needs a kernel bridge or verified wire protocol; WeChat native replies and QQ full-history search remain gaps. Read simple-workspace.md.
 
 - 2026-12-05 personal Web identity is `qq-web`, Q monogram and matching favicon/
@@ -77,8 +79,6 @@ that integration. This requirement was confirmed on 2026-11-16.
   Historical log entries retain their original dated acceptance boundaries.
 
 # Active Work
-
-- 2026-12-06 reading/session/composer repair: shared transcript anchor and persistent archive box implemented; native WeChat session/left-room automatic archiving and QQ authoritative contact replacement preserves removed sessions for automatic archiving. Local checks and editor browser acceptance pass; production rollout/acceptance is in progress. Read the 2026-12-06 sections of the frontend/workspace and history design docs.
 
 - Common UI/settings/motion/interaction requirements from either QQ or WeChat
   chat apply to both unless the user explicitly limits scope. Coordinate and reuse
