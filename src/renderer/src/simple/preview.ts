@@ -30,6 +30,11 @@ export function seedPreview() {
     document.getElementById('load-view')?.remove();
     setTimeout(() => { simple.nativeSessions = { 'group:20001': { boxed: false }, 'group:20002': { boxed: false }, 'group:20003': { boxed: true }, 'group:20004': { boxed: true } }; simple.nativeStatus = 'ready'; }, 0);
     simple.mobileChat = false;
+    if (new URLSearchParams(location.search).has('qq-archived')) {
+        contacts.readyLists.add('group');contacts.readyLists.add('friend');
+        contacts.baseOnMsgList.set(29999,{group_id:29999,group_name:'已退出的测试群',time:(now-9000)*1000,raw_msg_base:'退出前保留的历史预览'} as any);
+        contacts.baseOnMsgList.set(10999,{user_id:10999,nickname:'已删除的测试好友',time:(now-10000)*1000,raw_msg_base:'删除前保留的历史预览'} as any);
+    }
     if (new URLSearchParams(location.search).has('qq-error')) {
         useUIStore().loadHistoryFail = true;
         contacts.listError = '联系人读取失败，请刷新重试';

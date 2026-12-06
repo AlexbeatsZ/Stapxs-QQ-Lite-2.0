@@ -58,14 +58,14 @@ function createWorkspaceUI({root, icon, renderAvatar, formatTime, onView, onSear
     if(onContext){el.setAttribute("aria-description","右键或 Shift+F10 打开会话菜单");el.oncontextmenu=event=>{event.preventDefault();onContext(item,el,{x:event.clientX,y:event.clientY});};el.onkeydown=event=>{if(event.key!=="ContextMenu"&&!(event.shiftKey&&event.key==="F10"))return;event.preventDefault();const box=el.getBoundingClientRect();onContext(item,el,{x:box.left+16,y:box.bottom-8});};}
     return el;
   }
-  function update({view="chats",items=[],sections=null,filter:kind="all",countText,liveText,online,person,loading=false,error="",collection=null}){
+  function update({view="chats",items=[],sections=null,filter:kind="all",countText,liveText,online,person,loading=false,error="",collection=null,archives=null}){
     chats.classList.toggle("is-active",view==="chats");contacts.classList.toggle("is-active",view==="contacts");
     for(const [el,active]of[[chats,view==="chats"],[contacts,view==="contacts"]]){if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");}
-    title.textContent=collection?.opened?"群收纳盒":view==="chats"?"消息":"联系人";filter.hidden=view!=="contacts"||!!collection?.opened;filter.value=kind;
+    title.textContent=archives?.opened?"归档对话":collection?.opened?"群收纳盒":view==="chats"?"消息":"联系人";filter.hidden=view!=="contacts"||!!collection?.opened;filter.value=kind;
     count.textContent=countText??`${items.length} ${view==="chats"?"个会话":"位联系人"}`;
     if(liveText!==undefined)live.textContent=liveText;
     updateAccount({online,person});
-    const key=JSON.stringify([loading,error,collection?.visible,collection?.opened,collection?.count,(sections||[{items}]).map(section=>[section.id,section.title,section.items.map(rowKey)])]);
+    const key=JSON.stringify([loading,error,archives?.visible,archives?.opened,archives?.count,collection?.visible,collection?.opened,collection?.count,(sections||[{items}]).map(section=>[section.id,section.title,section.items.map(rowKey)])]);
     if(key===listKey)return;
     listKey=key;
     const scrollTop=list.scrollTop;
@@ -73,6 +73,8 @@ function createWorkspaceUI({root, icon, renderAvatar, formatTime, onView, onSear
     const anchor=scrollTop>1?[...list.querySelectorAll('[data-id]')].find(row=>row.getBoundingClientRect().bottom>list.getBoundingClientRect().top):null;
     const anchorId=anchor?.dataset.id,anchorTop=anchor?.getBoundingClientRect().top;
     list.replaceChildren();
+    if(archives?.visible){const entry=button("conversation-item archive-entry","归档对话","box",archives.open);entry.append(make("span","conversation-title",`归档对话 · ${archives.count}`));list.append(entry);}
+    if(archives?.opened){const back=button("conversation-item","返回消息","back",archives.close);back.append(make("span","","返回消息"));list.append(back);}
     if(collection?.visible){const entry=button("conversation-item collection-entry","群收纳盒","box",collection.open);entry.append(make("span","conversation-title",`群收纳盒 · ${collection.count}`));list.append(entry);}
     if(collection?.opened){const back=button("conversation-item","返回消息","back",collection.close);back.append(make("span","","返回消息"));list.append(back);}
     if(loading){const wait=make("div","list-empty");wait.append(icon("loading"),make("span","","正在读取…"));list.append(wait);}

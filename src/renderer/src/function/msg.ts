@@ -353,7 +353,8 @@ const noticeFunctions = {
     group_decrease: (_: string, msg: { [key: string]: any }) => {
         if (String(msg.user_id) !== String(useAuthStore().loginInfo.uin)) return
         const contacts = useContactStore()
-        contacts.baseOnMsgList.delete(Number(msg.group_id))
+        const previous=contacts.baseOnMsgList.get(Number(msg.group_id)) || contacts.userList.find(item=>Number(item.group_id)===Number(msg.group_id))
+        if(previous)contacts.baseOnMsgList.set(Number(msg.group_id),previous)
         contacts.userList = contacts.userList.filter(item => Number(item.group_id) !== Number(msg.group_id))
         reloadUsers()
     },
@@ -425,7 +426,9 @@ const noticeFunctions = {
                 break
             }
             case 'decrease': {
-                useContactStore().baseOnMsgList.delete(Number(msg.user_id))
+                const contacts=useContactStore()
+                const previous=contacts.baseOnMsgList.get(Number(msg.user_id)) || contacts.userList.find(item=>Number(item.user_id)===Number(msg.user_id))
+                if(previous)contacts.baseOnMsgList.set(Number(msg.user_id),previous)
                 // 输出日志（显示为红色字体）
                 // eslint-disable-next-line no-console
                 console.log(
@@ -1673,14 +1676,13 @@ function saveUser(msg: { [key: string]: any }, type: string) {
             list,
             contactStore.baseOnMsgList,
         )
+        const currentIds=new Set(list.map(item=>Number(type==='group'?item.group_id:item.user_id)))
+        for(const old of contactStore.userList.filter(item=>type==='group'?!item.user_id:!!item.user_id)) {
+            const id=Number(type==='group'?old.group_id:old.user_id)
+            if(!currentIds.has(id)&&contactStore.baseOnMsgList.has(id)) contactStore.baseOnMsgList.set(id,{...old,...contactStore.baseOnMsgList.get(id)})
+        }
         contactStore.userList = contactStore.userList.filter(item => type === 'group' ? !!item.user_id : !item.user_id).concat(list)
         contactStore.readyLists.add(type)
-        if (type === 'group') {
-            const current = new Set(list.map(item => Number(item.group_id)))
-            for (const [id, item] of contactStore.baseOnMsgList) {
-                if (item.group_id && !item.user_id && !current.has(Number(item.group_id))) contactStore.baseOnMsgList.delete(id)
-            }
-        }
         if (
             settingsStore.sysConfig.session_display_mode === 'all' ||
             didMergeEarlySessions

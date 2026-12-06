@@ -16,13 +16,13 @@ const ast=ts.createSourceFile('Composer.ts',source,ts.ScriptTarget.Latest,true,t
 const submit=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text==='submit').getText(ast)
 const transport=ts.createSourceFile('transport.ts',readFileSync(new URL('../src/renderer/src/simple/transport.ts',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TS)
 const executionSource=transport.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text==='executions').getText(transport).replace(/^export /,'')
-const module=ts.transpileModule(`export default runtime=>{${Object.keys({uuid:0,hasContent:0,busy:0,muted:0,chats:0,key:0,auth:0,draft:0,simple:0,busyKeys:0,error:0,nextTick:0,changed:0,buildPlan:0,prepare:0,execute:0,contacts:0,updateBaseOnMsgList:0,getMsgRawTxt:0}).map(k=>`const ${k}=runtime.${k}`).join(';')};${executionSource};${submit};return submit}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
+const module=ts.transpileModule(`export default runtime=>{${Object.keys({uuid:0,hasContent:0,busy:0,muted:0,unavailable:0,chats:0,key:0,auth:0,draft:0,simple:0,busyKeys:0,error:0,nextTick:0,changed:0,buildPlan:0,prepare:0,execute:0,contacts:0,updateBaseOnMsgList:0,getMsgRawTxt:0}).map(k=>`const ${k}=runtime.${k}`).join(';')};${executionSource};${submit};return submit}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
 const load=async runtime=>(await import(`data:text/javascript;base64,${Buffer.from(module).toString('base64')}`)).default(runtime)
 function setup(){
     const attachment={id:'file-01',file:new File(['data'],'a.txt',{type:'text/plain'}),token:'[[file 01]]'}
     const draft={value:{text:`before${attachment.token}after`,files:[attachment]}}
     const state={drafts:new Map([['99:group:10',draft.value]]),outbox:[],resetDraft(key){this.drafts.set(key,{text:'',files:[]})}}
-    const runtime={uuid,hasContent:{value:true},busy:{value:false},muted:{value:false},chats:{chatInfo:{show:{id:10,type:'group'}}},key:{value:'99:group:10'},auth:{loginInfo:{uin:99,nickname:'self'},jsonMap:{}},draft,simple:state,busyKeys:{value:new Set()},error:{value:''},nextTick:fn=>fn(),changed(){ /* test has no DOM */ },buildPlan,prepare:async()=>'/prepared/file',execute:async()=> 'server-id',contacts:{baseOnMsgList:new Map()},updateBaseOnMsgList(){ /* separate sorting pipeline */ },getMsgRawTxt(){return 'preview'}}
+    const runtime={uuid,unavailable:{value:false},hasContent:{value:true},busy:{value:false},muted:{value:false},chats:{chatInfo:{show:{id:10,type:'group'}}},key:{value:'99:group:10'},auth:{loginInfo:{uin:99,nickname:'self'},jsonMap:{}},draft,simple:state,busyKeys:{value:new Set()},error:{value:''},nextTick:fn=>fn(),changed(){ /* test has no DOM */ },buildPlan,prepare:async()=>'/prepared/file',execute:async()=> 'server-id',contacts:{baseOnMsgList:new Map()},updateBaseOnMsgList(){ /* separate sorting pipeline */ },getMsgRawTxt(){return 'preview'}}
     return {runtime,state,attachment}
 }
 test('single submit waits for each native file boundary in author order',async()=>{
@@ -37,10 +37,10 @@ test('single submit waits for each native file boundary in author order',async()
 })
 
 const attachmentFunctions=['add','paste'].map(name=>ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text===name).getText(ast)).join('\n')
-const attachmentModule=ts.transpileModule(`export default runtime=>{const {uuid,draft,error,insert,nextTick,input,attachmentReference,URL,dragging}=runtime;${attachmentFunctions};return {add,paste}}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
+const attachmentModule=ts.transpileModule(`export default runtime=>{const {uuid,draft,error,insert,nextTick,input,attachmentReference,URL,dragging,unavailable}=runtime;${attachmentFunctions};return {add,paste}}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
 async function attachmentSetup(){
     const draft={value:{text:'',files:[]}},error={value:''},dragging={value:true}
-    const runtime={uuid,draft,error,dragging,insert:token=>draft.value.text+=token,nextTick:fn=>fn(),input:{value:{focus(){ /* no browser input in this test */ }}},attachmentReference:(()=>{let i=0;return file=>`[[${file.type.startsWith('image/')?'picture':'file'} ${++i}]]`})(),URL:{createObjectURL:file=>`blob:${file.name}`}}
+    const runtime={uuid,unavailable:{value:false},draft,error,dragging,insert:token=>draft.value.text+=token,nextTick:fn=>fn(),input:{value:{focus(){ /* no browser input in this test */ }}},attachmentReference:(()=>{let i=0;return file=>`[[${file.type.startsWith('image/')?'picture':'file'} ${++i}]]`})(),URL:{createObjectURL:file=>`blob:${file.name}`}}
     const handlers=(await import(`data:text/javascript;base64,${Buffer.from(attachmentModule).toString('base64')}`)).default(runtime)
     return {draft,error,dragging,...handlers}
 }
@@ -102,6 +102,7 @@ test('an account switch during preparation blocks the remaining sends',async()=>
     assert.match(state.outbox[1].simple_error,/账号已切换/)
     assert.equal(state.outbox[1].simple_recover.text,'[[file 01]]after')
 })
+test('a left or deleted conversation never submits text or attachments',async()=>{const {runtime,state}=setup();runtime.unavailable.value='已退出群聊';runtime.execute=async()=>assert.fail('archived inactive chat must not send');await (await load(runtime))();assert.equal(state.outbox.length,0);});
 test('ambiguous timeout has no automatic retry and exposes uncertainty',async()=>{
     const {runtime,state}=setup();let count=0
     runtime.execute=async()=>{count++;throw new Error('Request timeout')}

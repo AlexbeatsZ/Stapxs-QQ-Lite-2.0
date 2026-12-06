@@ -17,7 +17,7 @@ async function main() {
     const banner = 'Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-05 (shared workspace/composer/viewer).\nRefresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.';
     for (const [name, exports, imports] of [
         ['transcript-scroll', 'createTranscriptScroller', ''],
-        ['conversation-visibility', 'createConversationVisibility', ''],
+        ['conversation-archive', 'createConversationArchive', ''],
         ['workspace', 'createWorkspaceUI, createChatHeading, createAccountSettings', ''],
         ['avatars', 'createAvatarRenderer', 'import {icon} from \'./icons.js\';\n'],
         ['image-viewer', 'createImageViewer', 'import {setLoadingState,setErrorState} from \'./icons.js\';\n'],

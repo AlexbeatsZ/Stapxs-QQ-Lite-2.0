@@ -281,13 +281,18 @@ Keep native selection, IME, brackets and undo; `focus({preventScroll:true})` avo
 moving the page while editing. Verify mixed CJK/Latin, attachment references,
 multiline, internal scrolling and narrow viewport after regenerating shared code.
 
-`conversation-visibility.js` stores account-scoped activity versions. “删除对话”
-hides that observed conversation from this browser's Messages/collection views,
-persists across refresh, and keeps messages, membership and drafts intact.
-Opening from Contacts restores it; a genuinely newer message restores it too.
-A zero/unknown history preview uses the removal time so initial cache hydration
-cannot resurrect it. Pin, avatar, contact renaming and background metadata do not
-count as new activity. This operation does not claim native deletion or cross-device
-synchronization. Existing native deletion/membership must still filter the adapter's
-source list. Review both repositories' docs/design before reusing these modules;
-copying the generator output does not authorize copying protocol assumptions.
+`conversation-archive.js` owns account-scoped archive membership and remembers
+only conversation identity, display metadata and last preview. “归档对话” is an
+explicit persistent choice, with a separate nested archive box containing both
+private and group conversations. New messages and opening an archived conversation
+do not undo that choice. “取消归档” returns an active conversation to Messages or
+its existing group collection. The archive entry is separate from the group box.
+
+Native removed sessions, left rooms and deleted friends are retained as automatic
+archive records with their history and explanatory state. They cannot send or be
+unarchived while membership remains inactive. Restoring real membership clears the
+automatic reason, but an independent manual archive still applies. Contact refresh
+never erases the historical cached conversation identity. The snapshot is scoped
+by signed-in account and has no transport credentials. Review both repositories'
+docs/design before reusing these modules; copying the generator output does not
+authorize copying protocol assumptions.

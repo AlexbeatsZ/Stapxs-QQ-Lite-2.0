@@ -11,10 +11,10 @@ function setup(){
     const module=ts.transpileModule(`let listLoadTimes=0;const {${Object.keys(runtime).join(',')}}=runtime;${code};return saveUser`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
     return {contacts,saveUser:new Function('runtime',module)(runtime)};
 }
-test('a successful group refresh replaces stale membership without duplicating contacts or losing friends',()=>{
+test('a successful group refresh replaces current membership while preserving removed conversation history',()=>{
     const {contacts,saveUser}=setup();saveUser({list:[{group_id:20},{group_id:30}]},'group');
     assert.deepEqual(contacts.userList.map(r=>r.user_id||r.group_id),[1,20,30]);
-    assert.equal(contacts.baseOnMsgList.has(10),false);assert.equal(contacts.baseOnMsgList.has(1),true);
+    assert.equal(contacts.baseOnMsgList.has(10),true);assert.equal(contacts.baseOnMsgList.has(1),true);
     assert.equal(contacts.readyLists.has('group'),true);
     saveUser({list:[{group_id:20},{group_id:30}]},'group');assert.equal(contacts.userList.length,3);
 });

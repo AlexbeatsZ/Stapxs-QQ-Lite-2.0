@@ -21,10 +21,11 @@ const input = ref<HTMLTextAreaElement>(), highlight = ref<HTMLElement>(), picker
 
 const composerRoot=ref<HTMLElement>();
 let composerUI:any,resize:ResizeObserver,fileDrop:any;
-function updateComposer(){if(!composerUI)return;composerUI.update({busy:busy.value,muted:muted.value,hasContent:hasContent.value,error:error.value,reply:draft.value.reply?`回复 ${draft.value.reply.sender?.card||draft.value.reply.sender?.nickname||''}：${getMsgRawTxt(draft.value.reply)}`:null,onClearReply:()=>{draft.value.reply=undefined;updateComposer();}});composerUI.attachments(draft.value.files,(a:Attachment)=>a.token,remove);if(input.value&&input.value.value!==draft.value.text){input.value.value=draft.value.text;editor?.refresh();}}
+function updateComposer(){if(!composerUI)return;composerUI.update({busy:busy.value,muted:muted.value,hasContent:hasContent.value,unavailable:unavailable.value,error:error.value,reply:draft.value.reply?`回复 ${draft.value.reply.sender?.card||draft.value.reply.sender?.nickname||''}：${getMsgRawTxt(draft.value.reply)}`:null,onClearReply:()=>{draft.value.reply=undefined;updateComposer();}});composerUI.attachments(draft.value.files,(a:Attachment)=>a.token,remove);if(input.value&&input.value.value!==draft.value.text){input.value.value=draft.value.text;editor?.refresh();}}
 const error = ref('');
 const busyKeys = ref(new Set<string>());
 const busy = computed(() => busyKeys.value.has(key.value)), muted = computed(() => Number(chats.chatInfo.info.me_info.shut_up_timestamp) > Date.now() / 1000);
+const unavailable=computed(()=>{const target=chats.chatInfo.show;const kind=target.type==='group'?'group':'friend';return contacts.readyLists.has(kind)&&!contacts.userList.some(item=>String(item.user_id||item.group_id)===String(target.id)&&(kind==='group'?!item.user_id:!!item.user_id))?(kind==='group'?'已退出群聊':'好友已删除'):'';});
 const hasContent = computed(() => !!draft.value.text.trim() || draft.value.files.length > 0);
 let editor: ComposerEditor | undefined;
 function changed() {
@@ -43,7 +44,7 @@ onMounted(() => {
     composerUI=createComposerUI(composerRoot.value!,{icon,onSubmit:()=>{void submit();},onFiles:add,onPaste:paste,onInsert:insert});
     input.value=composerUI.input;highlight.value=composerUI.highlight;popup.value=composerUI.popup;picker.value=composerUI.picker;
     input.value!.value=draft.value.text;
-    fileDrop=createFileDrop({canDrop:()=>!muted.value&&!busy.value&&!document.querySelector('dialog[open],.md-context-menu')&&!!composerRoot.value?.getClientRects().length,onHint:()=>{},onDrop:({files,folders}:any)=>{add(files);if(folders)error.value='暂不支持文件夹，请选择文件';}});
+    fileDrop=createFileDrop({canDrop:()=>!muted.value&&!unavailable.value&&!busy.value&&!document.querySelector('dialog[open],.md-context-menu')&&!!composerRoot.value?.getClientRects().length,onHint:()=>{},onDrop:({files,folders}:any)=>{add(files);if(folders)error.value='暂不支持文件夹，请选择文件';}});
     resize=new ResizeObserver(()=>{composerRoot.value?.closest<HTMLElement>('.chat-view')?.style.setProperty('--composer-height',`${composerUI.form.getBoundingClientRect().height+24}px`);});resize.observe(composerUI.form);
     editor = createComposerEditor({input:input.value!, highlight:highlight.value!, popup:popup.value!,
         files:() => draft.value.files.map(attachment => ({...attachment, name:attachment.file.name})),
@@ -51,7 +52,7 @@ onMounted(() => {
         onSubmit:() => {void submit();}, onError:message => {error.value = message;}});
     editor.refresh();updateComposer();
 });
-function add(files: File[]) { for (const file of files) {
+function add(files: File[]) { if(unavailable.value)return; for (const file of files) {
     if (!file.size) {
         error.value = '空文件不能发送';
         continue;
@@ -71,7 +72,7 @@ function paste(event: ClipboardEvent) { const files = Array.from(event.clipboard
 function remove(a: Attachment) { draft.value.text = draft.value.text.split(a.token).join(''); draft.value.files = draft.value.files.filter(x => x.id !== a.id); if (a.url)
     URL.revokeObjectURL(a.url); nextTick(changed); }
 async function submit() {
-    if (!hasContent.value || busy.value || muted.value)
+    if (!hasContent.value || busy.value || muted.value || unavailable.value)
         return;
     const target = { ...chats.chatInfo.show }, targetKey = key.value, account = String(auth.loginInfo.uin), captured = { text: draft.value.text, files: [...draft.value.files], reply: draft.value.reply }, map = auth.jsonMap;
     const plan = buildPlan(captured.text, captured.files), work = executions(plan), prepared = new Map<string, string>();
@@ -139,7 +140,7 @@ watch(key, () => { composerUI?.close(); error.value = ''; editor?.close(); nextT
     input.value.value = draft.value.text;
     changed();
 } }); });
-watch(() => [draft.value,draft.value.text,draft.value.files.length,draft.value.reply,busy.value,muted.value,error.value], () => nextTick(() => { updateComposer();if (input.value) {
+watch(() => [draft.value,draft.value.text,draft.value.files.length,draft.value.reply,busy.value,muted.value,unavailable.value,error.value], () => nextTick(() => { updateComposer();if (input.value) {
     input.value.style.height = 'auto';
     input.value.style.height = `${Math.min(input.value.scrollHeight, 160)}px`;
 } }));

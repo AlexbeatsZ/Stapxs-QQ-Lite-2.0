@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { reactive, ref } from 'vue';
-import {createConversationVisibility} from './shared/conversation-visibility.js';
+import {createConversationArchive} from './shared/conversation-archive.js';
 import type { Attachment } from './model';
 export type Draft = {
     text: string;
@@ -8,8 +8,8 @@ export type Draft = {
     reply?: any;
 };
 export const useSimpleStore = defineStore('simple-workspace', () => {
-    const visibility = createConversationVisibility(localStorage, 'qq-hidden-conversations');
-    const hiddenRevision = ref(0);
+    const archive = createConversationArchive(localStorage, 'qq-archived-conversations');
+    const archiveRevision = ref(0);
     const drafts = reactive(new Map<string, Draft>());
     const outbox = ref<any[]>([]);
     const overrides = ref<Record<string, boolean>>({});
@@ -26,8 +26,8 @@ export const useSimpleStore = defineStore('simple-workspace', () => {
         if (account === id)
             return;
         account = id;
-        visibility.account(id);
-        hiddenRevision.value++;
+        archive.account(id);
+        archiveRevision.value++;
         nativeSessions.value = {};
         nativeStatus.value = 'loading';
         overrides.value = {};
@@ -43,14 +43,14 @@ export const useSimpleStore = defineStore('simple-workspace', () => {
         }
         catch { /* tab still works */ }
     }
-    function hideConversation(item: any) { visibility.hide(item); hiddenRevision.value++; }
-    function showConversation(id: string) { visibility.show(id); hiddenRevision.value++; }
-    function conversationHidden(item: any) { void hiddenRevision.value; return visibility.isHidden(item); }
+    function setArchived(item: any, archived: boolean) { archive.set(item,archived); archiveRevision.value++; }
+    function conversationItems(items: any[], classify: (item:any)=>any) { void archiveRevision.value; return archive.merge(items,classify); }
+    function isArchived(item: any) { void archiveRevision.value; return archive.isArchived(item); }
     function draft(key: string) {
         if (!drafts.has(key))
             drafts.set(key, { text: '', files: [] });
         return drafts.get(key)!;
     }
     function resetDraft(key: string) { drafts.set(key, { text: '', files: [] }); }
-    return { hideConversation, showConversation, conversationHidden, drafts, outbox, nativeSessions, nativeStatus, nativeError, overrides, mobileChat, theme, loadAccount, setBox, draft, resetDraft };
+    return { setArchived, conversationItems, isArchived, drafts, outbox, nativeSessions, nativeStatus, nativeError, overrides, mobileChat, theme, loadAccount, setBox, draft, resetDraft };
 });
