@@ -1,3 +1,4 @@
+import {sameSenderRun} from './shared/message-groups.js';
 import {createAttachmentReferences, attachmentOccurrences, buildSendPlan, attachmentCompletion} from './shared/composer.js';
 export {bracketEdit} from './shared/composer.js';
 export const attachmentReference = createAttachmentReferences();
@@ -55,12 +56,11 @@ export function messageRuns(rows: any[]) {
         sender: any;
         notice: boolean;
     }[] = [];
-    const day = (time: number) => Math.floor((Number(time) + 8 * 3600) / 86400);
+    const normalized=(row:any)=>row?{senderUsername:String(row.sender?.user_id||''),isSend:0,createTime:row.time}:null;
     for (const row of rows) {
         const previous = result.at(-1), last = previous?.rows.at(-1);
         const notice = !['message', 'message_sent'].includes(row.post_type) || !row.message?.length;
-        if (!notice && previous && !previous.notice && String(last.sender?.user_id) === String(row.sender?.user_id)
-            && Number(row.time) - Number(last.time) <= 600 && Number(row.time) >= Number(last.time) && day(row.time) === day(last.time)) {
+        if (!notice && previous && !previous.notice && sameSenderRun(normalized(last),normalized(row))) {
             previous.rows.push(row);
         }
         else

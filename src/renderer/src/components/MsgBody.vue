@@ -627,9 +627,9 @@ function imgStyle(length: number, at: number, isFace: boolean) {
 }
 
 function imgClick(url: string) {
-    if (viewerRef?.value && imageListHeader) {
-        viewerRef.value.openBySrc(imageListHeader, url)
-    }
+    if (!viewerRef?.value) return
+    if (imageListHeader) viewerRef.value.openBySrc(imageListHeader, url)
+    else viewerRef.value.open(new Img(url))
 }
 
 async function loadImage(item: { url: string }, index: number) {

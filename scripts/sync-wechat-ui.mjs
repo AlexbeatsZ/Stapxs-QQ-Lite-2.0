@@ -14,7 +14,25 @@ async function main() {
     const publicAssets = path.join(root, 'src/renderer/public/licenses');
     await mkdir(target, { recursive: true });
     await mkdir(publicAssets, { recursive: true });
-    const banner = 'Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-04 (stable base 69a1f1b).\nRefresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.';
+    const banner = 'Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-05 (shared workspace/composer/viewer).\nRefresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.';
+    for (const [name, exports, imports] of [
+        ['workspace', 'createWorkspaceUI, createChatHeading, createAccountSettings', ''],
+        ['avatars', 'createAvatarRenderer', 'import {icon} from \'./icons.js\';\n'],
+        ['image-viewer', 'createImageViewer', 'import {setLoadingState,setErrorState} from \'./icons.js\';\n'],
+        ['message-groups', 'sameSenderRun', ''],
+        ['time', 'formatMessageTime,formatMessageDateTime,dateLabel,createMessageTime', ''],
+        ['composer-ui', 'createComposerUI', ''],
+        ['file-drop', 'hasExternalFiles, droppedFiles, createFileDrop', ''],
+    ]) {
+        const code = (await readFile(path.join(source, name + '.js'), 'utf8'))
+            .replace(/^if\s*\(typeof module[^\n]*\{\n[\s\S]*?^\}/gm, '')
+            .replace(/^if\s*\(typeof module[^\n]*$/gm, '');
+        await writeFile(path.join(target, name + '.js'), `/* eslint-disable */\n/* ${banner} */\n${imports}${code}\nexport {${exports}};\n`);
+    }
+    const html = await readFile(path.join(source, 'index.html'), 'utf8');
+    const viewerMarkup = html.slice(html.indexOf('  <dialog id="imageDialog"'), html.indexOf('  <div class="file-drop-overlay"'));
+    if (!viewerMarkup.includes('id="imagePreview"')) throw new Error('Review changed viewer markup');
+    await writeFile(path.join(target, 'image-viewer.html'), viewerMarkup);
     const composer = await readFile(path.join(source, 'composer.js'), 'utf8');
     const boundary = composer.indexOf('// Native acceptance and database persistence');
     if (boundary < 0)
@@ -31,8 +49,7 @@ async function main() {
   let completion =`);
     editor = editor.replaceAll('input.addEventListener(', 'listen(input, ')
         .replaceAll('document.addEventListener(', 'listen(input.ownerDocument, ')
-        .replace('return {refresh, close};', `return {refresh, close, destroy() {controller.abort(); close();},
-      insert(text) {const from=input.selectionStart, to=input.selectionEnd; apply({from,to,insert:text,anchor:from+text.length,head:from+text.length});}};`);
+        .replace('return {refresh, close, insert', 'return {destroy() {controller.abort(); close();}, refresh, close, insert');
     await writeFile(path.join(target, 'editor.js'), `/* eslint-disable */\n/* ${banner}\nVue adapter adds AbortController teardown and exposes the native insertion transaction. */\nimport {attachmentOccurrences, attachmentCompletion, bracketEdit} from './composer.js';\nimport {icon} from './icons.js';\n` + editor + '\nexport {createComposerEditor};\n');
     // The same loader must work in startup, media overlays and settings outside
     // the workspace. Extract its authored geometry once rather than recoloring a
@@ -52,7 +69,7 @@ async function main() {
     loader.walkAtRules('keyframes', rule => {rule.params = rule.params.replace('md-', 'md3-');});
     loader.walkDecls('animation', decl => {decl.value = decl.value.replaceAll('md-morph', 'md3-morph').replaceAll('md-rotate', 'md3-rotate');});
     await writeFile(path.join(target, 'loader.css'), `/* ${banner}\nSame geometry exported for all application surfaces. */\n` + loader.toString() + '\n@media(prefers-reduced-motion:reduce){.md3-loader-shape{animation:none}}\n');
-    for (const [input, output] of [['app.css', 'base.css'], ['material.css', 'material.css']]) {
+    for (const [input, output] of [['app.css', 'base.css'], ['material.css', 'material.css'], ['media.css', 'media.css']]) {
         const css = postcss.parse((await readFile(path.join(source, input), 'utf8')).replaceAll('\r\n', '\n'));
         css.walkAtRules('font-face', rule => rule.walkDecls('src', decl => { decl.value = decl.value.replace('/assets/roboto-variable.ttf', './roboto-variable.ttf'); }));
         css.walkRules(rule => {

@@ -23,6 +23,9 @@ export function seedPreview() {
     chat.chatInfo.info.group_members = Array.from({ length: 8 }, (_, i) => ({ user_id: 10000 + i })) as any[];
     const row = (id: number, sender: number, text: string, time: number) => ({ message_id: id, sender: { user_id: sender, nickname: sender === 10000 ? '我' : sender === 10001 ? '林间' : '小夏' }, post_type: 'message', message_type: 'group', group_id: 20001, time, message: [{ type: 'text', text }], raw_message: text });
     chat.messageList = [row(1, 10001, '把功能收一收，聊天本身就会舒服很多。', now - 1200), row(2, 10001, '最近聊天、好友、群聊，还有单独的群收纳盒。', now - 1180), row(3, 10000, '是的。收纳盒外的群，应该正常出现在聊天列表里。', now - 1000), row(4, 10002, '图文也可以一起发了？', now - 800), row(5, 10000, '可以。图片在上面预览，引用放在文字里，就能控制顺序。', now - 790), row(6, 10001, '这样就很顺手。', now - 600), ...Array.from({ length: 8 }, (_, i) => row(10 + i, 10001, `连续消息 ${i + 1} · 同一发送者共用一个头像，滚动时头像停靠在这一组的下沿。`, now - 590 + i)), row(30, 10000, '一起把聊天做得简单一些。', now), row(31, 10000, '自己发出的链接：https://example.com/qq-light-theme', now+1), row(32, 10001, '收到的链接：https://example.com/qq-dark-theme', now+2)];
+    const image=row(33,10001,'图片与表情预览',now+3) as any;
+    const src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="#d3e3fd"/><circle cx="160" cy="100" r="55" fill="#0b57d0"/></svg>');
+    image.message=[{type:'image',url:src,file:'preview.svg'},{type:'face',id:14}];chat.messageList.push(image);
     login.status = true;
     document.getElementById('load-view')?.remove();
     setTimeout(() => { simple.nativeSessions = { 'group:20001': { boxed: false }, 'group:20002': { boxed: false }, 'group:20003': { boxed: true }, 'group:20004': { boxed: true } }; simple.nativeStatus = 'ready'; }, 0);

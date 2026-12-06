@@ -10,6 +10,8 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Current State
 
+- 2026-12-05 shared-workspace candidate: canonical WeChat workspace/settings/list/chat bar/composer/viewer/avatars/time/sender-runs/file-drop are reused as generated modules; QQ keeps protocol/segment/outbox adapters and replies. User explicitly requires bidirectional capability union. Version 0.2.0 candidate, production acceptance pending. Native QQ pin/box still requires a kernel bridge or verified wire protocol; WeChat native replies and QQ full-history search remain documented gaps. Read simple-workspace.md before further changes.
+
 - 2026-12-05 personal Web identity is `qq-web`, Q monogram and matching favicon/
   apple/PWA icons. No upstream update/welcome/promotion/telemetry or default author
   API services. Source/license attribution stays in About. Both conversation and

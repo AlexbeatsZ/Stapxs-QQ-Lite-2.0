@@ -1,20 +1,22 @@
 <template>
     <section class="md-chat chat-view" aria-label="聊天">
-        <header class="md-chat-header chat-heading">
-            <button class="md-icon md-back" aria-label="返回会话列表" @click="$emit('back')">
-                <MdIcon :name="'arrow-left'" />
-            </button><img :src="chat.chatInfo.show.avatar" alt=""><button class="md-chat-title" @click="info = !info">
-                <strong>{{ chat.chatInfo.show.name }}</strong><small>{{ chat.chatInfo.show.type === 'group' ? `${chat.chatInfo.info.group_members.length || '…'} 位成员` : '私聊' }}</small>
-            </button><button class="md-icon" aria-label="在聊天中搜索" title="搜索消息"
-                @click="searchOpen = !searchOpen">
-                <MdIcon :name="'magnifying-glass'" />
-            </button><button class="md-icon" aria-label="聊天信息" title="聊天信息"
-                @click="info = !info">
-                <MdIcon :name="'ellipsis-vertical'" />
-            </button>
-        </header>
+        <div ref="headingRoot" />
         <div v-if="searchOpen" class="md-transcript-search">
-            <input v-model="search" aria-label="搜索当前已加载消息" placeholder="搜索当前已加载的消息"><button class="md-icon" aria-label="关闭搜索" @click="searchOpen = false; search = ''">
+            <select v-model="searchKind" aria-label="消息类型">
+                <option value="all">
+                    全部类型
+                </option><option value="text">
+                    文字
+                </option><option value="image">
+                    图片
+                </option><option value="record">
+                    语音
+                </option><option value="video">
+                    视频
+                </option><option value="file">
+                    文件
+                </option>
+            </select><input v-model="search" aria-label="搜索当前已加载消息" placeholder="搜索当前已加载的消息"><button class="md-icon" aria-label="关闭搜索" @click="searchOpen = false; search = '';searchKind='all'">
                 <MdIcon :name="'xmark'" />
             </button>
         </div>
@@ -28,13 +30,13 @@
                 关闭
             </button>
         </div>
-        <div id="msgPan" ref="transcript" class="md-transcript message-region"
+        <div id="msgPan" ref="transcript" class="message-region"
             role="log" aria-label="聊天记录" @scroll="scroll">
-            <div class="md-transcript-inner">
+            <div class="message-list">
                 <div v-if="ui.nowGetHistory" class="md-history-state">
                     <MaterialLoader label="加载聊天记录" />
                 </div>
-                <button v-else-if="ui.canLoadHistory && chat.messageList.length" class="md-history-button" @click="older">
+                <button v-else-if="ui.canLoadHistory && chat.messageList.length" class="load-earlier" @click="older">
                     加载更早的消息
                 </button>
                 <MaterialError v-if="ui.loadHistoryFail" class="md-history-error" message="记录加载失败"
@@ -43,40 +45,46 @@
                     {{ search ? '没有匹配的已加载消息' : '还没有消息，打个招呼吧' }}
                 </p>
                 <template v-for="(run,index) in runs" :key="run.key">
-                    <div v-if="index === 0 || dayOf(run.rows[0].time) !== dayOf(runs[index-1].rows.at(-1).time)" class="md-day">
+                    <div v-if="index === 0 || dayOf(run.rows[0].time) !== dayOf(runs[index-1].rows.at(-1).time)" class="date-marker">
                         <span>{{ dateOf(run.rows[0].time) }}</span>
                     </div>
                     <NoticeBody v-if="run.notice" :data="run.rows[0]" />
-                    <div v-else class="md-sender-run" :class="{own: own(run.sender), group: chat.chatInfo.show.type === 'group'}">
-                        <div v-if="chat.chatInfo.show.type === 'group' && !own(run.sender)" class="md-avatar-rail">
-                            <img :src="getUserAvatar(run.sender.user_id)" :alt="run.sender.card || run.sender.nickname || '群成员'">
+                    <div v-else class="message-run" :class="{'sender-group': chat.chatInfo.show.type === 'group' && !own(run.sender)}">
+                        <div v-if="chat.chatInfo.show.type === 'group' && !own(run.sender)" class="sender-avatar-container">
+                            <img class="message-mini-avatar sender-avatar" :src="getUserAvatar(run.sender.user_id)" :alt="run.sender.card || run.sender.nickname || '群成员'">
                         </div>
                         <div class="md-run-content">
-                            <div v-if="chat.chatInfo.show.type === 'group' && !own(run.sender)" class="md-sender-name">
+                            <div v-if="chat.chatInfo.show.type === 'group' && !own(run.sender)" class="sender-name">
                                 {{ run.sender.card || run.sender.nickname || run.sender.user_id }}
                             </div>
-                            <div v-for="row in run.rows" :key="row.fake_message_id || row.message_id" class="md-message-wrap"
-                                :class="{failed:row.simple_status === 'failed', pending:['queued','sending'].includes(row.simple_status)}">
-                                <div v-if="row.simple_status === 'failed'" class="md-error-heading" role="status">
-                                    <MdIcon :name="'circle-exclamation'" /><span>消息未能发送</span>
-                                </div>
-                                <MsgBody :data="row" @show-menu="(event:any)=>contextMenu(event,row)" @left-move="reply(row)"
-                                    @scroll-to-msg="jump" @image-loaded="imageLoaded" />
-                                <div class="md-message-meta">
-                                    <time>{{ timeOf(row.time) }}</time><MaterialLoader v-if="own(row.sender) && (['queued','sending'].includes(row.simple_status) || row.fake_msg)" label="正在发送" /><span v-else-if="row.simple_status === 'failed'" role="status" title="发送失败"><MdIcon :name="'circle-exclamation'" /></span><span v-else-if="own(row.sender)" title="QQ 已确认发送" aria-label="已发送"><MdIcon :name="'check'" /></span>
-                                </div>
-                                <button v-if="!row.simple_status || row.simple_status === 'sent'" class="md-message-reply md-icon" aria-label="回复这条消息"
-                                    title="回复" @click="reply(row)">
-                                    <MdIcon :name="'reply'" />
-                                </button>
-                                <div v-if="row.simple_status === 'failed'" class="md-failed-controls">
-                                    <span>{{ row.simple_error }}{{ row.simple_after ? '；后续内容尚未发送' : '' }}</span><button class="md-icon" aria-label="恢复未发送内容" title="恢复未发送内容"
-                                        @click="restore(row)">
-                                        <MdIcon :name="'rotate-left'" />
-                                    </button><button class="md-icon" aria-label="移除此失败记录" title="移除此失败记录"
-                                        @click="dismiss(row)">
-                                        <MdIcon :name="'xmark'" />
-                                    </button>
+                            <div v-for="row in run.rows" :key="row.fake_message_id || row.message_id" class="message-row"
+                                :class="own(row.sender)?'is-self':'is-other'">
+                                <div class="message-stack">
+                                    <div class="md-message-wrap bubble" :class="{failed:row.simple_status === 'failed', pending:['queued','sending'].includes(row.simple_status)}">
+                                        <div v-if="row.simple_status === 'failed'" class="md-error-heading" role="status">
+                                            <MdIcon :name="'circle-exclamation'" /><span>消息未能发送</span>
+                                        </div>
+                                        <MsgBody :data="row" type="body" @show-menu="(event:any)=>contextMenu(event,row)"
+                                            @left-move="reply(row)"
+                                            @scroll-to-msg="jump" @image-loaded="imageLoaded" />
+                                        <div class="message-footer md-message-meta">
+                                            <time class="message-time" :datetime="new Date(row.time*1000).toISOString()" :title="formatMessageDateTime(row.time)+'（UTC+8）'"
+                                                :aria-label="'发送时间：'+formatMessageDateTime(row.time)">{{ timeOf(row.time) }}</time><MaterialLoader v-if="own(row.sender) && (['queued','sending'].includes(row.simple_status) || row.fake_msg)" label="正在发送" /><span v-else-if="row.simple_status === 'failed'" role="status" title="发送失败"><MdIcon :name="'circle-exclamation'" /></span><span v-else-if="own(row.sender)" title="QQ 已确认发送" aria-label="已发送"><MdIcon :name="'check'" /></span>
+                                        </div>
+                                        <button v-if="!row.simple_status || row.simple_status === 'sent'" class="md-message-reply md-icon" aria-label="回复这条消息"
+                                            title="回复" @click="reply(row)">
+                                            <MdIcon :name="'reply'" />
+                                        </button>
+                                        <div v-if="row.simple_status === 'failed'" class="md-failed-controls">
+                                            <span>{{ row.simple_error }}{{ row.simple_after ? '；后续内容尚未发送' : '' }}</span><button class="md-icon" aria-label="恢复未发送内容" title="恢复未发送内容"
+                                                @click="restore(row)">
+                                                <MdIcon :name="'rotate-left'" />
+                                            </button><button class="md-icon" aria-label="移除此失败记录" title="移除此失败记录"
+                                                @click="dismiss(row)">
+                                                <MdIcon :name="'xmark'" />
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -84,11 +92,12 @@
                 </template>
             </div>
         </div>
-        <button v-if="!atBottom" class="md-jump-bottom" aria-label="回到最新消息"
+        <button v-if="!atBottom" class="new-messages" aria-label="回到最新消息"
             @click="bottom">
             <MdIcon :name="'arrow-down'" />
         </button>
         <Composer />
+        <div ref="viewerRoot" v-html="viewerMarkup" />
         <ContextMenu v-if="menu" :anchor="menuAnchor" label="消息操作"
             @close="menu=null">
             <button class="md-action" role="menuitem" @click="reply(menu); menu=null">
@@ -104,8 +113,17 @@
 </template>
 <script setup lang="ts">
 import MdIcon from './Icon.vue';
+import {createChatHeading} from './shared/workspace.js';
+import {createAvatarRenderer} from './shared/avatars.js';
+import {icon} from './shared/icons.js';
+import {formatMessageTime,formatMessageDateTime,dateLabel} from './shared/time.js';
+import {createImageViewer} from './shared/image-viewer.js';
+import viewerMarkup from './shared/image-viewer.html?raw';
+import {downloadFile} from '@renderer/function/utils/appUtil';
+import {backend} from '@renderer/runtime/backend';
+
 import {copyMessageText} from './shared/clipboard.js';
-import { computed, ref, watch, nextTick } from 'vue';
+import { computed, ref, watch, nextTick, onMounted, onUnmounted, provide, shallowRef } from 'vue';
 import MsgBody from '@renderer/components/MsgBody.vue';
 import NoticeBody from '@renderer/components/NoticeBody.vue';
 import { useChatStore } from '@renderer/state/chat';
@@ -114,7 +132,7 @@ import { useContactStore } from '@renderer/state/contact';
 import { useUIStore } from '@renderer/state/ui';
 import { copyImageToClipboard } from '@renderer/function/utils/systemUtil';
 import { getUserAvatar } from '@renderer/function/utils/userAvatar';
-import { loadMoreHistoryMessages } from '@renderer/function/utils/appUtil';
+import { loadMoreHistoryMessages, loadHistory } from '@renderer/function/utils/appUtil';
 import { getMsgRawTxt, getImageUrlData } from '@renderer/function/utils/msgUtil';
 import { PopInfo, PopType } from '@renderer/function/base';
 import { messageRuns, visibleOutbox, sessionKey, isBoxed } from './model';
@@ -124,30 +142,49 @@ import Composer from './Composer.vue';
 import ContextMenu from './ContextMenu.vue';
 import MaterialLoader from '@renderer/components/MaterialLoader.vue';
 import MaterialError from '@renderer/components/MaterialError.vue';
-defineEmits<{
+const emit=defineEmits<{
     back: [
     ];
 }>();
+const headingRoot=ref<HTMLElement>(),viewerRoot=ref<HTMLElement>();
+let heading:any,viewer:any;
+const localViewer=shallowRef<any>(null);
+provide('viewer',{viewer:localViewer});
+function imageGallery(){return rows.value.flatMap((row:any)=>row.message?.flatMap((segment:any,index:number)=>segment.type==='image'?[{localId:`${row.message_id}:${index}`,mediaType:'image',mediaUrl:backend.proxyUrl(segment.url||segment.file),createTime:row.time,senderDisplay:row.sender?.card||row.sender?.nickname}]:[])||[]);}
+function openImage(src:string){const gallery=imageGallery(),url=backend.proxyUrl(src);let item=gallery.find((item:any)=>item.mediaUrl===url);if(!item){item={localId:url,mediaType:'image',mediaUrl:url,createTime:Date.now()/1000};gallery.push(item);}viewer?.open(item,gallery);}
+onMounted(()=>{
+    heading=createChatHeading(headingRoot.value!,{icon,onBack:()=>emit('back'),onPin:pin,onSearch:()=>{searchOpen.value=!searchOpen.value;},onMedia:()=>{searchOpen.value=true;searchKind.value='image';},onRefresh:()=>{atBottom.value=true;void loadHistory({...chat.chatInfo.show});},onLatest:bottom,onInfo:()=>{info.value=!info.value;}});
+    viewer=createImageViewer({root:viewerRoot.value!,resolve:(url:string)=>url,gallery:imageGallery,selected:()=>({username:key.value,displayName:chat.chatInfo.show.name}),formatTime:(value:number)=>timeOf(value),requestOriginal:async()=>null,
+        notify:(text:string,error=false)=>{new PopInfo().add(error?PopType.ERR:PopType.INFO,text);},
+        copy:(url:string)=>copyImageToClipboard(()=>getImageUrlData(url).then(data=>data.blob)),
+        download:(_button:any,url:string)=>downloadFile(url,'图片.png',()=>undefined,()=>undefined)});
+    localViewer.value={open:(image:any)=>openImage(image.src),openBySrc:(_list:any,url:string)=>openImage(url)};
+    updateHeading();
+});
+function updateHeading(){if(!heading)return;heading.title.textContent=chat.chatInfo.show.name;heading.subtitle.textContent=chat.chatInfo.show.type==='group'?`${chat.chatInfo.info.group_members.length||'…'} 位成员`:'私聊';createAvatarRenderer((url:string)=>url)(heading.avatar,{username:String(chat.chatInfo.show.id),displayName:chat.chatInfo.show.name,avatarUrl:chat.chatInfo.show.avatar});heading.pin.setAttribute('aria-pressed',String(pinned.value));}
+onUnmounted(()=>{heading?.destroy();viewer?.destroy();});
 const chat = useChatStore(), auth = useAuthStore(), contacts = useContactStore(), ui = useUIStore(), simple = useSimpleStore();
 const menuImage = ref('');
 const menuAnchor=ref({x:0,y:0});
+const searchKind=ref('all');
 const transcript = ref<HTMLElement>(), info = ref(false), searchOpen = ref(false), search = ref(''), atBottom = ref(true), menu = ref<any>(null);
 const key = computed(() => `${auth.loginInfo.uin}:${sessionKey(chat.chatInfo.show)}`);
-const rows = computed(() => [...chat.messageList, ...visibleOutbox(chat.messageList, simple.outbox.filter(x => x.simple_key === key.value))].filter(row => !search.value || getMsgRawTxt(row).toLowerCase().includes(search.value.toLowerCase())).sort((a, b) => a.time - b.time));
+const rows = computed(() => [...chat.messageList, ...visibleOutbox(chat.messageList, simple.outbox.filter(x => x.simple_key === key.value))].filter(row => (!search.value || getMsgRawTxt(row).toLowerCase().includes(search.value.toLowerCase())) && (searchKind.value==='all'||row.message?.some((segment:any)=>segment.type===searchKind.value))).sort((a, b) => a.time - b.time));
 const runs = computed(() => messageRuns(rows.value));
 const nativeKey = computed(() => sessionKey(chat.chatInfo.show));
 const pinned = computed(() => pinnedSession(Number(chat.chatInfo.show.id), chat.chatInfo.show.type));
 const boxed = computed(() => { const item = contacts.userList.find(x => String(x.group_id) === String(chat.chatInfo.show.id)) || { group_id: chat.chatInfo.show.id }; const native = simple.nativeSessions[nativeKey.value]?.boxed; return isBoxed({ ...item, ...(typeof native === 'boolean' ? { is_in_group_box: native } : {}) }, simple.overrides); });
 const own = (sender: any) => String(sender?.user_id) === String(auth.loginInfo.uin);
 const dayOf = (time: number) => Math.floor((Number(time) + 8 * 3600) / 86400);
-const dateOf = (time: number) => new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai' }).format(new Date(time * 1000));
-const timeOf = (time: number) => new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(new Date(time * 1000));
+const dateOf=dateLabel;
+const timeOf=formatMessageTime;
 async function pin() { try {
     await toggleSessionPin(Number(chat.chatInfo.show.id), chat.chatInfo.show.type as 'user' | 'group');
 }
 catch (error) {
     new PopInfo().add(PopType.ERR, error instanceof Error ? error.message : String(error));
 } }
+watch(()=>[chat.chatInfo.show.name,chat.chatInfo.show.avatar,chat.chatInfo.info.group_members.length,pinned.value],updateHeading);
 function bottom() { atBottom.value = true; const el = transcript.value; if (el)
     el.scrollTop = el.scrollHeight; }
 function scroll() { const el = transcript.value; if (el)
@@ -163,7 +200,7 @@ function older() { if (ui.nowGetHistory)
     ui.nowGetHistory = false; }
 function imageLoaded() { if (atBottom.value)
     bottom(); }
-function reply(row: any) { simple.draft(key.value).reply = row; nextTick(() => document.getElementById('main-input-ex')?.focus()); }
+function reply(row: any) { simple.draft(key.value).reply = row; nextTick(() => document.getElementById('messageInput')?.focus()); }
 function contextMenu(event: any, row: any) { menuAnchor.value={x:event.x,y:event.y};menuImage.value = event.target instanceof HTMLImageElement && event.target.name !== 'avatar' ? event.target.src : ''; menu.value = row; }
 function jump(id: any) { const el = document.getElementById('chat-' + id); if (el) {
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -183,8 +220,8 @@ function restore(row: any) { const current = simple.draft(key.value); if (curren
     new PopInfo().add(PopType.INFO, '输入框已有草稿，请先发送或保存当前内容');
     return;
 } if (row.simple_recover)
-    simple.drafts.set(key.value, row.simple_recover); dismiss(row); nextTick(() => document.getElementById('main-input-ex')?.focus()); }
-watch(key, () => { info.value = false; search.value = ''; searchOpen.value = false; atBottom.value = true; anchor = null; nextTick(bottom); });
+    simple.drafts.set(key.value, row.simple_recover); dismiss(row); nextTick(() => document.getElementById('messageInput')?.focus()); }
+watch(key, () => { info.value = false; search.value = ''; searchOpen.value = false;searchKind.value='all';viewer?.close(); atBottom.value = true; anchor = null; nextTick(bottom); });
 watch(() => [rows.value.length, ui.nowGetHistory] as const, async () => { await nextTick(); const el = transcript.value; if (anchor && !ui.nowGetHistory && el) {
     el.scrollTop = anchor.top + el.scrollHeight - anchor.height;
     anchor = null;

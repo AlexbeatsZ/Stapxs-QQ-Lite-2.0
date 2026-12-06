@@ -36,8 +36,8 @@ test('single submit waits for each native file boundary in author order',async()
     assert.equal(runtime.busyKeys.value.size,0)
 })
 
-const attachmentFunctions=['add','picked','paste','drop'].map(name=>ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text===name).getText(ast)).join('\n')
-const attachmentModule=ts.transpileModule(`export default runtime=>{const {uuid,draft,error,insert,nextTick,input,attachmentReference,URL,dragging}=runtime;${attachmentFunctions};return {add,picked,paste,drop}}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
+const attachmentFunctions=['add','paste'].map(name=>ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text===name).getText(ast)).join('\n')
+const attachmentModule=ts.transpileModule(`export default runtime=>{const {uuid,draft,error,insert,nextTick,input,attachmentReference,URL,dragging}=runtime;${attachmentFunctions};return {add,paste}}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
 async function attachmentSetup(){
     const draft={value:{text:'',files:[]}},error={value:''},dragging={value:true}
     const runtime={uuid,draft,error,dragging,insert:token=>draft.value.text+=token,nextTick:fn=>fn(),input:{value:{focus(){ /* no browser input in this test */ }}},attachmentReference:(()=>{let i=0;return file=>`[[${file.type.startsWith('image/')?'picture':'file'} ${++i}]]`})(),URL:{createObjectURL:file=>`blob:${file.name}`}}
@@ -45,8 +45,8 @@ async function attachmentSetup(){
     return {draft,error,dragging,...handlers}
 }
 test('HTTP file picker stages attachments and can select the same file again',async()=>{
-    const {picked,draft}=await attachmentSetup(),file=new File(['image'],'image.png',{type:'image/png'}),target={files:[file],value:'image.png'}
-    picked({target});picked({target})
+    const {add,draft}=await attachmentSetup(),file=new File(['image'],'image.png',{type:'image/png'}),target={files:[file],value:'image.png'}
+    add([...target.files]);target.value='';add([...target.files]);target.value=''
     assert.equal(target.value,'');assert.equal(draft.value.files.length,2)
     assert.notEqual(draft.value.files[0].id,draft.value.files[1].id)
     assert.equal(draft.value.files[0].url,'blob:image.png')
@@ -59,10 +59,10 @@ test('HTTP paste stages images with accompanying text and leaves ordinary text p
     paste({clipboardData:{files:[new File(['image'],'clipboard.png',{type:'image/png'})],getData:()=> 'caption '},preventDefault(){prevented++}})
     assert.equal(prevented,1);assert.equal(draft.value.files.length,1);assert.equal(draft.value.text,'caption [[picture 1]]')
 })
-test('HTTP drop stages images and files and clears its drop overlay',async()=>{
-    const {drop,draft,dragging}=await attachmentSetup()
-    drop({dataTransfer:{items:[],files:[new File(['image'],'drop.png',{type:'image/png'}),new File(['text'],'note.txt',{type:'text/plain'})]}})
-    assert.equal(dragging.value,false);assert.equal(draft.value.files.length,2)
+test('HTTP file staging preserves image/file order for the shared drop controller',async()=>{
+    const {add,draft}=await attachmentSetup()
+    add([new File(['image'],'drop.png',{type:'image/png'}),new File(['text'],'note.txt',{type:'text/plain'})])
+    assert.equal(draft.value.files.length,2)
     assert.equal(draft.value.text,'[[picture 1]][[file 2]]')
 })
 test('HTTP stream preparation creates a UUID and keeps the large-file streaming path',async()=>{

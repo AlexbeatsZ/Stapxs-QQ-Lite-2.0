@@ -210,3 +210,51 @@ Vue menu focus must wait for the visibility update to commit (a second nextTick
 in placement). Focusing while visibility:hidden is still applied can silently
 fail. Browser acceptance must inspect activeElement immediately after opening;
 locator.press on a menuitem itself focuses it and can mask this failure.
+
+
+## Shared workspace and bidirectional parity (2026-12-05)
+
+The UI is a union of QQ and WeChat general capabilities. WeChat's current
+presentation is the common baseline, and QQ-only general interactions must also
+flow back into that common source. A missing backend capability is a tracked
+protocol gap; never delete an existing QQ feature to hide it.
+
+The canonical Akasha frontend now owns workspace.js (rail/list/settings/chat bar),
+composer-ui.js (composer/menus/staged cards), image-viewer.js and its real markup,
+avatars, sender-run boundaries, fixed UTC+8 clocks, file drop and existing editor,
+icons/loading/error/styles. The sync script generates repository-owned ES modules
+and scoped CSS. Vue renders its QQ segment bodies and projects protocol state into
+those shared components. Shared DOM sits in dedicated Vue-owned mounts so teardown
+and hot reload never remove Vue fragment markers. Re-review both docs/design
+before refreshing; transport, native ownership and async behavior remain separate.
+
+The contact dropdown appears only in Contacts: All, Private, Group, Official &
+Service. The last category currently has no QQ provider data. Messages always
+show all supported conversation types; collection remains a nested list. The rail
+shows account avatar, settings and connection with the same typography. QQ's
+connection opens its real connection settings; WeChat's opens its private Docker
+desktop. Existing QQ reply segments, local pin/collection and exact-ID outbox stay.
+
+The new QQ workspace previously passed no imageListHeader to MsgBody; imgClick
+silently did nothing. It now provides the actual shared viewer and a single-image
+fallback, with gallery/rotate/zoom/copy/download. Built-in face images retain 24px
+inline geometry instead of inheriting large chat-image sizing. Every message has
+persistent HH:mm, full UTC+8 date/time title and an accessible sending-time label.
+
+### Native QQ backend investigation
+
+ROG still runs SnowLuma 2.2.1-node. On 2026-12-05 its source and the available
+2.4.2 source were examined. get_recent_contact is deliberately an empty placeholder;
+the hook client exports packets/login/receipt operations, not a QQ kernel service
+invocation. Adding OneBot action names alone cannot implement native session state.
+The inspected kernel-based implementation exposes getRecentContactListSnapShot and
+setContactListTop on NodeIKernelRecentContactService; SnowLuma has no equivalent
+bridge. Group collection has no verified field/action in either inspected public
+contract; do not substitute message masks/mute state or invent a protobuf command.
+
+SnowLuma's checked-in license permits non-public personal modifications but requires
+written permission for public modified distributions. A usable self-use fork must
+therefore remain private and needs a QQ kernel bridge or verified wire protocol,
+read-back checks, account isolation and deployment acceptance. No gateway restart,
+login change, metadata write or public derivative was performed by this audit.
+WeChat native reply and QQ whole-history search remain separate backend gaps.

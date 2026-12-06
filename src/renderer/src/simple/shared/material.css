@@ -1,4 +1,4 @@
-/* Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-04 (stable base 69a1f1b).
+/* Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-05 (shared workspace/composer/viewer).
 Refresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.
 Only selectors are scoped; component values and loader geometry are reused. */
 /* MD3 tonal surfaces and expressive motion; chat proportions follow Telegram Web A.
@@ -24,7 +24,7 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .ui-icon.material-icon { stroke:none; fill:currentColor; }
 .qq-workspace { grid-template-columns:80px clamp(300px,25vw,370px) minmax(0,1fr); gap:0; background:var(--color-card-1); }
 .qq-workspace .rail { min-width:80px; padding:22px 4px 18px; background:var(--color-card-1); gap:8px; }
-.qq-workspace .brand-mark { width:46px; height:46px; margin:0 0 22px; border-radius:17px; background:var(--color-main); color:var(--color-font-r); font-size:23px; font-weight:600; }
+.qq-workspace .brand-mark { width:46px; height:46px; margin:0 0 22px; border-radius:17px; background:var(--color-main); color:var(--color-font-r); font-size:28px; font-weight:650; line-height:1; }
 .qq-workspace .rail-button { width:72px; gap:4px; margin:0 0 10px; padding:0 4px; overflow:visible; }
 .qq-workspace .rail-icon { width:60px; height:32px; padding:4px 18px; border-radius:24px; color:var(--color-font-1); }
 .qq-workspace .rail-button.is-active .rail-icon { background:var(--md-primary-container); color:var(--md-on-container); }
@@ -389,3 +389,35 @@ Only selectors are scoped; component values and loader geometry are reused. */
 
 .qq-workspace .md-error-message>.md-failed-content { grid-column:1/-1; margin:10px 0 0; font-size:14px; white-space:pre-wrap; }
 .qq-workspace .md-failed-content .message-media { margin:0 0 6px; max-width:100%; }
+
+/* Shared qq-web menu dimensions and behavior, adapted to the WeChat tokens. */
+.qq-workspace .md-context-menu { position:fixed; z-index:200; min-width:184px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; box-sizing:border-box; padding:6px; border-radius:12px; background:var(--color-card-2); color:var(--color-font); box-shadow:0 4px 14px #0003,0 1px 4px #0002; transform-origin:top left; animation:context-menu-in .16s var(--md-easing); }
+.qq-workspace .md-context-action { display:flex; align-items:center; gap:12px; width:100%; min-height:42px; padding:10px 12px; border:0; border-radius:8px; background:transparent; color:inherit; text-align:left; font:inherit; font-size:14px; }
+.qq-workspace .md-context-action .ui-icon { flex:none; width:20px; height:20px; color:var(--color-font-1); }
+.qq-workspace .md-context-action:hover:not(:disabled),.qq-workspace .md-context-action:focus-visible { background:color-mix(in srgb,var(--color-font) 8%,transparent); }
+.qq-workspace .md-context-action:focus-visible { outline:2px solid var(--color-main); outline-offset:-2px; }
+.qq-workspace .md-context-action:disabled { opacity:.45; }
+@keyframes context-menu-in { from { opacity:0; scale:.96; } to { opacity:1; scale:1; } }
+@media (prefers-reduced-motion:reduce) { .qq-workspace .md-context-menu { animation:none; } }
+
+/* The shared rail uses one typography and hit-target contract for settings and
+   connection status. Account identity is supplied by each protocol adapter. */
+.qq-workspace .rail .account-avatar {display:grid;place-items:center;flex:none;padding:0;overflow:hidden;background:var(--md-primary-container);color:var(--md-on-container);border:0;}
+.qq-workspace .account-avatar .avatar-image {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.qq-workspace .rail .rail-status {display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 10px;padding:0 4px;font:inherit;}
+.qq-workspace .rail-status .rail-icon {display:flex;align-items:center;justify-content:center;}
+.qq-workspace .rail-status .rail-label {font-size:11px;font-weight:500;line-height:20px;}
+.qq-workspace .rail-status .status-dot {width:8px;height:8px;flex:none;margin:0;}
+.qq-workspace .conversation-section {display:flex;align-items:center;gap:8px;width:100%;min-height:40px;border:0;border-radius:12px;padding:8px 12px;background:transparent;color:var(--color-font-2);font:inherit;font-size:12px;text-align:left;}
+.qq-workspace .conversation-section .ui-icon {width:18px;height:18px;}
+.qq-workspace .collection-entry {display:flex;gap:12px;align-items:center;}
+@media(max-width:700px){.qq-workspace .rail .rail-status {display:none;}.qq-workspace .rail .account-avatar {display:none;}}
+
+.qq-workspace .conversation-item > .avatar {margin:0;}
+
+.qq-workspace .composer-reply {display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px 14px;border-radius:20px;background:var(--color-card);color:var(--color-font);font-size:12px;}
+.qq-workspace .composer-reply>span {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.qq-workspace .composer-reply[hidden] {display:none;}
+
+/* Message time is persistent on every content kind, including outgoing rows. */
+.qq-workspace .bubble>.message-footer .message-time,.qq-workspace .message-row.is-self .message-time {display:inline-block;visibility:visible;opacity:1;font:500 11px/18px Roboto,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--color-font-1);}

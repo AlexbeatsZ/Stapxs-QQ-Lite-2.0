@@ -11,43 +11,6 @@
     --md-state: color-mix(in srgb,var(--color-main) 8%,transparent);
     font-family: Roboto,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei UI",sans-serif;
 }
-.qq-workspace .md-rail .rail-button { display:flex; min-height:0; }
-.qq-workspace .md-rail .rail-icon>i { position:absolute; right:12px; top:3px; width:7px; height:7px; border-radius:50%; background:var(--color-danger); }
-.qq-workspace .md-rail .md-account-button { display:grid; place-items:center; width:44px; min-height:44px; padding:0; border-radius:50%; }
-.qq-workspace .md-account-button .md-account { margin:0; }
-.qq-workspace .md-sidebar { border-right:0; }
-.qq-workspace .md-list-title { flex-shrink:0; justify-content:space-between; }
-.qq-workspace .md-list-title h1 { display:flex; gap:6px; align-items:center; }
-.qq-workspace .md-contact { grid-template-columns:52px minmax(0,1fr); }
-.qq-workspace .md-contact>img { width:52px; height:52px; }
-.qq-workspace .md-main { padding:0; }
-.qq-workspace .md-chat { border-radius:0; background:var(--color-card-1); }
-.qq-workspace .md-chat-header { position:relative; top:auto; left:auto; transform:none; margin:16px auto 0; flex-shrink:0; z-index:2; border:0; }
-.qq-workspace .md-chat-header .md-chat-title { padding:4px; }
-.qq-workspace .md-transcript { padding-top:22px; padding-bottom:20px; }
-.qq-workspace .md-message-wrap { background:var(--md-bubble); box-shadow:0 1px 2px var(--color-shader); }
-.qq-workspace .md-sender-run.own .md-message-wrap { background:var(--md-self); }
-.qq-workspace .md-composer-area { background:linear-gradient(transparent,rgba(var(--color-card-1-rgb),.95) 36%); padding-bottom:12px; }
-.qq-workspace .md-compose-shell { background:var(--color-card); box-shadow:0 2px 12px var(--color-shader); }
-.qq-workspace .md-compose-shell:focus-within { box-shadow:0 0 0 2px color-mix(in srgb,var(--color-main) 45%,transparent),0 2px 12px var(--color-shader); }
-.qq-workspace .md-send { background:var(--md-primary-container)!important; color:var(--md-on-container)!important; }
-.qq-workspace .md-send .material-loader { color:inherit; }
-.qq-workspace .md-completions { background:var(--color-card); }
-.qq-workspace .md-loader { display:inline-grid; width:28px; height:28px; }
-.qq-workspace .md-message-meta .md-loader { width:16px; height:16px; color:inherit; }
-.qq-workspace .md-send .md-loader { width:22px; height:22px; }
-.qq-workspace .md-context-mask { user-select:text; }
-.qq-workspace .md-transcript-search { margin-top:8px; }
-@media(max-width:700px) {
-    .qq-workspace .md-main { display:block; }
-    .qq-workspace .md-rail { z-index:10; }
-    .qq-workspace .md-rail .md-account-button { display:grid; }
-    .qq-workspace .md-account-button .md-account { display:block; }
-    .qq-workspace .md-chat-header { position:relative; top:auto; left:auto; transform:none; margin:0; width:100%; height:68px; min-height:68px; border-radius:0; }
-    .qq-workspace .md-transcript { padding-top:12px; padding-bottom:16px; }
-    .qq-workspace .md-context-mask { z-index:30; }
-}
-
 /* Stapxs' outgoing-message renderer uses inverse white with !important.
    Tonal MD3 bubbles need the same readable link semantic on either side. */
 .qq-workspace { --md-link:var(--md-on-container); }
@@ -100,7 +63,7 @@
     color:var(--md-on-error-container);
     box-shadow:none;
 }
-.qq-workspace .md-sender-run.own .md-message-wrap:is(.failed,:has(.md-image-error)) {border-radius:22px 22px 6px 22px!important;}
+.qq-workspace .message-row.is-self .md-message-wrap:is(.failed,:has(.md-image-error)) {border-radius:22px 22px 6px 22px!important;}
 .qq-workspace .md-message-wrap:is(.failed,:has(.md-image-error))>.message {padding:0!important;}
 .qq-workspace .md-message-wrap:is(.failed,:has(.md-image-error)) .md-image-error {
     display:grid;

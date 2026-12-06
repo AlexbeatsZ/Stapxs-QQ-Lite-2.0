@@ -1,5 +1,5 @@
 /* eslint-disable */
-/* Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-04 (stable base 69a1f1b).
+/* Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-05 (shared workspace/composer/viewer).
 Refresh with scripts/sync-wechat-ui.mjs after reviewing both design documents. */
 "use strict";
 

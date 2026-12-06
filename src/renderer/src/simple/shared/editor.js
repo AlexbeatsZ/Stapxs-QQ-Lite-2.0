@@ -1,5 +1,5 @@
 /* eslint-disable */
-/* Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-04 (stable base 69a1f1b).
+/* Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-05 (shared workspace/composer/viewer).
 Refresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.
 Vue adapter adds AbortController teardown and exposes the native insertion transaction. */
 import {attachmentOccurrences, attachmentCompletion, bracketEdit} from './composer.js';
@@ -126,8 +126,7 @@ function createComposerEditor({input, highlight, popup, files, reference, onChan
   });
   listen(input, "select", () => { if (!applying) refresh(); });
   listen(input.ownerDocument, "selectionchange", () => { if (!applying && document.activeElement === input) refresh(); });
-  return {refresh, close, destroy() {controller.abort(); close();},
-      insert(text) {const from=input.selectionStart, to=input.selectionEnd; apply({from,to,insert:text,anchor:from+text.length,head:from+text.length});}};
+  return {destroy() {controller.abort(); close();}, refresh, close, insert(text) {const from=input.selectionStart,to=input.selectionEnd;apply({from,to,insert:text,anchor:from+text.length,head:from+text.length});}};
 }
 
 export {createComposerEditor};

@@ -1,0 +1,20 @@
+  <dialog id="imageDialog" class="image-dialog" aria-label="图片查看器">
+    <div class="viewer-info"><span id="imageInfo"></span><span id="imageDimensions"></span></div>
+    <p id="imageOriginalStatus" class="viewer-original-status" role="status" hidden></p>
+    <button id="closeImage" class="viewer-close" type="button" aria-label="关闭图片查看器" title="关闭（Esc）" data-icon="close"></button>
+    <div id="imageStage" class="viewer-stage"><img id="imagePreview" alt="图片预览" draggable="false"><span id="imageStatus" role="status"></span></div>
+    <div class="viewer-bar" role="toolbar" aria-label="图片操作">
+      <button id="imagePrevious" type="button" aria-label="上一张图片" title="上一张（←）" data-icon="back"></button>
+      <button id="imageRotateLeft" type="button" aria-label="向左旋转" title="向左旋转" data-icon="rotateLeft"></button>
+      <span class="viewer-divider"></span>
+      <button id="imageZoomOut" type="button" aria-label="缩小图片" title="缩小（−）" data-icon="zoomOut"></button>
+      <button id="imageReset" type="button" aria-label="重置图片视图" title="适应窗口 / 重置（0）" data-icon="fit"></button>
+      <button id="imageZoomIn" type="button" aria-label="放大图片" title="放大（+）" data-icon="zoomIn"></button>
+      <button id="imageDownload" type="button" aria-label="下载图片" title="下载图片" data-icon="download"></button>
+      <button id="imageOriginal" type="button" hidden>获取原图</button>
+      <button id="imageCopy" type="button" aria-label="复制图片" title="复制图片" data-icon="copy"></button>
+      <span class="viewer-divider"></span>
+      <button id="imageRotateRight" type="button" aria-label="向右旋转" title="向右旋转" data-icon="rotateRight"></button>
+      <button id="imageNext" type="button" aria-label="下一张图片" title="下一张（→）" data-icon="next"></button>
+    </div>
+  </dialog>
