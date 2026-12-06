@@ -10,7 +10,7 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Current State
 
-- 2026-12-05 shared-workspace candidate: canonical WeChat workspace/settings/list/chat bar/composer/viewer/avatars/time/sender-runs/file-drop are reused as generated modules; QQ keeps protocol/segment/outbox adapters and replies. User explicitly requires bidirectional capability union. Version 0.2.0 candidate, production acceptance pending. Native QQ pin/box still requires a kernel bridge or verified wire protocol; WeChat native replies and QQ full-history search remain documented gaps. Read simple-workspace.md before further changes.
+- 2026-12-05 shared-workspace 0.2.0 is deployed on ROG from code `286987e`, image `stapxs-qq-lite:shared-workspace-20261205.1-286987e`, bundle `main-SXpFSP5e.js`. Common workspace/settings/list/chat bar/composer/viewer/avatars/time/sender-runs/file-drop are generated from WeChat; QQ keeps protocol/segment/outbox/reply adapters. General capabilities take the union in both directions. Real production image opens (1070×1058), reply/focus/cancel, contact-only filter, private filtering and zero QQ script errors verified. Release `qq-web-v0.2.0` has the 51,725,195-byte Web ZIP. Native pin/box needs a kernel bridge or verified wire protocol; WeChat native replies and QQ full-history search remain gaps. Read simple-workspace.md.
 
 - 2026-12-05 personal Web identity is `qq-web`, Q monogram and matching favicon/
   apple/PWA icons. No upstream update/welcome/promotion/telemetry or default author
@@ -36,7 +36,7 @@ that integration. This requirement was confirmed on 2026-11-16.
 - Canonical repository is `AlexbeatsZ/Stapxs-QQ-Lite-2.0`. `main` integrates
   the image clipboard repair from `500d121`/`65bec78` (upstream PR #420),
   on top of download repair `25bacc8` and production integration `67a0a86`.
-- 2026-12-05 ROG production runs source `898c9fc` in
+- Prior 2026-12-05 ROG production ran source `898c9fc` in
   `stapxs-qq-lite:qq-web-20261205-898c9fc`, container `stapxs-qq`,
   loopback binding `127.0.0.1:8081 -> 8080`, `unless-stopped`, healthy,
   zero restarts and relay enabled. Active bundle is `main-DyMCu-3H.js`.
@@ -44,7 +44,7 @@ that integration. This requirement was confirmed on 2026-11-16.
   emoji/health checks pass; primary-account authenticated read-only relay check
   passes. SnowLuma identity and start time `2026-11-28T06:05:40.049159291Z`
   unchanged. User explicitly declined secondary-account timeout work.
-- Published Web prerelease: `qq-web-v0.1.1`, source `898c9fc`, asset
+- Previous Web prerelease: `qq-web-v0.1.1`, source `898c9fc`, asset
   `qq-web-0.1.1.zip` (51,718,628 bytes; local emoji bundled). Previous source
   `398ee64` is stopped as `stapxs-qq-rollback-20261205-qq-web-focus`; earlier
   fallback containers remain. Temporary runtime env/archive/candidates/scripts
