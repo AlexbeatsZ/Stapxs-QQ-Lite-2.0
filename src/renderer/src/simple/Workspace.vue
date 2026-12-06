@@ -23,6 +23,10 @@
             <button class="md-action" role="menuitem" @click="open(context); context=null">
                 <MdIcon name="chat" />打开聊天
             </button>
+            <button v-if="view === 'recent'" class="md-action" role="menuitem"
+                @click="removeConversation(context)">
+                <MdIcon name="xmark" />删除对话
+            </button>
             <button class="md-action" role="menuitem" @click="pin(context)">
                 <MdIcon name="pin" />{{ pinned(context)?'取消置顶':'置顶' }}
             </button>
@@ -88,10 +92,10 @@ const sessions = computed(() => {
     const map = new Map<string, any>();
     for (const item of [...contacts.userList.filter(x => pinned(x)), ...contacts.baseOnMsgList.values()])
         map.set(keyOf(item), { ...all.value.find(x => keyOf(x) === keyOf(item)), ...item });
-    return [...map.values()].sort((a, b) => Number(pinned(b)) - Number(pinned(a)) || Number(b.time || 0) - Number(a.time || 0));
+    return [...map.values()].filter(item => (!item.group_id || !contacts.readyLists.has('group') || contacts.userList.some(row => row.group_id === item.group_id)) && !simple.conversationHidden(visibilityItem(item))).sort((a, b) => Number(pinned(b)) - Number(pinned(a)) || Number(b.time || 0) - Number(a.time || 0));
 });
 const groups = computed(() => all.value.filter(x => x.group_id && !x.user_id));
-const boxContacts = computed(() => groups.value.filter(boxed));
+const boxContacts = computed(() => groups.value.filter(item => boxed(item) && (view.value !== 'recent' || !simple.conversationHidden(visibilityItem(item)))));
 function match(item: any) { const q = search.value.trim().toLowerCase(); return !q || `${item.nickname || ''} ${item.remark || ''} ${item.group_name || ''} ${item.user_id || item.group_id}`.toLowerCase().includes(q); }
 const sections = computed(() => {
     if (view.value === 'recent' && collectionOpen.value)
@@ -147,7 +151,9 @@ function selected(item: any) { return chat.chatInfo.show.type === (item.user_id 
 function preview(item: any) { return item.raw_msg_base || item.raw_msg || (item.user_id ? item.longNick || '点击开始聊天' : `${item.member_count || ''}${item.member_count ? ' 位成员' : '群聊'}`); }
 function formatTime(time: any) { if (!time)
     return ''; const date = new Date(Number(time) < 1e12 ? Number(time) * 1000 : Number(time)); return new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(date); }
-function open(item: any) { const id = item.user_id || item.group_id; simple.mobileChat = true; if (selected(item))
+function visibilityItem(item: any) { return {username:keyOf(item),lastTimestamp:Number(item.time || 0) > 1e12 ? Number(item.time) / 1000 : Number(item.time || 0),lastMessageId:item.message_id || ''}; }
+function removeConversation(item: any) { simple.hideConversation(visibilityItem(item)); if(selected(item)) {chat.chatInfo.show.id=0;simple.mobileChat=false;} context.value=null; }
+function open(item: any) { simple.showConversation(keyOf(item)); const id = item.user_id || item.group_id; simple.mobileChat = true; if (selected(item))
     return; contacts.baseOnMsgList.set(Number(id), item); if (item.new_msg) {
     item.new_msg = false;
     contacts.newMsgCount = Math.max(0, contacts.newMsgCount - 1);

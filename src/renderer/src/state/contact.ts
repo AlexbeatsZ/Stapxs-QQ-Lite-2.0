@@ -9,6 +9,7 @@ export const useContactStore = defineStore('contact', () => {
     const baseOnMsgList = reactive(new Map<number, UserFriendElem & UserGroupElem>())
     const onMsgList = shallowRef<(UserFriendElem & UserGroupElem)[]>([])
     const newMsgCount = ref(0)
+    const readyLists = reactive(new Set<string>())
     const pendingLists = reactive(new Set<string>())
     const listError = ref('')
     const listTimers = new Map<string, ReturnType<typeof setTimeout>>()
@@ -28,6 +29,7 @@ export const useContactStore = defineStore('contact', () => {
     const systemNoticesList = shallowRef<Record<string, any> | undefined>(undefined)
 
     return {
+        readyLists,
         pendingLists,
         listError,
         beginList,

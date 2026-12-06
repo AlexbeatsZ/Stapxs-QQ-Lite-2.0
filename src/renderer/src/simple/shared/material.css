@@ -266,12 +266,12 @@ Only selectors are scoped; component values and loader geometry are reused. */
 
 /* Inert text backdrop: the textarea still owns editing, IME and selection. */
 .qq-workspace .composer-editor { position:relative; flex:1; min-width:0; margin:10px 0; }
-.qq-workspace .composer textarea,.qq-workspace .composer-highlight { box-sizing:border-box; font:inherit; font-size:14px; line-height:24px; letter-spacing:normal; padding:0 10px; tab-size:4; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
+.qq-workspace .composer textarea,.qq-workspace .composer-highlight { box-sizing:border-box; font:inherit; font-size:14px; line-height:24px; letter-spacing:normal; word-spacing:normal; text-autospace:no-autospace; font-kerning:none; font-variant-ligatures:none; text-indent:0; text-transform:none; padding:0 10px; tab-size:4; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
 .qq-workspace .composer textarea { position:relative; display:block; width:100%; min-height:24px; max-height:120px; margin:0; color:transparent; -webkit-text-fill-color:transparent; caret-color:var(--color-font); overflow-y:auto; }
 .qq-workspace .composer textarea::placeholder { color:var(--color-font-2); -webkit-text-fill-color:var(--color-font-2); }
 .qq-workspace .composer textarea::selection { background:rgba(100,160,255,.3); }
 .qq-workspace .composer-highlight { position:absolute; inset:0; height:100%; margin:0; border:0; overflow:hidden; color:var(--color-font); pointer-events:none; }
-.qq-workspace .composer-highlight mark { color:var(--color-main); background:color-mix(in srgb,var(--color-main) 10%,transparent); border-radius:4px; }
+.qq-workspace .composer-highlight mark { font:inherit; letter-spacing:inherit; padding:0; margin:0; border:0; color:var(--color-main); background:color-mix(in srgb,var(--color-main) 10%,transparent); border-radius:4px; }
 .qq-workspace .reference-suggestions { position:absolute; left:20px; right:20px; bottom:calc(100% - 8px); z-index:15; padding:6px; max-height:min(280px,38vh); overflow:auto; overscroll-behavior:contain; border-radius:20px; background:var(--color-card); box-shadow:0 5px 24px var(--color-shader); border:1px solid var(--md-outline-variant); }
 .qq-workspace .reference-option { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; text-align:left; border-radius:14px; background:transparent; }
 .qq-workspace .reference-option[aria-selected="true"],.qq-workspace .reference-option:hover { background:var(--md-primary-container); }

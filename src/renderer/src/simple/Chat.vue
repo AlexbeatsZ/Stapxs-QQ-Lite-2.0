@@ -31,7 +31,7 @@
             </button>
         </div>
         <div id="msgPan" ref="transcript" class="message-region"
-            role="log" aria-label="聊天记录" @scroll="scroll">
+            role="log" aria-label="聊天记录" data-scroll-owner="transcript">
             <div class="message-list">
                 <div v-if="ui.nowGetHistory" class="md-history-state">
                     <MaterialLoader label="加载聊天记录" />
@@ -48,7 +48,7 @@
                     <div v-if="index === 0 || dayOf(run.rows[0].time) !== dayOf(runs[index-1].rows.at(-1).time)" class="date-marker">
                         <span>{{ dateOf(run.rows[0].time) }}</span>
                     </div>
-                    <NoticeBody v-if="run.notice" :data="run.rows[0]" />
+                    <NoticeBody v-if="run.notice" :data-message-id="String(run.rows[0].fake_message_id || run.rows[0].message_id)" :data="run.rows[0]" />
                     <div v-else class="message-run" :class="{'sender-group': chat.chatInfo.show.type === 'group' && !own(run.sender)}">
                         <div v-if="chat.chatInfo.show.type === 'group' && !own(run.sender)" class="sender-avatar-container">
                             <img class="message-mini-avatar sender-avatar" :src="getUserAvatar(run.sender.user_id)" :alt="run.sender.card || run.sender.nickname || '群成员'">
@@ -58,7 +58,7 @@
                                 {{ run.sender.card || run.sender.nickname || run.sender.user_id }}
                             </div>
                             <div v-for="row in run.rows" :key="row.fake_message_id || row.message_id" class="message-row"
-                                :class="own(row.sender)?'is-self':'is-other'">
+                                :class="own(row.sender)?'is-self':'is-other'" :data-message-id="String(row.fake_message_id || row.message_id)">
                                 <div class="message-stack">
                                     <div class="md-message-wrap bubble" :class="{failed:row.simple_status === 'failed', pending:['queued','sending'].includes(row.simple_status)}">
                                         <div v-if="row.simple_status === 'failed'" class="md-error-heading" role="status">
@@ -113,6 +113,7 @@
 </template>
 <script setup lang="ts">
 import MdIcon from './Icon.vue';
+import {createTranscriptScroller, type TranscriptScroller} from './shared/transcript-scroll.js';
 import {createChatHeading} from './shared/workspace.js';
 import {createAvatarRenderer} from './shared/avatars.js';
 import {icon} from './shared/icons.js';
@@ -148,21 +149,24 @@ const emit=defineEmits<{
 }>();
 const headingRoot=ref<HTMLElement>(),viewerRoot=ref<HTMLElement>();
 let heading:any,viewer:any;
+let scroller:TranscriptScroller|undefined, savedPosition:any, needsLatest=true;
 const localViewer=shallowRef<any>(null);
 provide('viewer',{viewer:localViewer});
 function imageGallery(){return rows.value.flatMap((row:any)=>row.message?.flatMap((segment:any,index:number)=>segment.type==='image'?[{localId:`${row.message_id}:${index}`,mediaType:'image',mediaUrl:backend.proxyUrl(segment.url||segment.file),createTime:row.time,senderDisplay:row.sender?.card||row.sender?.nickname}]:[])||[]);}
 function openImage(src:string){const gallery=imageGallery(),url=backend.proxyUrl(src);let item=gallery.find((item:any)=>item.mediaUrl===url);if(!item){item={localId:url,mediaType:'image',mediaUrl:url,createTime:Date.now()/1000};gallery.push(item);}viewer?.open(item,gallery);}
 onMounted(()=>{
-    heading=createChatHeading(headingRoot.value!,{icon,onBack:()=>emit('back'),onPin:pin,onSearch:()=>{searchOpen.value=!searchOpen.value;},onMedia:()=>{searchOpen.value=true;searchKind.value='image';},onRefresh:()=>{atBottom.value=true;void loadHistory({...chat.chatInfo.show});},onLatest:bottom,onInfo:()=>{info.value=!info.value;}});
+    heading=createChatHeading(headingRoot.value!,{icon,onBack:()=>emit('back'),onPin:pin,onSearch:()=>{searchOpen.value=!searchOpen.value;},onMedia:()=>{searchOpen.value=true;searchKind.value='image';},onRefresh:()=>{void loadHistory({...chat.chatInfo.show});},onLatest:bottom,onInfo:()=>{info.value=!info.value;}});
     viewer=createImageViewer({root:viewerRoot.value!,resolve:(url:string)=>url,gallery:imageGallery,selected:()=>({username:key.value,displayName:chat.chatInfo.show.name}),formatTime:(value:number)=>timeOf(value),requestOriginal:async()=>null,
         notify:(text:string,error=false)=>{new PopInfo().add(error?PopType.ERR:PopType.INFO,text);},
         copy:(url:string)=>copyImageToClipboard(()=>getImageUrlData(url).then(data=>data.blob)),
         download:(_button:any,url:string)=>downloadFile(url,'图片.png',()=>undefined,()=>undefined)});
     localViewer.value={open:(image:any)=>openImage(image.src),openBySrc:(_list:any,url:string)=>openImage(url)};
     updateHeading();
+    scroller=createTranscriptScroller({region:transcript.value!,content:transcript.value!.querySelector('.message-list')!,visibleTop:()=>heading.header.getBoundingClientRect().bottom+8,onLatest:(latest:boolean)=>{atBottom.value=latest;}});
+    scroller.latest();
 });
 function updateHeading(){if(!heading)return;heading.title.textContent=chat.chatInfo.show.name;heading.subtitle.textContent=chat.chatInfo.show.type==='group'?`${chat.chatInfo.info.group_members.length||'…'} 位成员`:'私聊';createAvatarRenderer((url:string)=>url)(heading.avatar,{username:String(chat.chatInfo.show.id),displayName:chat.chatInfo.show.name,avatarUrl:chat.chatInfo.show.avatar});heading.pin.setAttribute('aria-pressed',String(pinned.value));}
-onUnmounted(()=>{heading?.destroy();viewer?.destroy();});
+onUnmounted(()=>{scroller?.destroy();heading?.destroy();viewer?.destroy();});
 const chat = useChatStore(), auth = useAuthStore(), contacts = useContactStore(), ui = useUIStore(), simple = useSimpleStore();
 const menuImage = ref('');
 const menuAnchor=ref({x:0,y:0});
@@ -185,25 +189,19 @@ catch (error) {
     new PopInfo().add(PopType.ERR, error instanceof Error ? error.message : String(error));
 } }
 watch(()=>[chat.chatInfo.show.name,chat.chatInfo.show.avatar,chat.chatInfo.info.group_members.length,pinned.value],updateHeading);
-function bottom() { atBottom.value = true; const el = transcript.value; if (el)
-    el.scrollTop = el.scrollHeight; }
-function scroll() { const el = transcript.value; if (el)
-    atBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight < 100; }
-let anchor: {
-    height: number;
-    top: number;
-} | null = null;
-function older() { if (ui.nowGetHistory)
-    return; const first = chat.messageList.find(x => !x.fake_message_id); if (!first)
-    return; const el = transcript.value; if (el)
-    anchor = { height: el.scrollHeight, top: el.scrollTop }; ui.nowGetHistory = true; if (!loadMoreHistoryMessages(first.message_id, 40))
-    ui.nowGetHistory = false; }
-function imageLoaded() { if (atBottom.value)
-    bottom(); }
-function reply(row: any) { simple.draft(key.value).reply = row; nextTick(() => document.getElementById('messageInput')?.focus()); }
+function bottom() { atBottom.value = true; scroller?.latest(); }
+function older() {
+    if (ui.nowGetHistory) return;
+    const first=chat.messageList.find(x=>!x.fake_message_id);
+    if (!first) return;
+    ui.nowGetHistory=true;
+    if (!loadMoreHistoryMessages(first.message_id,40)) ui.nowGetHistory=false;
+}
+function imageLoaded() { scroller?.align(); }
+function reply(row: any) { simple.draft(key.value).reply = row; nextTick(() => document.getElementById('messageInput')?.focus({preventScroll:true})); }
 function contextMenu(event: any, row: any) { menuAnchor.value={x:event.x,y:event.y};menuImage.value = event.target instanceof HTMLImageElement && event.target.name !== 'avatar' ? event.target.src : ''; menu.value = row; }
 function jump(id: any) { const el = document.getElementById('chat-' + id); if (el) {
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    scroller?.locate(el.closest<HTMLElement>('[data-message-id]') || el);
     atBottom.value = false;
 }
 else
@@ -220,12 +218,9 @@ function restore(row: any) { const current = simple.draft(key.value); if (curren
     new PopInfo().add(PopType.INFO, '输入框已有草稿，请先发送或保存当前内容');
     return;
 } if (row.simple_recover)
-    simple.drafts.set(key.value, row.simple_recover); dismiss(row); nextTick(() => document.getElementById('messageInput')?.focus()); }
-watch(key, () => { info.value = false; search.value = ''; searchOpen.value = false;searchKind.value='all';viewer?.close(); atBottom.value = true; anchor = null; nextTick(bottom); });
-watch(() => [rows.value.length, ui.nowGetHistory] as const, async () => { await nextTick(); const el = transcript.value; if (anchor && !ui.nowGetHistory && el) {
-    el.scrollTop = anchor.top + el.scrollHeight - anchor.height;
-    anchor = null;
-    return;
-} if (atBottom.value)
-    bottom(); }, { immediate: true });
+    simple.drafts.set(key.value, row.simple_recover); dismiss(row); nextTick(() => document.getElementById('messageInput')?.focus({preventScroll:true})); }
+watch(key, () => { info.value=false;search.value='';searchOpen.value=false;searchKind.value='all';viewer?.close();needsLatest=true;atBottom.value=true; }, {flush:'sync'});
+const layoutSource=()=>[rows.value,ui.nowGetHistory] as const;
+watch(layoutSource,()=>{savedPosition=needsLatest?{atLatest:true}:scroller?.capture();}, {flush:'pre'});
+watch(layoutSource,()=>{if(savedPosition)scroller?.restore(savedPosition);if(!ui.nowGetHistory)needsLatest=false;}, {flush:'post'});
 </script>

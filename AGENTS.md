@@ -78,6 +78,8 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Active Work
 
+- 2026-12-06 reading/session/composer repair: shared transcript anchor and durable browser conversation removal implemented; native WeChat session/left-room filtering and QQ authoritative contact replacement added. Local checks and editor browser acceptance pass; production rollout/acceptance is in progress. Read the 2026-12-06 sections of the frontend/workspace and history design docs.
+
 - Common UI/settings/motion/interaction requirements from either QQ or WeChat
   chat apply to both unless the user explicitly limits scope. Coordinate and reuse
   code. All indeterminate waits use `components/MaterialLoader.vue`; its geometry

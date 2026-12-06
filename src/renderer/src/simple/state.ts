@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { reactive, ref } from 'vue';
+import {createConversationVisibility} from './shared/conversation-visibility.js';
 import type { Attachment } from './model';
 export type Draft = {
     text: string;
@@ -7,6 +8,8 @@ export type Draft = {
     reply?: any;
 };
 export const useSimpleStore = defineStore('simple-workspace', () => {
+    const visibility = createConversationVisibility(localStorage, 'qq-hidden-conversations');
+    const hiddenRevision = ref(0);
     const drafts = reactive(new Map<string, Draft>());
     const outbox = ref<any[]>([]);
     const overrides = ref<Record<string, boolean>>({});
@@ -23,6 +26,8 @@ export const useSimpleStore = defineStore('simple-workspace', () => {
         if (account === id)
             return;
         account = id;
+        visibility.account(id);
+        hiddenRevision.value++;
         nativeSessions.value = {};
         nativeStatus.value = 'loading';
         overrides.value = {};
@@ -38,11 +43,14 @@ export const useSimpleStore = defineStore('simple-workspace', () => {
         }
         catch { /* tab still works */ }
     }
+    function hideConversation(item: any) { visibility.hide(item); hiddenRevision.value++; }
+    function showConversation(id: string) { visibility.show(id); hiddenRevision.value++; }
+    function conversationHidden(item: any) { void hiddenRevision.value; return visibility.isHidden(item); }
     function draft(key: string) {
         if (!drafts.has(key))
             drafts.set(key, { text: '', files: [] });
         return drafts.get(key)!;
     }
     function resetDraft(key: string) { drafts.set(key, { text: '', files: [] }); }
-    return { drafts, outbox, nativeSessions, nativeStatus, nativeError, overrides, mobileChat, theme, loadAccount, setBox, draft, resetDraft };
+    return { hideConversation, showConversation, conversationHidden, drafts, outbox, nativeSessions, nativeStatus, nativeError, overrides, mobileChat, theme, loadAccount, setBox, draft, resetDraft };
 });

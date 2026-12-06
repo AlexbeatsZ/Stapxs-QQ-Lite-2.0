@@ -65,3 +65,13 @@ To reproduce the original defect, hold an A history response, switch to B and
 release A's response. Repeat with A -> B -> A and a delayed local-cache read or
 older-page response. B's messages and loading state, or the second A load, must
 remain owned by the new generation.
+
+## Shared personal transcript ownership (2026-12-06)
+
+The personal panel owns its anchor via the shared transcript scroller and declares
+`data-scroll-owner="transcript"`. `handleChatHistoryResponse` still applies and
+persists owned data, but skips its legacy delayed DOM scroll for that panel.
+Other views retain their existing generation-checked adjustment. Contact refresh
+retains the last good lists until each successful per-kind replacement, removes
+left-group caches and handles own group-decrease notices; missing/failed responses
+never establish empty authoritative membership.

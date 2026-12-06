@@ -69,6 +69,9 @@ function createWorkspaceUI({root, icon, renderAvatar, formatTime, onView, onSear
     if(key===listKey)return;
     listKey=key;
     const scrollTop=list.scrollTop;
+    const focused=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
+    const anchor=scrollTop>1?[...list.querySelectorAll('[data-id]')].find(row=>row.getBoundingClientRect().bottom>list.getBoundingClientRect().top):null;
+    const anchorId=anchor?.dataset.id,anchorTop=anchor?.getBoundingClientRect().top;
     list.replaceChildren();
     if(collection?.visible){const entry=button("conversation-item collection-entry","群收纳盒","box",collection.open);entry.append(make("span","conversation-title",`群收纳盒 · ${collection.count}`));list.append(entry);}
     if(collection?.opened){const back=button("conversation-item","返回消息","back",collection.close);back.append(make("span","","返回消息"));list.append(back);}
@@ -79,6 +82,9 @@ function createWorkspaceUI({root, icon, renderAvatar, formatTime, onView, onSear
     }
     if(!loading&&!items.length&&!(sections||[]).some(s=>s.items.length)){const empty=make("div","list-empty");empty.append(make("strong","",error||"当前分类下没有会话"));list.append(empty);}
     list.scrollTop=scrollTop;
+    const replacement=anchorId?[...list.querySelectorAll('[data-id]')].find(row=>row.dataset.id===anchorId):null;
+    if(replacement)list.scrollTop+=replacement.getBoundingClientRect().top-anchorTop;
+    if(focused)[...list.querySelectorAll('[data-id]')].find(row=>row.dataset.id===focused)?.focus({preventScroll:true});
   }
   return {update,updateAccount,rail,pane,search,filter,title,count,refresh,list,live,banner,connection, destroy(){controller.abort();rail.remove();pane.remove();}};
 }

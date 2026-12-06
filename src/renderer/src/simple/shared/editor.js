@@ -32,7 +32,9 @@ function createComposerEditor({input, highlight, popup, files, reference, onChan
     content.append(document.createTextNode(input.value.slice(cursor) + "\n"));
     highlight.replaceChildren(content);
     // Reserve exactly the scrollbar width used by the textarea when it grows.
-    highlight.style.width = `${input.clientWidth}px`;
+    const style = getComputedStyle(input);
+    const scrollbar = input.offsetWidth - input.clientWidth;
+    highlight.style.width = `${parseFloat(style.width) - scrollbar}px`;
     syncScroll();
   }
   function drawOptions() {
@@ -77,7 +79,7 @@ function createComposerEditor({input, highlight, popup, files, reference, onChan
     }
     applying = true;
     try {
-      input.focus();
+      input.focus({preventScroll:true});
       if (edit.insert || edit.from !== edit.to) {
         input.setSelectionRange(edit.from, edit.to);
         // Chromium's editing command keeps a native undo transaction. The
@@ -126,7 +128,12 @@ function createComposerEditor({input, highlight, popup, files, reference, onChan
   });
   listen(input, "select", () => { if (!applying) refresh(); });
   listen(input.ownerDocument, "selectionchange", () => { if (!applying && document.activeElement === input) refresh(); });
-  return {destroy() {controller.abort(); close();}, refresh, close, insert(text) {const from=input.selectionStart,to=input.selectionEnd;apply({from,to,insert:text,anchor:from+text.length,head:from+text.length});}};
+  const geometry = new ResizeObserver(() => paint());
+  geometry.observe(input);
+  const fontsChanged = () => onChange();
+  document.fonts?.addEventListener("loadingdone", fontsChanged);
+  document.fonts?.ready.then(fontsChanged);
+  return {destroy() {controller.abort(); geometry.disconnect(); document.fonts?.removeEventListener("loadingdone", fontsChanged); close();}, refresh, close, insert(text) {const from=input.selectionStart,to=input.selectionEnd;apply({from,to,insert:text,anchor:from+text.length,head:from+text.length});}};
 }
 
 export {createComposerEditor};

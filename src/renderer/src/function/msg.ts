@@ -335,7 +335,7 @@ export function dispatch(raw: string | { [k: string]: any }, echo?: string) {
     }
 
     // 2) 決定 name/key
-    const name = echo ? echo.split('_')[0] : msg.post_type === 'notice' ? msg.sub_type ?? msg.notice_type : msg.post_type;
+    const name = echo ? echo.split('_')[0] : msg.post_type === 'notice' ? (['group_decrease','group_increase','friend_add'].includes(msg.notice_type) ? msg.notice_type : msg.sub_type ?? msg.notice_type) : msg.post_type;
 
     // 3) 安全調用 handler
     try {
@@ -350,6 +350,15 @@ export function dispatch(raw: string | { [k: string]: any }, echo?: string) {
 
 // ==============================================================
 const noticeFunctions = {
+    group_decrease: (_: string, msg: { [key: string]: any }) => {
+        if (String(msg.user_id) !== String(useAuthStore().loginInfo.uin)) return
+        const contacts = useContactStore()
+        contacts.baseOnMsgList.delete(Number(msg.group_id))
+        contacts.userList = contacts.userList.filter(item => Number(item.group_id) !== Number(msg.group_id))
+        reloadUsers()
+    },
+    group_increase: () => reloadUsers(),
+    friend_add: () => reloadUsers(),
     /**
      * 心跳包
      */
@@ -416,6 +425,7 @@ const noticeFunctions = {
                 break
             }
             case 'decrease': {
+                useContactStore().baseOnMsgList.delete(Number(msg.user_id))
                 // 输出日志（显示为红色字体）
                 // eslint-disable-next-line no-console
                 console.log(
@@ -661,7 +671,7 @@ function handleChatHistoryResponse(
     const pan = document.getElementById('msgPan')
     const oldScrollHeight = pan?.scrollHeight ?? 0
     return saveMsg(msg, 'top', requestGeneration).then(() => {
-        if (!pan || !isActiveRequest()) return
+        if (!pan || pan.dataset?.scrollOwner === 'transcript' || !isActiveRequest()) return
         nextTick(() => {
             setTimeout(() => {
                 if (!isActiveRequest() || document.getElementById('msgPan') !== pan) return
@@ -1663,7 +1673,14 @@ function saveUser(msg: { [key: string]: any }, type: string) {
             list,
             contactStore.baseOnMsgList,
         )
-        contactStore.userList = contactStore.userList.concat(list)
+        contactStore.userList = contactStore.userList.filter(item => type === 'group' ? !!item.user_id : !item.user_id).concat(list)
+        contactStore.readyLists.add(type)
+        if (type === 'group') {
+            const current = new Set(list.map(item => Number(item.group_id)))
+            for (const [id, item] of contactStore.baseOnMsgList) {
+                if (item.group_id && !item.user_id && !current.has(Number(item.group_id))) contactStore.baseOnMsgList.delete(id)
+            }
+        }
         if (
             settingsStore.sysConfig.session_display_mode === 'all' ||
             didMergeEarlySessions
@@ -2460,6 +2477,7 @@ export function resetRimtime(resetAll = false) {
         authStore.botInfo = reactive({})
         // Reset contact store
         const contactStore = useContactStore()
+        contactStore.readyLists.clear()
         contactStore.userList = reactive([])
         contactStore.showList = reactive([])
         contactStore.systemNoticesList = reactive([])

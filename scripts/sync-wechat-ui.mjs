@@ -16,6 +16,8 @@ async function main() {
     await mkdir(publicAssets, { recursive: true });
     const banner = 'Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-05 (shared workspace/composer/viewer).\nRefresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.';
     for (const [name, exports, imports] of [
+        ['transcript-scroll', 'createTranscriptScroller', ''],
+        ['conversation-visibility', 'createConversationVisibility', ''],
         ['workspace', 'createWorkspaceUI, createChatHeading, createAccountSettings', ''],
         ['avatars', 'createAvatarRenderer', 'import {icon} from \'./icons.js\';\n'],
         ['image-viewer', 'createImageViewer', 'import {setLoadingState,setErrorState} from \'./icons.js\';\n'],
@@ -49,7 +51,7 @@ async function main() {
   let completion =`);
     editor = editor.replaceAll('input.addEventListener(', 'listen(input, ')
         .replaceAll('document.addEventListener(', 'listen(input.ownerDocument, ')
-        .replace('return {refresh, close, insert', 'return {destroy() {controller.abort(); close();}, refresh, close, insert');
+        .replace('destroy() {geometry.disconnect();', 'destroy() {controller.abort(); geometry.disconnect();');
     await writeFile(path.join(target, 'editor.js'), `/* eslint-disable */\n/* ${banner}\nVue adapter adds AbortController teardown and exposes the native insertion transaction. */\nimport {attachmentOccurrences, attachmentCompletion, bracketEdit} from './composer.js';\nimport {icon} from './icons.js';\n` + editor + '\nexport {createComposerEditor};\n');
     // The same loader must work in startup, media overlays and settings outside
     // the workspace. Extract its authored geometry once rather than recoloring a

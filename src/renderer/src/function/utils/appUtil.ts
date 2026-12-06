@@ -222,7 +222,7 @@ export function reloadUsers() {
     if (login.status) {
         const authStore = useAuthStore()
         const contactStore = useContactStore()
-        contactStore.userList = []
+        // Keep the last good list visible until each authoritative replacement arrives.
         let friendName = 'get_friend_list'
         let groupName = 'get_group_list'
         if (authStore.jsonMap.user_list?.name) {

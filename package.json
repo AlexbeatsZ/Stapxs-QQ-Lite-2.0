@@ -1,6 +1,6 @@
 {
   "name": "qq-web",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "AlexbeatsZ",
   "description": "Personal QQ web client",
   "homepage": "https://github.com/AlexbeatsZ/Stapxs-QQ-Lite-2.0",
@@ -37,7 +37,7 @@
     "build:android": "vite build && capacitor sync android && capacitor build android",
     "preview": "vite preview",
     "test:file-transfer": "node --experimental-strip-types --test tests/file-transfer.test.mjs tests/file-drop.test.mjs",
-    "test:simple-workspace": "node --experimental-strip-types --test tests/simple-workspace.test.mjs tests/simple-composer.test.mjs tests/native-sessions.test.mjs tests/image-error-feedback.test.mjs tests/context-menu.test.mjs tests/text-clipboard.test.mjs"
+    "test:simple-workspace": "node --experimental-strip-types --test tests/simple-workspace.test.mjs tests/simple-composer.test.mjs tests/native-sessions.test.mjs tests/image-error-feedback.test.mjs tests/context-menu.test.mjs tests/text-clipboard.test.mjs tests/conversation-refresh.test.mjs"
   },
   "workspaces": [
     "ssqq.capacitor-onebot-connector"

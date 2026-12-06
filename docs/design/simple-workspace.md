@@ -258,3 +258,36 @@ therefore remain private and needs a QQ kernel bridge or verified wire protocol,
 read-back checks, account isolation and deployment acceptance. No gateway restart,
 login change, metadata write or public derivative was performed by this audit.
 WeChat native reply and QQ whole-history search remain separate backend gaps.
+
+## Reading position, composer geometry and conversation removal (2026-12-06)
+
+`transcript-scroll.js` is the shared owner of transcript scrolling. Capture the
+first visible message ID and viewport coordinate before DOM changes, restore
+synchronously before paint, and observe the content/viewport for late image,
+voice, font and composer layout. An image below the reader never contributes a
+height correction. Actual user scroll establishes a new anchor; only a reader
+within 24 px of the end follows new content. Quote location, older paging and
+jump-to-latest use this same owner. The QQ panel declares `data-scroll-owner` so
+the legacy 200 ms pagination callback cannot apply a competing scroll.
+WeChat skips transcript rebuilding when the projected messages/hasMore are
+unchanged; SSE heartbeat/media changes must not reset players or scroll by themselves.
+
+The native textarea and inert highlight must have identical text shaping and
+fractional content width: explicitly disable text-autospace, kerning and ligatures
+in both, reset mark geometry/font, subtract only the textarea scrollbar width,
+observe resizing and repaint after fonts load. QQ's inherited `text-autospace:normal`
+previously affected the DOM mirror differently from the native text control.
+Keep native selection, IME, brackets and undo; `focus({preventScroll:true})` avoids
+moving the page while editing. Verify mixed CJK/Latin, attachment references,
+multiline, internal scrolling and narrow viewport after regenerating shared code.
+
+`conversation-visibility.js` stores account-scoped activity versions. “删除对话”
+hides that observed conversation from this browser's Messages/collection views,
+persists across refresh, and keeps messages, membership and drafts intact.
+Opening from Contacts restores it; a genuinely newer message restores it too.
+A zero/unknown history preview uses the removal time so initial cache hydration
+cannot resurrect it. Pin, avatar, contact renaming and background metadata do not
+count as new activity. This operation does not claim native deletion or cross-device
+synchronization. Existing native deletion/membership must still filter the adapter's
+source list. Review both repositories' docs/design before reusing these modules;
+copying the generator output does not authorize copying protocol assumptions.
