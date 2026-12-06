@@ -182,7 +182,7 @@ const normalized=(item:any)=>({username:keyOf(item),displayName:nameOf(item),ava
 watchEffect(()=>{
     const activeSections=sections.value.map(section=>({...section,items:section.items.map(normalized)}));
     workspace?.update({view:view.value==='recent'?'chats':'contacts',filter:contactKind.value,items:activeSections.flatMap(section=>section.items),sections:activeSections,
-        liveText:login.status?'实时同步':'连接已断开',online:login.status,loading:!!contacts.pendingLists.size,error:contacts.listError,
+        online:login.status,loading:!!contacts.pendingLists.size,error:contacts.listError,
         person:{username:String(auth.loginInfo.uin),displayName:auth.loginInfo.nickname||'我的账号',avatarUrl:avatar(auth.loginInfo.uin)},
         archives:{opened:archiveOpen.value,visible:view.value==='recent'&&!archiveOpen.value&&!collectionOpen.value,count:archivedSessions.value.length,open:()=>{archiveOpen.value=true;collectionOpen.value=false;},close:()=>{archiveOpen.value=false;}},
         collection:{opened:collectionOpen.value,visible:view.value==='recent'&&!archiveOpen.value&&!collectionOpen.value&&!search.value&&boxContacts.value.length>0,count:boxContacts.value.length,open:()=>{collectionOpen.value=true;},close:()=>{collectionOpen.value=false;}}});

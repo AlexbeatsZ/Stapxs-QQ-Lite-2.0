@@ -410,7 +410,8 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .rail-status .status-dot {width:8px;height:8px;flex:none;margin:0;}
 .qq-workspace .conversation-section {display:flex;align-items:center;gap:8px;width:100%;min-height:40px;border:0;border-radius:12px;padding:8px 12px;background:transparent;color:var(--color-font-2);font:inherit;font-size:12px;text-align:left;}
 .qq-workspace .conversation-section .ui-icon {width:18px;height:18px;}
-.qq-workspace .collection-entry {display:flex;gap:12px;align-items:center;}
+.qq-workspace .avatar.avatar-box {background:var(--md-primary-container);color:var(--md-on-container);}
+.qq-workspace .avatar-box>.ui-icon {width:28px;height:28px;}
 @media(max-width:700px){.qq-workspace .rail .rail-status {display:none;}.qq-workspace .rail .account-avatar {display:none;}}
 
 .qq-workspace .conversation-item > .avatar {margin:0;}

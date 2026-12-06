@@ -42,6 +42,7 @@ const materialIconPaths = Object.freeze({
 });
 // Accessible names belong to the containing controls, never the decorative SVG.
 const iconPaths = Object.freeze({
+  box: "M3 7.5 12 3l9 4.5v10L12 22l-9-4.5z M3 7.5l9 4.5 9-4.5 M12 12v10 M7.5 5.25l9 4.5",
   refresh: "M20 11a8 8 0 0 0-13.7-5.7L3 9 M3 4v5h5 M4 13a8 8 0 0 0 13.7 5.7L21 15 M16 15h5v5",
   search: "M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5",
   download: "M12 3v12 m-5-5 5 5 5-5 M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3",

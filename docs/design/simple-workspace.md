@@ -296,3 +296,7 @@ never erases the historical cached conversation identity. The snapshot is scoped
 by signed-in account and has no transport credentials. Review both repositories'
 docs/design before reusing these modules; copying the generator output does not
 authorize copying protocol assumptions.
+
+### Collection row presentation (2026-12-06)
+
+Archive and group boxes use the same shared row builder as conversations: normal avatar slot (box icon), title, count preview and trailing column. No special flex tile. Remove the conversation-list live-sync label and its empty strip; connection state remains in the rail/settings. Review both design documents before refreshing shared sources.

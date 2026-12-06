@@ -33,9 +33,9 @@ function createWorkspaceUI({root, icon, renderAvatar, formatTime, onView, onSear
   const searchBox=make("label","search-box"),search=make("input","");search.type="search";search.autocomplete="off";search.id="searchInput";search.placeholder="搜索会话或联系人";search.setAttribute("aria-label","搜索");
   const searchIcon=make("span","search-icon");searchIcon.append(icon("search"));searchBox.append(search,searchIcon);listen(search,"input",()=>onSearch(search.value));
   const banner=make("div","connection-banner");banner.id="connectionBanner";banner.setAttribute("role","status");banner.hidden=true;
-  const meta=make("div","list-meta"),live=make("span","","本地连接"),filter=make("select","");live.id="liveLabel";filter.id="conversationFilter";filter.setAttribute("aria-label","联系人分类");
+  const meta=make("div","list-meta"),filter=make("select","");filter.id="conversationFilter";filter.setAttribute("aria-label","联系人分类");
   for(const [value,label] of [["all","全部"],["private","私聊"],["groups","群聊"],["services","公众号与服务"]]){const option=make("option","",label);option.value=value;filter.append(option);}
-  listen(filter,"change",()=>onFilter(filter.value));meta.append(live,filter);
+  listen(filter,"change",()=>onFilter(filter.value));meta.append(filter);
   const list=make("div","conversation-list");list.id="conversationList";list.setAttribute("aria-live","polite");
   pane.append(header,searchBox,banner,meta,list);root.prepend(rail,pane);
   const collapsed=new Map();
@@ -45,25 +45,24 @@ function createWorkspaceUI({root, icon, renderAvatar, formatTime, onView, onSear
     if(online!==undefined){connection.classList.toggle("is-online",online);connectionText.textContent=online?"已连接":"离线";}
     if(person){const key=JSON.stringify([person.username,person.displayName,person.avatarUrl]);if(key!==personKey){personKey=key;renderAvatar(account,person);account.title=person.displayName||"我的账号";}}
   }
-  function row(item){
-    const el=button(`conversation-item${item.selected?" is-active":""}${item.unreadCount>0?" has-unread":""}`,item.displayName,null,()=>onOpen(item));el.dataset.id=item.username;
-    const avatar=make("span","avatar");renderAvatar(avatar,item);
+  function row(item,{onSelect=()=>onOpen(item),avatarIcon=null,kindLabel=null,context=true}={}){
+    const el=button(`conversation-item${item.selected?" is-active":""}${item.unreadCount>0?" has-unread":""}`,item.displayName,null,onSelect);el.dataset.id=item.username;
+    const avatar=make("span",`avatar${avatarIcon?" avatar-box":""}`);if(avatarIcon)avatar.append(icon(avatarIcon));else renderAvatar(avatar,item);
     const copy=make("span","conversation-copy"),line=make("span","conversation-title-row");
-    line.append(make("span","conversation-title",item.displayName),make("span","conversation-kind",({group:"群聊",official:"公众号",service:"服务"})[item.conversationKind]||"私聊"));
+    line.append(make("span","conversation-title",item.displayName),make("span","conversation-kind",kindLabel||({group:"群聊",official:"公众号",service:"服务"})[item.conversationKind]||"私聊"));
     if(item.pinned){const pin=icon("pin");pin.classList.add("conversation-pin");pin.setAttribute("aria-label","已置顶");line.append(pin);}
     copy.append(line,make("span","conversation-preview",item.preview||"打开会话"));
     const side=make("span","conversation-side");side.append(make("span","conversation-time",formatTime(item.lastTimestamp)));
     if(item.unreadCount>0)side.append(make("span","unread",item.unreadCount>99?"99+":String(item.unreadCount)));
     el.append(avatar,copy,side);
-    if(onContext){el.setAttribute("aria-description","右键或 Shift+F10 打开会话菜单");el.oncontextmenu=event=>{event.preventDefault();onContext(item,el,{x:event.clientX,y:event.clientY});};el.onkeydown=event=>{if(event.key!=="ContextMenu"&&!(event.shiftKey&&event.key==="F10"))return;event.preventDefault();const box=el.getBoundingClientRect();onContext(item,el,{x:box.left+16,y:box.bottom-8});};}
+    if(context&&onContext){el.setAttribute("aria-description","右键或 Shift+F10 打开会话菜单");el.oncontextmenu=event=>{event.preventDefault();onContext(item,el,{x:event.clientX,y:event.clientY});};el.onkeydown=event=>{if(event.key!=="ContextMenu"&&!(event.shiftKey&&event.key==="F10"))return;event.preventDefault();const box=el.getBoundingClientRect();onContext(item,el,{x:box.left+16,y:box.bottom-8});};}
     return el;
   }
-  function update({view="chats",items=[],sections=null,filter:kind="all",countText,liveText,online,person,loading=false,error="",collection=null,archives=null}){
+  function update({view="chats",items=[],sections=null,filter:kind="all",countText,online,person,loading=false,error="",collection=null,archives=null}){
     chats.classList.toggle("is-active",view==="chats");contacts.classList.toggle("is-active",view==="contacts");
     for(const [el,active]of[[chats,view==="chats"],[contacts,view==="contacts"]]){if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");}
-    title.textContent=archives?.opened?"归档对话":collection?.opened?"群收纳盒":view==="chats"?"消息":"联系人";filter.hidden=view!=="contacts"||!!collection?.opened;filter.value=kind;
+    title.textContent=archives?.opened?"归档对话":collection?.opened?"群收纳盒":view==="chats"?"消息":"联系人";meta.hidden=view!=="contacts"||!!collection?.opened;filter.hidden=meta.hidden;filter.value=kind;
     count.textContent=countText??`${items.length} ${view==="chats"?"个会话":"位联系人"}`;
-    if(liveText!==undefined)live.textContent=liveText;
     updateAccount({online,person});
     const key=JSON.stringify([loading,error,archives?.visible,archives?.opened,archives?.count,collection?.visible,collection?.opened,collection?.count,(sections||[{items}]).map(section=>[section.id,section.title,section.items.map(rowKey)])]);
     if(key===listKey)return;
@@ -73,9 +72,9 @@ function createWorkspaceUI({root, icon, renderAvatar, formatTime, onView, onSear
     const anchor=scrollTop>1?[...list.querySelectorAll('[data-id]')].find(row=>row.getBoundingClientRect().bottom>list.getBoundingClientRect().top):null;
     const anchorId=anchor?.dataset.id,anchorTop=anchor?.getBoundingClientRect().top;
     list.replaceChildren();
-    if(archives?.visible){const entry=button("conversation-item archive-entry","归档对话","box",archives.open);entry.append(make("span","conversation-title",`归档对话 · ${archives.count}`));list.append(entry);}
+    if(archives?.visible)list.append(row({username:"workspace:archives",displayName:"归档对话",preview:`${archives.count} 个归档对话`},{onSelect:archives.open,avatarIcon:"box",kindLabel:"收纳盒",context:false}));
     if(archives?.opened){const back=button("conversation-item","返回消息","back",archives.close);back.append(make("span","","返回消息"));list.append(back);}
-    if(collection?.visible){const entry=button("conversation-item collection-entry","群收纳盒","box",collection.open);entry.append(make("span","conversation-title",`群收纳盒 · ${collection.count}`));list.append(entry);}
+    if(collection?.visible)list.append(row({username:"workspace:groups",displayName:"群收纳盒",preview:`${collection.count} 个群聊`},{onSelect:collection.open,avatarIcon:"box",kindLabel:"收纳盒",context:false}));
     if(collection?.opened){const back=button("conversation-item","返回消息","back",collection.close);back.append(make("span","","返回消息"));list.append(back);}
     if(loading){const wait=make("div","list-empty");wait.append(icon("loading"),make("span","","正在读取…"));list.append(wait);}
     for(const section of sections||[{items}]){
@@ -88,7 +87,7 @@ function createWorkspaceUI({root, icon, renderAvatar, formatTime, onView, onSear
     if(replacement)list.scrollTop+=replacement.getBoundingClientRect().top-anchorTop;
     if(focused)[...list.querySelectorAll('[data-id]')].find(row=>row.dataset.id===focused)?.focus({preventScroll:true});
   }
-  return {update,updateAccount,rail,pane,search,filter,title,count,refresh,list,live,banner,connection, destroy(){controller.abort();rail.remove();pane.remove();}};
+  return {update,updateAccount,rail,pane,search,filter,title,count,refresh,list,banner,connection, destroy(){controller.abort();rail.remove();pane.remove();}};
 }
 
 function createChatHeading(root,{icon,onBack,onPin,onSearch,onMedia,onRefresh,onLatest,onInfo}){
