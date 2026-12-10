@@ -11,6 +11,13 @@
     --md-state: color-mix(in srgb,var(--color-main) 8%,transparent);
     font-family: Roboto,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei UI",sans-serif;
 }
+/* QQ also loads bcui's global pre {padding:0!important;overflow:visible!important}.
+   Keep the inert mirror aligned with the shared native textarea and clip it while
+   scrolling. WeChat does not load this legacy code-block stylesheet. */
+.qq-workspace pre.composer-highlight { padding:0 10px!important; overflow:hidden!important; }
+@media(max-width:700px) {
+    .qq-workspace pre.composer-highlight { padding-inline:6px!important; }
+}
 /* Stapxs' outgoing-message renderer uses inverse white with !important.
    Tonal MD3 bubbles need the same readable link semantic on either side. */
 .qq-workspace { --md-link:var(--md-on-container); }

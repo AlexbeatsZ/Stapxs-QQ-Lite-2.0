@@ -300,3 +300,30 @@ authorize copying protocol assumptions.
 ### Collection row presentation (2026-12-06)
 
 Archive and group boxes use the same shared row builder as conversations: normal avatar slot (box icon), title, count preview and trailing column. No special flex tile. Remove the conversation-list live-sync label and its empty strip; connection state remains in the rail/settings. Review both design documents before refreshing shared sources.
+
+
+## QQ editor integration and saved stickers (2026-12-10)
+
+The shared editor really is generated from WeChat, but QQ additionally loads bcui.
+Its global `pre {padding:0!important;overflow:visible!important}` overrides the
+mirror independently of the native textarea. `wechat-adapter.css` must restore
+both clipping and the shared 10px/6px (700px breakpoint) padding. Compare actual
+computed styles in the loaded production page; identical copied CSS is insufficient.
+
+Only native input/composition callbacks read the textarea into the draft.
+Programmatic reset, removal and conversation switching call `renderDraft` to
+project the owning state into the native input, resize it and repaint the mirror.
+Submission clears both synchronously before dispatch; deferred DOM readback can
+otherwise resurrect the captured text. A late acknowledgement never clears a newer
+draft. Vue scheduler regressions cover these boundaries.
+
+Attachments and saved stickers are sibling composer buttons. Opening 表情 directly
+reads only the current account's saved stickers; there is no Unicode emoji picker
+or category choice. QQ uses its existing `roaming_stamp` mapping (`fetch_custom_face`),
+including full-list pagination and native reverse ordering. A choice stages the
+native HTTPS custom-image resource in the ordered draft with `subType:1`, never
+sending merely on selection and never downloading via browser CORS. WeChat reads
+its actual favorite-order table, not every historical emoji. The shared UI rejects
+late closed-panel results and account changes. Native sticker delivery remains
+separate from read/staging acceptance. Re-review both projects' docs/design before
+refreshing generated shared modules; do not blindly copy protocol/native logic.

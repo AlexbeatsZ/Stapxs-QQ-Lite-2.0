@@ -7,6 +7,7 @@ export type Attachment = {
     file: File;
     token: string;
     url?: string;
+    sourceUrl?: string;
 };
 export type PlanStep = {
     kind: 'text';

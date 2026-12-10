@@ -16,13 +16,13 @@ const ast=ts.createSourceFile('Composer.ts',source,ts.ScriptTarget.Latest,true,t
 const submit=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text==='submit').getText(ast)
 const transport=ts.createSourceFile('transport.ts',readFileSync(new URL('../src/renderer/src/simple/transport.ts',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TS)
 const executionSource=transport.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text==='executions').getText(transport).replace(/^export /,'')
-const module=ts.transpileModule(`export default runtime=>{${Object.keys({uuid:0,hasContent:0,busy:0,muted:0,unavailable:0,chats:0,key:0,auth:0,draft:0,simple:0,busyKeys:0,error:0,nextTick:0,changed:0,buildPlan:0,prepare:0,execute:0,contacts:0,updateBaseOnMsgList:0,getMsgRawTxt:0}).map(k=>`const ${k}=runtime.${k}`).join(';')};${executionSource};${submit};return submit}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
+const module=ts.transpileModule(`export default runtime=>{${Object.keys({uuid:0,hasContent:0,busy:0,muted:0,unavailable:0,chats:0,key:0,auth:0,draft:0,simple:0,busyKeys:0,error:0,updateComposer:0,buildPlan:0,prepare:0,execute:0,contacts:0,updateBaseOnMsgList:0,getMsgRawTxt:0}).map(k=>`const ${k}=runtime.${k}`).join(';')};${executionSource};${submit};return submit}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
 const load=async runtime=>(await import(`data:text/javascript;base64,${Buffer.from(module).toString('base64')}`)).default(runtime)
 function setup(){
     const attachment={id:'file-01',file:new File(['data'],'a.txt',{type:'text/plain'}),token:'[[file 01]]'}
     const draft={value:{text:`before${attachment.token}after`,files:[attachment]}}
     const state={drafts:new Map([['99:group:10',draft.value]]),outbox:[],resetDraft(key){this.drafts.set(key,{text:'',files:[]})}}
-    const runtime={uuid,unavailable:{value:false},hasContent:{value:true},busy:{value:false},muted:{value:false},chats:{chatInfo:{show:{id:10,type:'group'}}},key:{value:'99:group:10'},auth:{loginInfo:{uin:99,nickname:'self'},jsonMap:{}},draft,simple:state,busyKeys:{value:new Set()},error:{value:''},nextTick:fn=>fn(),changed(){ /* test has no DOM */ },buildPlan,prepare:async()=>'/prepared/file',execute:async()=> 'server-id',contacts:{baseOnMsgList:new Map()},updateBaseOnMsgList(){ /* separate sorting pipeline */ },getMsgRawTxt(){return 'preview'}}
+    const runtime={uuid,unavailable:{value:false},hasContent:{value:true},busy:{value:false},muted:{value:false},chats:{chatInfo:{show:{id:10,type:'group'}}},key:{value:'99:group:10'},auth:{loginInfo:{uin:99,nickname:'self'},jsonMap:{}},draft,simple:state,busyKeys:{value:new Set()},error:{value:''},updateComposer(){ /* DOM synchronization is covered with Vue's scheduler in composer-draft.test.mjs */ },buildPlan,prepare:async()=>'/prepared/file',execute:async()=> 'server-id',contacts:{baseOnMsgList:new Map()},updateBaseOnMsgList(){ /* separate sorting pipeline */ },getMsgRawTxt(){return 'preview'}}
     return {runtime,state,attachment}
 }
 test('single submit waits for each native file boundary in author order',async()=>{
@@ -109,4 +109,10 @@ test('ambiguous timeout has no automatic retry and exposes uncertainty',async()=
     await (await load(runtime))()
     assert.equal(count,1)
     assert.match(state.outbox[0].simple_error,/结果未确认/)
+})
+test('saved QQ stickers keep their native URL without a binary upload',async()=>{
+    const prepareSource=transport.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text==='prepare').getText(transport).replace(/^export /,'')
+    const prepareModule=ts.transpileModule(`export default runtime=>{const {uuid,uploadFileStream,Connector,arrayBufferToBase64}=runtime;${prepareSource};return prepare}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
+    const prepare=(await import(`data:text/javascript;base64,${Buffer.from(prepareModule).toString('base64')}`)).default({uuid,uploadFileStream:()=>assert.fail('saved sticker must not upload again'),Connector:{},arrayBufferToBase64:()=>assert.fail('saved sticker is a native resource')})
+    assert.equal(await prepare({sourceUrl:'https://qq.example/saved.gif'},{},()=>{}),'https://qq.example/saved.gif')
 })

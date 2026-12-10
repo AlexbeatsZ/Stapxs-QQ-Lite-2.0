@@ -30,6 +30,7 @@ export function executions(plan: PlanStep[]): Execution[] {
     return result;
 }
 export async function prepare(attachment: Attachment, map: any, onProgress: (value: number) => void) {
+    if (attachment.sourceUrl) return attachment.sourceUrl;
     const file = attachment.file, stream = map.file_upload_stream;
     if (stream?.name && file.size > 0) {
         try {
@@ -60,7 +61,7 @@ export async function execute(execution: Execution, target: {
             response = await sendMsgRaw(String(target.id), target.type, [{ type: 'file', file: prepared.get(execution.attachment.id), name: execution.attachment.file.name }], false, 'sendMsgBack', true);
     }
     else {
-        const segments = execution.steps.map(step => step.kind === 'text' ? { type: 'text', text: step.text } : { type: 'image', file: prepared.get(step.attachment.id) });
+        const segments = execution.steps.map(step => step.kind === 'text' ? { type: 'text', text: step.text } : { type: 'image', file: prepared.get(step.attachment.id), ...(step.attachment.sourceUrl ? {subType:1} : {}) });
         if (reply)
             segments.unshift({ type: 'reply', id: reply.message_id } as any);
         response = await sendMsgRaw(String(target.id), target.type, segments, false, 'sendMsgBack', true);
