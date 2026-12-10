@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs'
 import ts from 'typescript'
 const source=readFileSync(new URL('../src/renderer/src/simple/stickers.ts',import.meta.url),'utf8').replace(/^import[^\n]+\n/,'').replace('export async function','async function')
 const code=ts.transpileModule(`const getOneBotResponseError=r=>r?.status==='failed'?'QQ rejected':null;${source};export {readSavedStickers}`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
-const {readSavedStickers}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
+let readSavedStickers
+test.before(async()=>{({readSavedStickers}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`))})
 test('favorites use the configured endpoint, preserve native ordering and reject unsafe resources',async()=>{
     const calls=[]
     const items=await readSavedStickers(async(name,params)=>{calls.push([name,params]);return {data:['https://qq.example/one.gif','https://qq.example/two.gif','javascript:bad','https://qq.example/two.gif']}},{name:'fetch_custom_face',pagerType:'full',reverse:true})
