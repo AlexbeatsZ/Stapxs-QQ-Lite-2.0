@@ -10,6 +10,8 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Current State
 
+- 2026-12-15 SnowLuma 主账号 Docker 指令在持久卷 /app/data/qzone.mjs，源码 server/qzone.mjs。posts、replies、preview 实测，publish 只做模拟。查询按需运行，没有通知服务。
+
 - 2026-12-15 QQ 消息撤回与原文保留。接入 delete_msg 与群聊、私聊通知，按账号、会话和确认消息 ID 保留正文，复用微信虚线气泡。check、relay、Web 构建及 Chrome 模拟会话，真实本人私聊返回成功及 friend_recall。未向其他人或群聊发送。 Read recalled-history.md before changes. 原文保存在当前浏览器。
 
 - 2026-12-10 qq-web0.2.2 deployed on ROG: runtime580b13f/image composer-favorites-20261210-580b13f, bundle main-T2-MQVNe.js; source56b0549 pushed. bcui global pre padding/overflow broke editor geometry; deferred DOM readback resurrected reset drafts. Both repaired. Shared 表情 is a sibling of 附件 and directly reads only saved stickers, no Unicode panel. Production full QQ pagination returns60 favorites; WeChat5. Real selection/removal restores empty drafts, script errors0; simulated sends/late acknowledgements pass, no real send. Gateway and WeChat native/backend lifecycle preserved. Read simple-workspace.md.
@@ -174,6 +176,8 @@ that integration. This requirement was confirmed on 2026-11-16.
   key acceptance; wait for Vue visibility updates before calling focus.
 
 # Docs Index
+
+- docs/design/qzone-cli.md covers Docker-only QZone reads and explicit publishing.
 
 Read the matching design before changing its module.
 
