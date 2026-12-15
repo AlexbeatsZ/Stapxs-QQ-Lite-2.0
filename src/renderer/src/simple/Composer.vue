@@ -9,6 +9,7 @@ import { useAuthStore } from '@renderer/state/auth';
 import { useContactStore } from '@renderer/state/contact';
 import { updateBaseOnMsgList, getMsgRawTxt } from '@renderer/function/utils/msgUtil';
 import { useSimpleStore } from './state';
+import { recalls } from './recall';
 import { buildPlan, sessionKey, attachmentReference, type Attachment } from './model';
 import { executions, prepare, execute } from './transport';
 
@@ -126,6 +127,7 @@ async function submit() {
             const id = await execute(step, target, map, prepared, index === 0 ? captured.reply : undefined);
             row.confirmed_id = id;
             row.simple_status = 'sent';
+            recalls.observe(targetKey, row);
             const contact = contacts.baseOnMsgList.get(Number(target.id));
             if (contact && String(auth.loginInfo.uin) === account) {
                 Object.assign(contact, { time: Date.now(), raw_msg: getMsgRawTxt(row), raw_msg_base: getMsgRawTxt(row) });

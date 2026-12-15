@@ -433,3 +433,18 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .sticker-status {grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:20px 8px;font-size:13px;color:var(--color-font-2);}
 .qq-workspace .sticker-status .ui-icon {flex:none;width:24px;height:24px;}
 @media(max-width:700px){.qq-workspace .sticker-panel{left:10px;right:10px;padding:10px;}.qq-workspace .sticker-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));}}
+
+/* Preserve the original bubble size and contrast, including image-only rows. */
+.qq-workspace .message-row .bubble.is-recalled {
+  outline: 1.5px dashed color-mix(in srgb, var(--color-font) 52%, transparent);
+  outline-offset: -2px;
+}
+.qq-workspace .message-row .bubble .recall-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-font);
+  font: 500 11px/18px Roboto, sans-serif;
+  white-space: nowrap;
+}
+.qq-workspace .message-row .bubble .recall-label .ui-icon { width: 13px; height: 13px; }

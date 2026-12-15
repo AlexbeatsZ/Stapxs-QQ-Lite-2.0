@@ -60,18 +60,20 @@
                             <div v-for="row in run.rows" :key="row.fake_message_id || row.message_id" class="message-row"
                                 :class="own(row.sender)?'is-self':'is-other'" :data-message-id="String(row.fake_message_id || row.message_id)">
                                 <div class="message-stack">
-                                    <div class="md-message-wrap bubble" :class="{failed:row.simple_status === 'failed', pending:['queued','sending'].includes(row.simple_status)}">
+                                    <div class="md-message-wrap bubble" :class="{'is-recalled':row.recalled,failed:row.simple_status === 'failed', pending:['queued','sending'].includes(row.simple_status)}">
                                         <div v-if="row.simple_status === 'failed'" class="md-error-heading" role="status">
                                             <MdIcon :name="'circle-exclamation'" /><span>消息未能发送</span>
                                         </div>
                                         <MsgBody :data="row" type="body" @show-menu="(event:any)=>contextMenu(event,row)"
-                                            @left-move="reply(row)"
+                                            @left-move="!row.recalled && reply(row)"
                                             @scroll-to-msg="jump" @image-loaded="imageLoaded" />
                                         <div class="message-footer md-message-meta">
+                                            <span v-if="row.recalled" class="recall-label"><MdIcon name="undo" />已撤回</span>
+                                            <MaterialLoader v-else-if="pending.has(key+':'+confirmedId(row))" label="正在撤回" />
                                             <time class="message-time" :datetime="new Date(row.time*1000).toISOString()" :title="formatMessageDateTime(row.time)+'（UTC+8）'"
-                                                :aria-label="'发送时间：'+formatMessageDateTime(row.time)">{{ timeOf(row.time) }}</time><MaterialLoader v-if="own(row.sender) && (['queued','sending'].includes(row.simple_status) || row.fake_msg)" label="正在发送" /><span v-else-if="row.simple_status === 'failed'" role="status" title="发送失败"><MdIcon :name="'circle-exclamation'" /></span><span v-else-if="own(row.sender)" title="QQ 已确认发送" aria-label="已发送"><MdIcon :name="'check'" /></span>
+                                                :aria-label="'发送时间：'+formatMessageDateTime(row.time)">{{ timeOf(row.time) }}</time><MaterialLoader v-if="own(row.sender) && (['queued','sending'].includes(row.simple_status) || row.fake_msg)" label="正在发送" /><span v-else-if="row.simple_status === 'failed'" role="status" title="发送失败"><MdIcon :name="'circle-exclamation'" /></span><span v-else-if="own(row.sender) && !row.recalled" title="QQ 已确认发送" aria-label="已发送"><MdIcon :name="'check'" /></span>
                                         </div>
-                                        <button v-if="!row.simple_status || row.simple_status === 'sent'" class="md-message-reply md-icon" aria-label="回复这条消息"
+                                        <button v-if="!row.recalled && (!row.simple_status || row.simple_status === 'sent')" class="md-message-reply md-icon" aria-label="回复这条消息"
                                             title="回复" @click="reply(row)">
                                             <MdIcon :name="'reply'" />
                                         </button>
@@ -100,13 +102,18 @@
         <div ref="viewerRoot" v-html="viewerMarkup" />
         <ContextMenu v-if="menu" :anchor="menuAnchor" label="消息操作"
             @close="menu=null">
-            <button class="md-action" role="menuitem" @click="reply(menu); menu=null">
+            <button v-if="!menu.recalled" class="md-action" role="menuitem"
+                @click="reply(menu); menu=null">
                 <MdIcon :name="'reply'" />回复
             </button><button v-if="menuImage" class="md-action" role="menuitem"
                 @click="copyImage">
                 <MdIcon name="image" />复制图片
             </button><button class="md-action" role="menuitem" @click="copy(menu)">
                 <MdIcon :name="'copy'" />复制文本
+            </button>
+            <button v-if="canRecall(menu,auth.loginInfo.uin)" class="md-action" role="menuitem"
+                :disabled="pending.has(key+':'+confirmedId(menu))" @click="recall(menu)">
+                <MdIcon name="undo" />撤回
             </button>
         </ContextMenu>
     </section>
@@ -120,6 +127,9 @@ import {icon} from './shared/icons.js';
 import {formatMessageTime,formatMessageDateTime,dateLabel} from './shared/time.js';
 import {createImageViewer} from './shared/image-viewer.js';
 import viewerMarkup from './shared/image-viewer.html?raw';
+import { Connector } from '@renderer/function/connect';
+import { getOneBotResponseError } from '@renderer/function/utils/fileTransferUtil';
+import { recalls, confirmedId, canRecall } from './recall';
 import {downloadFile} from '@renderer/function/utils/appUtil';
 import {backend} from '@renderer/runtime/backend';
 
@@ -173,7 +183,29 @@ const menuAnchor=ref({x:0,y:0});
 const searchKind=ref('all');
 const transcript = ref<HTMLElement>(), info = ref(false), searchOpen = ref(false), search = ref(''), atBottom = ref(true), menu = ref<any>(null);
 const key = computed(() => `${auth.loginInfo.uin}:${sessionKey(chat.chatInfo.show)}`);
-const rows = computed(() => [...chat.messageList, ...visibleOutbox(chat.messageList, simple.outbox.filter(x => x.simple_key === key.value))].filter(row => (!search.value || getMsgRawTxt(row).toLowerCase().includes(search.value.toLowerCase())) && (searchKind.value==='all'||row.message?.some((segment:any)=>segment.type===searchKind.value))).sort((a, b) => a.time - b.time));
+const pending = ref(new Set<string>());
+async function recall(row:any) {
+    menu.value = null;
+    const scope = key.value, id = confirmedId(row), request = scope + ':' + id;
+    if (!canRecall(row,auth.loginInfo.uin) || pending.value.has(request)) return;
+    recalls.observe(scope, row);
+    pending.value.add(request);
+    try {
+        const response = await Connector.callRawApi(auth.jsonMap.delete_msg?.name || 'delete_msg', {message_id:id}, 15000);
+        const error = getOneBotResponseError(response);
+        if (error) throw new Error(error);
+        recalls.mark(scope, id);
+    } catch (error) {
+        if (key.value === scope) new PopInfo().add(PopType.ERR,'撤回未确认，请检查 QQ 记录。' + (error instanceof Error ? error.message : ''));
+    } finally {
+        pending.value.delete(request);
+    }
+}
+const rows = computed(() => recalls.project(key.value, [...chat.messageList, ...visibleOutbox(chat.messageList, simple.outbox.filter(x => x.simple_key === key.value))]).filter(row => (!search.value || getMsgRawTxt(row).toLowerCase().includes(search.value.toLowerCase())) && (searchKind.value==='all'||row.message?.some((segment:any)=>segment.type===searchKind.value))).sort((a, b) => a.time - b.time));
+// Capture readable history before a later page or a chat switch can replace it.
+watch(() => chat.messageList.slice(), list => {
+    for (const row of list) recalls.observe(key.value, row);
+}, {immediate:true});
 const runs = computed(() => messageRuns(rows.value));
 const nativeKey = computed(() => sessionKey(chat.chatInfo.show));
 const pinned = computed(() => pinnedSession(Number(chat.chatInfo.show.id), chat.chatInfo.show.type));
@@ -219,7 +251,7 @@ function restore(row: any) { const current = simple.draft(key.value); if (curren
     return;
 } if (row.simple_recover)
     simple.drafts.set(key.value, row.simple_recover); dismiss(row); nextTick(() => document.getElementById('messageInput')?.focus({preventScroll:true})); }
-watch(key, () => { info.value=false;search.value='';searchOpen.value=false;searchKind.value='all';viewer?.close();needsLatest=true;atBottom.value=true; }, {flush:'sync'});
+watch(key, () => { menu.value=null;info.value=false;search.value='';searchOpen.value=false;searchKind.value='all';viewer?.close();needsLatest=true;atBottom.value=true; }, {flush:'sync'});
 const layoutSource=()=>[rows.value,ui.nowGetHistory] as const;
 watch(layoutSource,()=>{savedPosition=needsLatest?{atLatest:true}:scroller?.capture();}, {flush:'pre'});
 watch(layoutSource,()=>{if(savedPosition)scroller?.restore(savedPosition);if(!ui.nowGetHistory)needsLatest=false;}, {flush:'post'});

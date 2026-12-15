@@ -36,7 +36,7 @@ async function setup(extra = {}) {
         buildMsgList: messages => messages, getMessageList: async messages => messages,
         msgPath: { message_info: {}, message_list: {} },
         Option: { get: () => undefined }, refreshFavicon: () => {},
-        normalizeNewIncomingMessage: data => [data], saveMessagesWithSideEffects: () => {},
+        recalls: {observe: () => {}}, normalizeNewIncomingMessage: data => [data], saveMessagesWithSideEffects: () => {},
         saveMsg: () => {}, randomNum: () => 0, resolveIncomingSession: () => undefined,
         LogType: { DEBUG: 'debug', INFO: 'info' },
         setTimeout: () => {}, ...extra,

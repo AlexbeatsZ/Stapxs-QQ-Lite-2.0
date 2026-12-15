@@ -53,6 +53,7 @@ import {
 import { NotifyInfo } from './elements/system'
 import { Notify } from './notify'
 import { backend } from '@renderer/runtime/backend'
+import { recalls } from '../simple/recall'
 import { dbRevokeMessage, saveMessagesWithSideEffects } from './utils/localHistoryUtil'
 import {
     addDownloadTask,
@@ -335,7 +336,7 @@ export function dispatch(raw: string | { [k: string]: any }, echo?: string) {
     }
 
     // 2) 決定 name/key
-    const name = echo ? echo.split('_')[0] : msg.post_type === 'notice' ? (['group_decrease','group_increase','friend_add'].includes(msg.notice_type) ? msg.notice_type : msg.sub_type ?? msg.notice_type) : msg.post_type;
+    const name = echo ? echo.split('_')[0] : msg.post_type === 'notice' ? (['group_decrease','group_increase','friend_add','group_recall','friend_recall'].includes(msg.notice_type) ? msg.notice_type : msg.sub_type ?? msg.notice_type) : msg.post_type;
 
     // 3) 安全調用 handler
     try {
@@ -2205,42 +2206,21 @@ async function msgPreprocess(msg: any): Promise<any> {
 function revokeMsg(_: string, msg: any) {
     const authStore = useAuthStore()
     const chatStore = useChatStore()
-    // 清除通知
-    const chatId = msg.notice_type.includes('group') ? msg.group_id : msg.user_id
-    new Notify().closeAll(chatId)
-
-    // 在本地 DB 中标记撤回
-    const msgId = msg.message_id
-    dbRevokeMessage(authStore.loginInfo.uin, String(msgId))
-    if (String(chatId) === String(chatStore.chatInfo.show.id) &&
-        msg.notice_type.includes('group') === (chatStore.chatInfo.show.type === 'group')) {
-        useQuotedMessagesStore().revoke(msgId)
+    const self = authStore.loginInfo.uin
+    if (msg.message_id == null || (msg.self_id != null && String(msg.self_id) !== String(self))) return
+    const group = msg.group_id != null
+    const peer = group ? msg.group_id : (String(msg.user_id) === String(self) ? msg.target_id ?? msg.user_id : msg.user_id)
+    if (peer == null) return
+    const scope = self + ':' + (group ? 'group' : 'user') + ':' + peer
+    new Notify().closeAll(peer)
+    const show = chatStore.chatInfo.show
+    if (String(show.id) === String(peer) && group === (show.type === 'group')) {
+        const row = chatStore.messageList.find(item => String(item.message_id) === String(msg.message_id))
+        if (row) recalls.observe(scope, row)
+        useQuotedMessagesStore().revoke(msg.message_id)
     }
-
-    // 寻找消息
-    let msgGet = null as { [key: string]: any } | null
-    let msgIndex!: number
-    for (const [index, msg] of chatStore.messageList.entries()) {
-        if (msg.message_id === msgId) {
-            msgGet = msg
-            msgIndex = index
-        }
-    }
-
-    if (!msgGet) {
-        logger.add(LogType.UI, '没有找到这条被撤回的消息')
-        return
-    }
-
-    // 移除消息
-    chatStore.messageList.splice(msgIndex, 1)
-
-    if (msgGet.sender.user_id === authStore.loginInfo.uin)
-        msg.originMsg = msgGet
-
-    // 显示撤回提示
-    const list = chatStore.messageList
-    list.splice(msgIndex + 1, 0, msg)
+    recalls.mark(scope, msg.message_id)
+    void dbRevokeMessage(self, String(msg.message_id))
 }
 
 function newMsg(_: string, data: any) {
@@ -2281,6 +2261,8 @@ function newMsg(_: string, data: any) {
             // 保存到本地历史
             saveMessagesWithSideEffects(authStore.loginInfo.uin, list)
             data = list[0]
+            const peer = info.group_id ?? (sender == loginId ? info.target_id ?? id : id)
+            if (peer != null) recalls.observe(loginId + ':' + (info.group_id != null ? 'group' : 'user') + ':' + peer, data)
         }
 
         // 显示消息 ============================================

@@ -49,3 +49,18 @@ group again. The final candidate automatically restored the 20 readable records
 while retaining 20 unavailable placeholders; one manual older-page load then
 displayed 31 readable records while retaining the same 20 placeholders. It ran
 at an isolated origin with PWA registration removed and its bundle verified.
+
+## Personal web transcript (2026-12-15)
+
+The transport keeps its original empty-slot pagination and ID merge policy.
+The personal transcript overlays confirmed recalls keyed by account, peer type,
+peer ID and exact message ID. It captures live rows, loaded history and confirmed
+outbox rows. Never send fake IDs to delete_msg. Either a successful response
+or a matching friend/group notice confirms the mark. Empty history alone is
+insufficient. A late acknowledgement can fill a pending mark. Render recalled
+rows once, including when the gateway omits them, without changing paging counts.
+Keep at most 3000 candidate rows in memory and 500 marks. Persist only confirmed
+bodies within a 750000-character budget in the current browser origin. This
+does not recover unseen content, expired media, or messages on another device.
+The dashed outline and footer label come from the reviewed WeChat material.css.
+Recheck both design documents before reusing these styles or changing protocol code.
