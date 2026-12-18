@@ -58,7 +58,7 @@
                                 {{ run.sender.card || run.sender.nickname || run.sender.user_id }}
                             </div>
                             <div v-for="row in run.rows" :key="row.fake_message_id || row.message_id" class="message-row"
-                                :class="own(row.sender)?'is-self':'is-other'" :data-message-id="String(row.fake_message_id || row.message_id)">
+                                :class="own(row.sender)?'is-self':'is-other'" :data-forward-id="forwardId(row)" :data-message-id="String(row.fake_message_id || row.message_id)">
                                 <div class="message-stack">
                                     <div class="md-message-wrap bubble" :class="{'is-recalled':row.recalled,failed:row.simple_status === 'failed', pending:['queued','sending'].includes(row.simple_status)}">
                                         <div v-if="row.simple_status === 'failed'" class="md-error-heading" role="status">
@@ -111,6 +111,10 @@
             </button><button class="md-action" role="menuitem" @click="copy(menu)">
                 <MdIcon :name="'copy'" />复制文本
             </button>
+            <button v-if="forwardId(menu)" class="md-action" role="menuitem"
+                @click="selectMessage(menu)">
+                <MdIcon name="check" />选择
+            </button>
             <button v-if="canRecall(menu,auth.loginInfo.uin)" class="md-action" role="menuitem"
                 :disabled="pending.has(key+':'+confirmedId(menu))" @click="recall(menu)">
                 <MdIcon name="undo" />撤回
@@ -119,6 +123,8 @@
     </section>
 </template>
 <script setup lang="ts">
+import {createForwarding} from './shared/forwarding.js';
+import {forwardMessages} from './forward';
 import MdIcon from './Icon.vue';
 import {createTranscriptScroller, type TranscriptScroller} from './shared/transcript-scroll.js';
 import {createChatHeading} from './shared/workspace.js';
@@ -164,8 +170,39 @@ const localViewer=shallowRef<any>(null);
 provide('viewer',{viewer:localViewer});
 function imageGallery(){return rows.value.flatMap((row:any)=>row.message?.flatMap((segment:any,index:number)=>segment.type==='image'?[{localId:`${row.message_id}:${index}`,mediaType:'image',mediaUrl:backend.proxyUrl(segment.url||segment.file),createTime:row.time,senderDisplay:row.sender?.card||row.sender?.nickname}]:[])||[]);}
 function openImage(src:string){const gallery=imageGallery(),url=backend.proxyUrl(src);let item=gallery.find((item:any)=>item.mediaUrl===url);if(!item){item={localId:url,mediaType:'image',mediaUrl:url,createTime:Date.now()/1000};gallery.push(item);}viewer?.open(item,gallery);}
+let forwarding:ReturnType<typeof createForwarding> | undefined;
+function forwardId(row:any) {
+    const id = confirmedId(row);
+    if (row.recalled || row.revoke || !row.message?.length || id == null || !String(id) || String(id) === '0') return undefined;
+    return String(id);
+}
+function selectMessage(row:any) {
+    menu.value = null;
+    const id = forwardId(row);
+    if (id) forwarding?.start(id);
+}
 onMounted(()=>{
-    heading=createChatHeading(headingRoot.value!,{icon,onBack:()=>emit('back'),onPin:pin,onSearch:()=>{searchOpen.value=!searchOpen.value;},onMedia:()=>{searchOpen.value=true;searchKind.value='image';},onRefresh:()=>{void loadHistory({...chat.chatInfo.show});},onLatest:bottom,onInfo:()=>{info.value=!info.value;}});
+    forwarding = createForwarding({
+        chat:transcript.value!.closest<HTMLElement>('.chat-view')!, icon,
+        notify:text=>new PopInfo().add(PopType.ERR,text),
+        recipients:()=>contacts.userList.map((item:any)=>{
+            const id = item.user_id || item.group_id;
+            return {id:(item.user_id?'user:':'group:')+id,
+                name:item.remark || item.group_remark || item.group_name || item.nickname || String(id),
+                detail:(item.user_id?'QQ · ':'群聊 · ')+id};
+        }),
+        send:async (mode,ids,target)=>{
+            const account = auth.loginInfo.uin;
+            await forwardMessages(mode,ids,target.id,async (action,params)=>{
+                if (auth.loginInfo.uin !== account) throw new Error('登录账号已更改');
+                const result = await Connector.callRawApi(action,params,60000);
+                const error = getOneBotResponseError(result);
+                if (error) throw new Error(error);
+                return result;
+            });
+        }
+    });
+    heading=createChatHeading(headingRoot.value!,{icon,onBack:()=>{forwarding?.reset();emit('back');},onPin:pin,onSearch:()=>{searchOpen.value=!searchOpen.value;},onMedia:()=>{searchOpen.value=true;searchKind.value='image';},onRefresh:()=>{void loadHistory({...chat.chatInfo.show});},onLatest:bottom,onInfo:()=>{info.value=!info.value;}});
     viewer=createImageViewer({root:viewerRoot.value!,resolve:(url:string)=>url,gallery:imageGallery,selected:()=>({username:key.value,displayName:chat.chatInfo.show.name}),formatTime:(value:number)=>timeOf(value),requestOriginal:async()=>null,
         notify:(text:string,error=false)=>{new PopInfo().add(error?PopType.ERR:PopType.INFO,text);},
         copy:(url:string)=>copyImageToClipboard(()=>getImageUrlData(url).then(data=>data.blob)),
@@ -176,7 +213,7 @@ onMounted(()=>{
     scroller.latest();
 });
 function updateHeading(){if(!heading)return;heading.title.textContent=chat.chatInfo.show.name;heading.subtitle.textContent=chat.chatInfo.show.type==='group'?`${chat.chatInfo.info.group_members.length||'…'} 位成员`:'私聊';createAvatarRenderer((url:string)=>url)(heading.avatar,{username:String(chat.chatInfo.show.id),displayName:chat.chatInfo.show.name,avatarUrl:chat.chatInfo.show.avatar});heading.pin.setAttribute('aria-pressed',String(pinned.value));}
-onUnmounted(()=>{scroller?.destroy();heading?.destroy();viewer?.destroy();});
+onUnmounted(()=>{forwarding?.destroy();scroller?.destroy();heading?.destroy();viewer?.destroy();});
 const chat = useChatStore(), auth = useAuthStore(), contacts = useContactStore(), ui = useUIStore(), simple = useSimpleStore();
 const menuImage = ref('');
 const menuAnchor=ref({x:0,y:0});
@@ -251,8 +288,8 @@ function restore(row: any) { const current = simple.draft(key.value); if (curren
     return;
 } if (row.simple_recover)
     simple.drafts.set(key.value, row.simple_recover); dismiss(row); nextTick(() => document.getElementById('messageInput')?.focus({preventScroll:true})); }
-watch(key, () => { menu.value=null;info.value=false;search.value='';searchOpen.value=false;searchKind.value='all';viewer?.close();needsLatest=true;atBottom.value=true; }, {flush:'sync'});
+watch(key, () => { forwarding?.reset();menu.value=null;info.value=false;search.value='';searchOpen.value=false;searchKind.value='all';viewer?.close();needsLatest=true;atBottom.value=true; }, {flush:'sync'});
 const layoutSource=()=>[rows.value,ui.nowGetHistory] as const;
 watch(layoutSource,()=>{savedPosition=needsLatest?{atLatest:true}:scroller?.capture();}, {flush:'pre'});
-watch(layoutSource,()=>{if(savedPosition)scroller?.restore(savedPosition);if(!ui.nowGetHistory)needsLatest=false;}, {flush:'post'});
+watch(layoutSource,()=>{forwarding?.refresh();if(savedPosition)scroller?.restore(savedPosition);if(!ui.nowGetHistory)needsLatest=false;}, {flush:'post'});
 </script>

@@ -56,7 +56,7 @@ onMounted(() => {
     composerUI=createComposerUI(composerRoot.value!,{icon,onSubmit:()=>{void submit();},onFiles:add,onPaste:paste,onInsert:insert,onLoadStickers:loadStickers,onSticker:stageSticker});
     input.value=composerUI.input;highlight.value=composerUI.highlight;popup.value=composerUI.popup;picker.value=composerUI.picker;
     input.value!.value=draft.value.text;
-    fileDrop=createFileDrop({canDrop:()=>!muted.value&&!unavailable.value&&!busy.value&&!document.querySelector('dialog[open],.md-context-menu')&&!!composerRoot.value?.getClientRects().length,onHint:()=>{},onDrop:({files,folders}:any)=>{add(files);if(folders)error.value='暂不支持文件夹，请选择文件';}});
+    fileDrop=createFileDrop({canDrop:()=>!composerUI.form.inert&&!muted.value&&!unavailable.value&&!busy.value&&!document.querySelector('dialog[open],.md-context-menu')&&!!composerRoot.value?.getClientRects().length,onHint:()=>{},onDrop:({files,folders}:any)=>{add(files);if(folders)error.value='暂不支持文件夹，请选择文件';}});
     resize=new ResizeObserver(()=>{composerRoot.value?.closest<HTMLElement>('.chat-view')?.style.setProperty('--composer-height',`${composerUI.form.getBoundingClientRect().height+24}px`);});resize.observe(composerUI.form);
     editor = createComposerEditor({input:input.value!, highlight:highlight.value!, popup:popup.value!,
         files:() => draft.value.files.map(attachment => ({...attachment, name:attachment.file.name})),

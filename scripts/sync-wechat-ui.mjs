@@ -16,6 +16,7 @@ async function main() {
     await mkdir(publicAssets, { recursive: true });
     const banner = 'Reviewed reuse from AlexbeatsZ/Akasha-WeChat frontend/static, 2026-12-05 (shared workspace/composer/viewer).\nRefresh with scripts/sync-wechat-ui.mjs after reviewing both design documents.';
     for (const [name, exports, imports] of [
+        ['forwarding', 'createForwarding', ''],
         ['transcript-scroll', 'createTranscriptScroller', ''],
         ['conversation-archive', 'createConversationArchive', ''],
         ['workspace', 'createWorkspaceUI, createChatHeading, createAccountSettings', ''],

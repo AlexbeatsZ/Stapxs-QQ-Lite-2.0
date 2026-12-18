@@ -71,3 +71,9 @@ callbacks, self-event handler and connector methods with controlled stores and
 transport. It covers delayed responses, chat switches, search, backward arrival,
 failures, image sources and source ownership. These checks do not establish real
 QQ delivery, which requires a logged-in backend and designated test destination.
+
+## 消息整行选择与转发（2026-12-18）
+
+右键「选择」默认勾选触发消息。选框总在左侧，气泡、左右留白和群头像区域均由消息行处理。输入框保留草稿并以动画切换到操作栏。支持 Esc、零选禁用、切换会话退出、搜索收件人和明确确认。共用微信 forwarding.js 与 material.css，跨项目复用前须重新审查双方 docs/design 中的交互和平台约束，不能直接复制协议或原生逻辑。
+
+个人工作区独立于旧版转发窗口。选中已确认且未撤回的消息，用 confirmedId 匹配，按展示顺序冻结 ID。SnowLuma 2.2.1-node 的 forward_friend_single_msg 和 forward_group_single_msg 按原消息查找媒体，逐条等待非零 message_id，失败时去掉已经确认的部分。合并使用 send_private_forward_msg 或 send_group_forward_msg 和有序 node.data.id。找不到原消息或超时均不自动重试。旧聊天组件继续使用已有的内容编码路径。
