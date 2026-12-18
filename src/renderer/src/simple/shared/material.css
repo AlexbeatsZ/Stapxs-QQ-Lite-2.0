@@ -454,8 +454,8 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .chat-view .forward-dock,.qq-workspace .is-selecting form.composer { visibility:hidden; opacity:0; translate:0 14px; pointer-events:none; }
 .qq-workspace .chat-view.is-selecting .forward-dock { visibility:visible; opacity:1; translate:0 0; pointer-events:auto; }
 .qq-workspace .is-selecting .message-region { padding-bottom:112px; }
-.qq-workspace .is-selecting .message-row[data-forward-id] { position:relative; padding-left:36px; cursor:pointer; border-radius:20px; user-select:none; outline-offset:1px; }
-.qq-workspace .is-selecting .message-row[data-forward-id]::before { content:""; position:absolute; left:5px; top:50%; translate:0 -50%; width:20px; height:20px; box-sizing:border-box; border:2px solid var(--color-font-2); border-radius:50%; transition:background .15s,border-color .15s; }
+.qq-workspace .is-selecting .message-row[data-forward-id] { -webkit-tap-highlight-color:transparent; transition:none; position:relative; padding-left:36px; cursor:pointer; border-radius:20px; user-select:none; outline-offset:1px; }
+.qq-workspace .is-selecting .message-row[data-forward-id]::before { content:""; position:absolute; left:5px; top:50%; translate:0 -50%; width:20px; height:20px; box-sizing:border-box; border:2px solid var(--color-font-2); border-radius:50%; transition:none; }
 .qq-workspace .is-selecting .sender-group { padding-left:0; }
 .qq-workspace .is-selecting .sender-avatar-container { left:36px; z-index:1; }
 .qq-workspace .is-selecting .sender-avatar { pointer-events:none; }
@@ -480,11 +480,11 @@ Only selectors are scoped; component values and loader geometry are reused. */
 .qq-workspace .forward-picker header { justify-content:space-between; padding-left:8px; font-size:18px; }
 .qq-workspace .forward-picker input { flex:none; width:100%; height:44px; padding:0 16px; font:inherit; border:none; border-radius:24px; background:var(--color-card-1); color:inherit; }
 .qq-workspace .forward-list { flex:1; overflow:auto; min-height:0; overscroll-behavior:contain; }
-.qq-workspace .forward-list button { flex-direction:column; align-items:start; gap:3px; width:100%; min-height:58px; padding:8px 14px; border-radius:16px; background:transparent; color:inherit; }
+.qq-workspace .forward-list button { justify-content:flex-start; gap:12px; width:100%; min-height:60px; padding:8px 10px; border-radius:16px; background:transparent; color:inherit; }
 .qq-workspace .forward-list button:hover { background:var(--color-card-1); }
-.qq-workspace .forward-list button[aria-pressed=true] { background:var(--md-primary-container); color:var(--md-on-container); }
+.qq-workspace .forward-list button[aria-checked=true] { background:var(--md-primary-container); color:var(--md-on-container); }
 .qq-workspace .forward-list small { color:var(--color-font-2); font-weight:400; }
-.qq-workspace .forward-list span,.qq-workspace .forward-list small,.qq-workspace .forward-picker footer span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.qq-workspace .forward-label > span,.qq-workspace .forward-label > small,.qq-workspace .forward-chosen button > span,.qq-workspace .forward-picker footer span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .qq-workspace .forward-picker footer { padding-left:8px; }
 @media(max-width:500px) {
   .qq-workspace .composer-row.forward-tools { gap:4px; font-size:13px; }
@@ -493,4 +493,23 @@ Only selectors are scoped; component values and loader geometry are reused. */
 }
 @media(prefers-reduced-motion:reduce) {
   .qq-workspace .chat-view .composer,.qq-workspace .is-selecting .message-row[data-forward-id]::before { transition:none; }
+}
+
+.qq-workspace .forward-list .avatar { flex:none; width:40px; height:40px; font-size:14px; }
+.qq-workspace .forward-list .avatar.is-group { border-radius:13px; }
+.qq-workspace .forward-label { flex:1; min-width:0; display:grid; gap:3px; text-align:left; }
+.qq-workspace .forward-check { flex:none; display:grid; place-items:center; width:20px; height:20px; border:2px solid var(--color-font-2); border-radius:50%; box-sizing:border-box; }
+.qq-workspace .forward-check .ui-icon { visibility:hidden; width:16px; height:16px; }
+.qq-workspace .forward-list [aria-checked=true] .forward-check { background:var(--color-main); border-color:var(--color-main); color:var(--color-font-r); }
+.qq-workspace .forward-list [aria-checked=true] .forward-check .ui-icon { visibility:visible; }
+.qq-workspace .forward-chosen { display:flex; overflow-x:auto; gap:6px; flex:none; min-height:34px; align-items:center; }
+.qq-workspace .forward-chosen:empty::before { content:"可选择多个会话"; padding-left:10px; font-size:13px; color:var(--color-font-2); }
+.qq-workspace .forward-chosen button { flex:none; min-height:32px; max-width:160px; padding:0 10px; gap:6px; font-size:13px; }
+.qq-workspace .forward-chosen .ui-icon { flex:none; width:16px; height:16px; }
+.qq-workspace .forward-picker button,.qq-workspace .forward-tools button,.qq-workspace .md-context-action { transition:none; }
+.qq-workspace .forward-picker button:active:not(:disabled),.qq-workspace .forward-tools button:active:not(:disabled),.qq-workspace .md-context-action:active:not(:disabled) { transform:none; }
+.qq-workspace .forward-picker .material-ripple,.qq-workspace .forward-tools .material-ripple,.qq-workspace .md-context-action .material-ripple { display:none; }
+@media (max-height:460px) {
+  .qq-workspace dialog.forward-picker { height:96dvh; max-height:96dvh; gap:4px; padding:8px; }
+  .qq-workspace .forward-picker header button,.qq-workspace .forward-picker footer button,.qq-workspace .forward-picker input { min-height:34px; height:34px; }
 }

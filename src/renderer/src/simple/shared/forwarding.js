@@ -4,7 +4,7 @@ Refresh with scripts/sync-wechat-ui.mjs after reviewing both design documents. *
 "use strict";
 
 // Shared by both chat surfaces. Only the adapters know message and contact formats.
-function createForwarding({chat, icon, recipients, send, notify, beforeStart}) {
+function createForwarding({chat, icon, renderAvatar, recipients, send, notify, beforeStart}) {
   const form = chat.querySelector("#composer");
   const region = chat.querySelector(".message-region");
   const controller = new AbortController();
@@ -25,10 +25,12 @@ function createForwarding({chat, icon, recipients, send, notify, beforeStart}) {
   dialog.setAttribute("aria-label","选择转发对象");
   dialog.innerHTML = `<header><strong></strong><button type="button" aria-label="返回选择"></button></header>
     <input type="search" placeholder="搜索联系人或群聊" aria-label="搜索联系人或群聊">
+    <div class="forward-chosen" aria-label="已选收件人"></div>
     <div class="forward-list"></div>
     <footer><span role="status"></span><button type="button" disabled>发送</button></footer>`;
   const search = dialog.querySelector("input"), list = dialog.querySelector(".forward-list");
   const confirm = dialog.querySelector("footer button"), status = dialog.querySelector("footer span");
+  const chosen = dialog.querySelector(".forward-chosen");
   const back = dialog.querySelector("header button");
   back.append(icon("close"));
   chat.append(dock, dialog);
@@ -62,6 +64,7 @@ function createForwarding({chat, icon, recipients, send, notify, beforeStart}) {
     generation++;
     dialog.close();
     list.replaceChildren();
+    chosen.replaceChildren();
     ids.clear();
     active = busy = false;
     chat.classList.remove("is-selecting");
@@ -80,7 +83,8 @@ function createForwarding({chat, icon, recipients, send, notify, beforeStart}) {
     dock.inert = false;
     chat.classList.add("is-selecting");
     refresh();
-    rows().find(row => row.dataset.forwardId === id)?.focus({preventScroll:true});
+    if (document.activeElement?.matches(":focus-visible"))
+      rows().find(row => row.dataset.forwardId === id)?.focus({preventScroll:true});
   }
   function toggle(event) {
     if (!active) return;
@@ -100,6 +104,9 @@ function createForwarding({chat, icon, recipients, send, notify, beforeStart}) {
     if (active) {event.stopImmediatePropagation();event.preventDefault();}
   });
   listen(document,"keydown",event => {
+    if (dialog.open && event.key === "Escape" && !event.isComposing) {
+      event.preventDefault();event.stopPropagation();dialog.close();return;
+    }
     if (!active || dialog.open || busy) return;
     if (event.key === "Escape") {event.stopPropagation();reset();}
     else if (region.contains(event.target) && ["Enter"," "].includes(event.key)) toggle(event);
@@ -119,11 +126,13 @@ function createForwarding({chat, icon, recipients, send, notify, beforeStart}) {
     const request = ++generation;
     dialog.querySelector("strong").textContent = (mode === "merged" ? "合并转发" : "逐条转发") + " · " + batch.length + " 条";
     confirm.disabled = true;
+    chosen.replaceChildren();
     search.value = status.textContent = "";
     search.disabled = true;
     list.replaceChildren(icon("loading"));
     dialog.showModal();
-    let targets, target;
+    let targets;
+    const selected = new Map();
     try {
       targets = await recipients();
     } catch (error) {
@@ -133,34 +142,69 @@ function createForwarding({chat, icon, recipients, send, notify, beforeStart}) {
     if (request !== generation || !dialog.open) return;
     search.disabled = false;
     search.focus();
+    const buttons = new Map();
+    function selectionChanged(item) {
+      const on = selected.has(item.id);
+      buttons.get(item.id).setAttribute("aria-checked", String(on));
+      if (!on) {
+        for (const chip of chosen.children) if (chip.dataset.id === item.id) chip.remove();
+      } else {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.dataset.id = item.id;
+        chip.setAttribute("aria-label","移除 " + item.name);
+        chip.title = item.name + " · " + item.detail;
+        const name = document.createElement("span");
+        name.textContent = item.name;
+        chip.append(name,icon("close"));
+        chip.onclick = () => {selected.delete(item.id);selectionChanged(item);};
+        chosen.append(chip);
+        chosen.scrollLeft = chosen.scrollWidth;
+      }
+      status.textContent = selected.size ? "已选 " + selected.size + " 个会话" : "";
+      confirm.disabled = !selected.size;
+    }
+    function makeButton(item) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role","checkbox");
+      button.setAttribute("aria-checked","false");
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      avatar.setAttribute("aria-hidden","true");
+      renderAvatar(avatar,{username:item.id,displayName:item.name,sessionType:item.sessionType,avatarUrl:item.avatarUrl});
+      const label = document.createElement("span"), title = document.createElement("span"), detail = document.createElement("small");
+      label.className = "forward-label";
+      title.textContent = item.name;
+      detail.textContent = item.detail;
+      label.append(title,detail);
+      const mark = document.createElement("span");
+      mark.className = "forward-check";
+      mark.append(icon("check"));
+      button.append(mark,avatar,label);
+      button.onclick = () => {
+        if (selected.has(item.id)) selected.delete(item.id);
+        else selected.set(item.id,item);
+        selectionChanged(item);
+      };
+      return button;
+    }
     function render() {
       const query = search.value.trim().toLowerCase();
-      const buttons = [];
+      const matches = [];
       for (const item of targets) {
         if (!(item.name + " " + item.detail).toLowerCase().includes(query)) continue;
-        const button = document.createElement("button");
-        button.type = "button";
-        const title = document.createElement("span"), detail = document.createElement("small");
-        title.textContent = item.name;
-        detail.textContent = item.detail;
-        button.append(title,detail);
-        button.setAttribute("aria-pressed",String(item === target));
-        button.onclick = () => {
-          list.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
-          target = item;
-          button.setAttribute("aria-pressed","true");
-          status.textContent = "发给 " + item.name;
-          confirm.disabled = false;
-        };
-        buttons.push(button);
+        if (!buttons.has(item.id)) buttons.set(item.id,makeButton(item));
+        matches.push(buttons.get(item.id));
       }
-      list.replaceChildren(...buttons);
-      if (!buttons.length) list.textContent = "没有匹配的联系人或群聊";
+      list.replaceChildren(...matches);
+      list.scrollTop = 0;
+      if (!matches.length) list.textContent = "没有匹配的联系人或群聊";
     }
-    search.oninput = () => {target = null;confirm.disabled = true;status.textContent = "";render();};
+    search.oninput = render;
     render();
     confirm.onclick = async () => {
-      if (!target || busy || request !== generation || !dialog.open) return;
+      if (!selected.size || busy || request !== generation || !dialog.open) return;
       if (batch.length !== ids.size || batch.some(id => !ids.has(id))) {
         dialog.close();notify("消息已变更，请重新选择");return;
       }
@@ -168,7 +212,7 @@ function createForwarding({chat, icon, recipients, send, notify, beforeStart}) {
       dialog.close();
       refresh();
       try {
-        await send(mode,batch,target);
+        await send(mode,batch,[...selected.values()]);
         if (request === generation) reset();
       } catch (error) {
         if (request === generation) {

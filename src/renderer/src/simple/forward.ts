@@ -25,3 +25,16 @@ export async function forwardMessages(mode:'individual'|'merged', ids:string[], 
         }
     }
 }
+
+export async function forwardToRecipients(mode:'individual'|'merged',ids:string[],targets:{id:string;name:string}[],request:Request) {
+    const unique = [...new Map(targets.map(item=>[item.id,item])).values()]
+    for (const [index, target] of unique.entries()) {
+        try {
+            await forwardMessages(mode,ids,target.id,request)
+        } catch (error) {
+            if (unique.length === 1) throw error
+            const detail = error instanceof Error ? error.message : String(error)
+            throw new Error(`已完成 ${index}/${unique.length} 个会话，在「${target.name}」停止。 ${detail}`)
+        }
+    }
+}

@@ -20,17 +20,17 @@
         </div>
         <ContextMenu v-if="context" :anchor="contextAnchor" :label="`${nameOf(context)}的操作`"
             @close="context = null">
-            <button class="md-action" role="menuitem" @click="open(context); context=null">
+            <button class="md-context-action" role="menuitem" @click="open(context); context=null">
                 <MdIcon name="chat" />打开聊天
             </button>
-            <button v-if="view === 'recent'" class="md-action" role="menuitem"
+            <button v-if="view === 'recent'" class="md-context-action" role="menuitem"
                 :disabled="!!context.archive_reason" @click="archiveConversation(context)">
                 <MdIcon name="box" />{{ context.archive_reason || (archived(context) ? '取消归档' : '归档对话') }}
             </button>
-            <button class="md-action" role="menuitem" @click="pin(context)">
+            <button class="md-context-action" role="menuitem" @click="pin(context)">
                 <MdIcon name="pin" />{{ pinned(context)?'取消置顶':'置顶' }}
             </button>
-            <button v-if="!context.user_id" class="md-action" role="menuitem"
+            <button v-if="!context.user_id" class="md-context-action" role="menuitem"
                 @click="simple.setBox(context.group_id,!boxed(context));context=null">
                 <MdIcon name="box" />{{ boxed(context)?'移出收纳盒':'移入收纳盒' }}
             </button>

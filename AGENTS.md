@@ -10,6 +10,8 @@ that integration. This requirement was confirmed on 2026-11-16.
 
 # Current State
 
+- 2026-12-18 转发窗口展示头像并支持跨搜索复选。QQ 0.2.5 按会话去重，逐个等待回执，失败时标明停止的收件人和进度。使用共享 md-context-action 消除默认 ButtonFace 灰块。 未实发。
+
 - 2026-12-18 qq-web 0.2.4 通过共享 forwarding.js 和 SnowLuma 原消息 ID 实现。逐条等待每次回执，合并只提交一次有序节点。QQ 199 项、relay 5 项、类型、构建及 Chrome 模拟通信通过。 右键选择后整行可点，勾选框统一居左。见 message-forwarding.md。未发送真实消息。
 
 - 2026-12-15 SnowLuma 主账号 Docker 指令在持久卷 /app/data/qzone.mjs，源码 server/qzone.mjs。posts、replies、preview 实测，publish 只做模拟。查询按需运行，没有通知服务。

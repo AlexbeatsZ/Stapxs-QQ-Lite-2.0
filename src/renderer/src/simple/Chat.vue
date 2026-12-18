@@ -102,20 +102,20 @@
         <div ref="viewerRoot" v-html="viewerMarkup" />
         <ContextMenu v-if="menu" :anchor="menuAnchor" label="消息操作"
             @close="menu=null">
-            <button v-if="!menu.recalled" class="md-action" role="menuitem"
+            <button v-if="!menu.recalled" class="md-context-action" role="menuitem"
                 @click="reply(menu); menu=null">
                 <MdIcon :name="'reply'" />回复
-            </button><button v-if="menuImage" class="md-action" role="menuitem"
+            </button><button v-if="menuImage" class="md-context-action" role="menuitem"
                 @click="copyImage">
                 <MdIcon name="image" />复制图片
-            </button><button class="md-action" role="menuitem" @click="copy(menu)">
+            </button><button class="md-context-action" role="menuitem" @click="copy(menu)">
                 <MdIcon :name="'copy'" />复制文本
             </button>
-            <button v-if="forwardId(menu)" class="md-action" role="menuitem"
+            <button v-if="forwardId(menu)" class="md-context-action" role="menuitem"
                 @click="selectMessage(menu)">
                 <MdIcon name="check" />选择
             </button>
-            <button v-if="canRecall(menu,auth.loginInfo.uin)" class="md-action" role="menuitem"
+            <button v-if="canRecall(menu,auth.loginInfo.uin)" class="md-context-action" role="menuitem"
                 :disabled="pending.has(key+':'+confirmedId(menu))" @click="recall(menu)">
                 <MdIcon name="undo" />撤回
             </button>
@@ -124,7 +124,7 @@
 </template>
 <script setup lang="ts">
 import {createForwarding} from './shared/forwarding.js';
-import {forwardMessages} from './forward';
+import {forwardToRecipients} from './forward';
 import MdIcon from './Icon.vue';
 import {createTranscriptScroller, type TranscriptScroller} from './shared/transcript-scroll.js';
 import {createChatHeading} from './shared/workspace.js';
@@ -184,16 +184,19 @@ function selectMessage(row:any) {
 onMounted(()=>{
     forwarding = createForwarding({
         chat:transcript.value!.closest<HTMLElement>('.chat-view')!, icon,
+        renderAvatar:createAvatarRenderer((url:string)=>url),
         notify:text=>new PopInfo().add(PopType.ERR,text),
         recipients:()=>contacts.userList.map((item:any)=>{
             const id = item.user_id || item.group_id;
             return {id:(item.user_id?'user:':'group:')+id,
+                avatarUrl:item.user_id?getUserAvatar(id,auth.jsonMap):`https://p.qlogo.cn/gh/${id}/${id}/0`,
+                sessionType:item.user_id?'private':'group',
                 name:item.remark || item.group_remark || item.group_name || item.nickname || String(id),
                 detail:(item.user_id?'QQ · ':'群聊 · ')+id};
         }),
-        send:async (mode,ids,target)=>{
+        send:async (mode,ids,targets)=>{
             const account = auth.loginInfo.uin;
-            await forwardMessages(mode,ids,target.id,async (action,params)=>{
+            await forwardToRecipients(mode,ids,targets,async (action,params)=>{
                 if (auth.loginInfo.uin !== account) throw new Error('登录账号已更改');
                 const result = await Connector.callRawApi(action,params,60000);
                 const error = getOneBotResponseError(result);
